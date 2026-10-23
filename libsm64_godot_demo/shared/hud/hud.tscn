@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://p1tpa8piabb2" path="res://libsm64_godot_demo/shared/hud/hud.gd" id="1_gwlej"]
 
 [node name="HUD" type="PanelContainer" unique_id=1741846333]
+visible = false
 offset_right = 150.0
 offset_bottom = 104.0
 script = ExtResource("1_gwlej")

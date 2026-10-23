@@ -15,6 +15,9 @@ func load_static_surfaces() -> void:
 	var libsm64_surface_array := LibSM64SurfaceArray.new()
 
 	for node in get_tree().get_nodes_in_group(static_surfaces_group):
+		# DeathPlane3D is a fall trigger, never a solid box.
+		if node is DeathPlane3D:
+			continue
 		var node_3d := node as Node3D
 		if not node_3d:
 			push_error("Non Node3D %s in %s group" % [node, static_surfaces_group])
@@ -25,15 +28,23 @@ func load_static_surfaces() -> void:
 		if faces.is_empty():
 			push_error("Faces array empty, skipping node %s" % node_3d.name)
 			continue
-		register_object_collision(node_3d, faces, node_3d.global_transform)
+		faces = transform_packed_vector3_array(faces, node_3d.global_transform, true)
+		register_object_collision(node_3d, faces, Transform3D.IDENTITY)
 
 		for i in range(0, faces.size(), 3):
-			var v1 := node_3d.global_transform * faces[i + 0]
-			var v2 := node_3d.global_transform * faces[i + 1]
-			var v3 := node_3d.global_transform * faces[i + 2]
+			var v1 := faces[i + 0]
+			var v2 := faces[i + 1]
+			var v3 := faces[i + 2]
 			if properties:
 				libsm64_surface_array.add_triangle_with_properties(v1, v2, v3, properties)
 			else:
 				libsm64_surface_array.add_triangle(v1, v2, v3)
 
+	# Native Mario requires a floor below his next XZ position even in midair.
+	# A flat backing surface below each fall trigger prevents invisible edges;
+	# it is native-only, without box side walls or Godot object collision.
+	for plane in get_tree().get_nodes_in_group("sm64_death_planes"):
+		var faces: PackedVector3Array = plane.native_fall_floor_faces()
+		for index in range(0, faces.size(), 3):
+			libsm64_surface_array.add_triangle(faces[index], faces[index + 1], faces[index + 2])
 	LibSM64.static_surfaces_load(libsm64_surface_array)

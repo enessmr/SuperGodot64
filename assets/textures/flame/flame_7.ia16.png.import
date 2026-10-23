@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://s0akktt7tga8"
-path.s3tc="res://.godot/imported/flame_7.ia16.png-9933aa569412c3d293cec6d0b6392182.s3tc.ctex"
+path="res://.godot/imported/flame_7.ia16.png-9933aa569412c3d293cec6d0b6392182.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/flame/flame_7.ia16.png"
-dest_files=["res://.godot/imported/flame_7.ia16.png-9933aa569412c3d293cec6d0b6392182.s3tc.ctex"]
+dest_files=["res://.godot/imported/flame_7.ia16.png-9933aa569412c3d293cec6d0b6392182.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

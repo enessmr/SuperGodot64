@@ -1,11 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cvk6ytqkx27nc"]
 
-[ext_resource type="Script" path="res://assets/KoopaShell3D.gd" id="1_shell_script"]
-[ext_resource type="PackedScene" path="res://models/koopa_shell.tscn" id="2_shell_model"]
+[ext_resource type="Script" uid="uid://cr7drrspik6oq" path="res://assets/KoopaShell3D.gd" id="1_shell_script"]
+[ext_resource type="PackedScene" uid="uid://cv8133pwc2cnk" path="res://models/koopa_shell.tscn" id="2_shell_model"]
 
-[node name="KoopaShell3D" type="MeshInstance3D"]
+[node name="KoopaShell3D" type="MeshInstance3D" unique_id=1521487688]
 script = ExtResource("1_shell_script")
 
-[node name="Model" parent="." instance=ExtResource("2_shell_model")]
-
-
+[node name="Model" parent="." unique_id=1773846108 instance=ExtResource("2_shell_model")]

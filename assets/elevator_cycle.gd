@@ -1,236 +1,114 @@
 extends AnimatableBody3D
+## bhvCheckerboardPlatformSub from SM64 checkerboard_platform.inc.c.
 
-## SM64 checkerboard platform behavior.
-## Based directly on:
-## src/game/behaviors/checkerboard_platform.inc.c
+const SM64_TICK := 1.0 / 30.0
+const ANGLE_UNIT := TAU / 65536.0
+@export var movement_ticks := 40
+@export_range(0, 1, 1) var starting_phase := 0
+@export var arc_speed := 7.0
+@export var interpolate := true
+@export var movement_sound_enabled := true
+var _mario: LibSM64Mario
 
-const SM64_TICK_RATE: float = 60.0
-const SM64_TICK: float = 1.0 / SM64_TICK_RATE
-
-# Original SM64 values.
-const MOVE_SPEED: float = 10.0
-const ROTATION_SPEED: float = 512.0
-const SM64_FULL_TURN: float = 65536.0
-const SM64_HALF_TURN: float = 32768.0
-
-# BOB uses BPARAM2(40).
-@export var movement_ticks: int = 40
-@export var interpolate: bool = true
-
-# 0 = the platform starts in action 1.
-# 1 = the platform starts in action 3.
-@export_range(0, 1, 1) var starting_phase: int = 0
-
-# Original D_8032F754[0].unk2 for BOB.
-@export var arc_radius: float = 7.0
-
-# Godot scale conversion.
-# Change this if your SM64 -> Godot scale is different.
-@export var sm64_scale: float = 0.01
-
-
-# Equivalent to oAction.
-var _action: int = 0
-
-# Equivalent to oTimer.
-var _timer: int = 0
-
-# Equivalent to oMoveAnglePitch.
-var _move_angle_pitch: float = 0.0
-
-# Equivalent to oFaceAnglePitch.
-var _face_angle_pitch: float = 0.0
-
-# Equivalent to oAngleVelPitch.
-var _angle_vel_pitch: float = 0.0
-
-# Equivalent to oVelY.
-var _vel_y: float = 0.0
-
-# Equivalent to oForwardVel.
-var _forward_vel: float = 0.0
-
-# Equivalent to oCheckerBoardPlatformUnkF8.
-var _transition_action: int = 0
-
-var _tick_accumulator: float = 0.0
-
-
-func _apply_interpolation_setting() -> void:
-	PhysicsInterpolationSetting.apply_to(self, interpolate)
-
+var _action := 0
+var _timer := 0
+var _move_pitch := 0
+var _face_pitch := 0
+var _angle_velocity := 0
+var _forward_velocity := 0.0
+var _vertical_velocity := 0.0
+var _accumulator := 0.0
+var _rest_basis: Basis
+var _forward_direction: Vector3
+var _handler: LibSM64SurfaceObjectsHandler
+var _previous_pose := Transform3D.IDENTITY
+var _current_pose := Transform3D.IDENTITY
+var _model_transform := Transform3D.IDENTITY
+@onready var _surface: MeshInstance3D = $Surface
+@onready var _model: Node3D = $Model
 
 func _ready() -> void:
-	_apply_interpolation_setting()
-	# Equivalent to the action selected by bhv_checkerboard_platform_loop().
-	if starting_phase == 0:
-		_action = 1
-	else:
-		_action = 3
+	PhysicsInterpolationSetting.apply_to(self, false)
+	process_physics_priority = -20
+	sync_to_physics = false
+	_rest_basis = global_basis.orthonormalized()
+	_forward_direction = _rest_basis.z
+	# Interpolate the 30 Hz behavior, rather than alternating moving and
+	# stationary 60 Hz physics frames. Match Mario's render-time fraction.
+	_model.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_model_transform = _model.transform
+	reset_visual_interpolation()
 	reset_physics_interpolation()
 
+func reset_visual_interpolation() -> void:
+	_previous_pose = global_transform
+	_current_pose = global_transform
+	_render_visual(1.0)
+
+func _process(_delta: float) -> void:
+	var fraction := Engine.get_physics_interpolation_fraction() / Engine.physics_ticks_per_second
+	var alpha := clampf((_accumulator + fraction) / SM64_TICK, 0.0, 1.0) if interpolate else 1.0
+	_render_visual(alpha)
+
+func _render_visual(alpha: float) -> void:
+	_model.global_transform = preload("res://assets/sm64_visual_interpolator.gd").interpolate_pose(_previous_pose, _current_pose, alpha) * _model_transform
 
 func _physics_process(delta: float) -> void:
-	_apply_interpolation_setting()
-	_tick_accumulator += delta
-
-	while _tick_accumulator >= SM64_TICK:
-		_tick_accumulator -= SM64_TICK
+	if not is_instance_valid(_handler) and get_tree().current_scene:
+		_handler = get_tree().current_scene.find_child("LibSM64SurfaceObjectsHandler", true, false) as LibSM64SurfaceObjectsHandler
+	_accumulator += delta
+	while _accumulator + 0.0000001 >= SM64_TICK:
+		_accumulator -= SM64_TICK
 		_sm64_update()
-
+	if is_instance_valid(_handler):
+		_handler.move_surface_object_now(_surface)
 
 func _sm64_update() -> void:
-	_transition_action = 0
-
+	_play_movement_sound()
+	_previous_pose = _current_pose
+	var previous_action := _action
+	var transition_action := 0
 	match _action:
 		0:
-			# Original:
-			#
-			# if (o->oBhvParams2ndByte == 0)
-			#     o->oAction = 1;
-			# else
-			#     o->oAction = 3;
-			#
-			# BOB has BPARAM2 = 40.
-			_action = 3
+			_action = 1 if starting_phase == 0 else 3
+		1, 3:
+			_move_pitch = 0
+			_angle_velocity = 0
+			_forward_velocity = 0.0
+			_vertical_velocity = 10.0 if _action == 1 else -10.0
+			if _timer > movement_ticks:
+				_action += 1
+		2, 4:
+			_vertical_velocity = 0.0
+			_angle_velocity = 512 if _action == 2 else -512
+			transition_action = 3 if _action == 2 else 1
+			if _timer + 1 == 64:
+				_action = transition_action
+	_move_pitch = (_move_pitch + absi(_angle_velocity)) & 0xFFFF
+	_face_pitch = (_face_pitch + absi(_angle_velocity)) & 0xFFFF
+	if _move_pitch != 0:
+		var direction := -1.0 if _angle_velocity < 0 else 1.0
+		_forward_velocity = direction * sin(_move_pitch * ANGLE_UNIT) * arc_speed
+		_vertical_velocity = direction * cos(_move_pitch * ANGLE_UNIT) * arc_speed
+	if transition_action == 1:
+		_angle_velocity = 0
+		_face_pitch &= ~0x7FFF
+	global_position += (_forward_direction * _forward_velocity + Vector3.UP * _vertical_velocity) / LibSM64.scale_factor
+	global_basis = _rest_basis * Basis(Vector3.RIGHT, _face_pitch * ANGLE_UNIT)
+	_current_pose = global_transform
+	_timer = _timer + 1 if _action == previous_action else 0
 
-		1:
-			_checkerboard_plat_act_move_y(
-				2,
-				10.0
-			)
-
-		2:
-			_checkerboard_plat_act_rotate(
-				3,
-				512
-			)
-
-		3:
-			_checkerboard_plat_act_move_y(
-				4,
-				-10.0
-			)
-
-		4:
-			_checkerboard_plat_act_rotate(
-				1,
-				-512
-			)
-
-	# Original:
-	#
-	# o->oMoveAnglePitch += absi(o->oAngleVelPitch);
-	# o->oFaceAnglePitch += absi(o->oAngleVelPitch);
-
-	var angle_step: float = abs(_angle_vel_pitch)
-
-	_move_angle_pitch += angle_step
-	_face_angle_pitch += angle_step
-
-	_move_angle_pitch = fmod(
-		_move_angle_pitch,
-		SM64_FULL_TURN
-	)
-
-	_face_angle_pitch = fmod(
-		_face_angle_pitch,
-		SM64_FULL_TURN
-	)
-
-	# Original:
-	#
-	# if (o->oMoveAnglePitch != 0) {
-	#     o->oForwardVel =
-	#         signum_positive(o->oAngleVelPitch)
-	#         * sins(o->oMoveAnglePitch)
-	#         * sp24;
-	#
-	#     o->oVelY =
-	#         signum_positive(o->oAngleVelPitch)
-	#         * coss(o->oMoveAnglePitch)
-	#         * sp24;
-	# }
-
-	if _move_angle_pitch != 0.0:
-		var angle: float = _sm64_to_radians(_move_angle_pitch)
-
-		var direction: float = 1.0
-
-		if _angle_vel_pitch < 0.0:
-			direction = -1.0
-
-		_forward_vel = (
-			direction
-			* sin(angle)
-			* arc_radius
-		)
-
-		_vel_y = (
-			direction
-			* cos(angle)
-			* arc_radius
-		)
-	else:
-		_forward_vel = 0.0
-		_vel_y = 0.0
-
-	# Original special transition handling.
-	if _transition_action == 1:
-		_angle_vel_pitch = 0.0
-
-		# o->oFaceAnglePitch &= ~0x7FFF;
-		_face_angle_pitch = float(
-			int(_face_angle_pitch) & ~0x7FFF
-		)
-
-	_move_using_fvel()
-
-	_timer += 1
-
-
-func _checkerboard_plat_act_move_y(
-	next_action: int,
-	velocity: float
-) -> void:
-	# Exact behavior from the decomp.
-
-	_move_angle_pitch = 0.0
-	_angle_vel_pitch = 0.0
-	_forward_vel = 0.0
-	_vel_y = velocity
-
-	if _timer > movement_ticks:
-		_action = next_action
-		_transition_action = next_action
-		_timer = 0
-
-
-func _checkerboard_plat_act_rotate(
-	next_action: int,
-	angular_velocity: int
-) -> void:
-	_vel_y = 0.0
-	_angle_vel_pitch = float(angular_velocity)
-
-	var rotation_ticks: int = int(
-		SM64_HALF_TURN / abs(float(angular_velocity))
-	)
-
-	if _timer + 1 == rotation_ticks:
-		_action = next_action
-		_transition_action = next_action
-		_timer = 0
-
-	# Exact:
-	# o->oCheckerBoardPlatformUnkF8 = a0;
-	_transition_action = next_action
-
-
-func _move_using_fvel() -> void:
-	# SM64 face pitch -> Godot radians.
-	rotation.x = _sm64_to_radians(_face_angle_pitch)
-
-
-func _sm64_to_radians(angle: float) -> float:
-	return angle * TAU / SM64_FULL_TURN
+func _play_movement_sound() -> void:
+	if not movement_sound_enabled:
+		return
+	if not is_instance_valid(_mario):
+		var scene := get_tree().current_scene
+		if scene != null:
+			_mario = scene.find_child("LibSM64Mario", true, false) as LibSM64Mario
+	if not is_instance_valid(_mario) or _mario.id < 0:
+		return
+	# checkerboard_platform.inc.c: refresh the continuous environment sound
+	# each native tick within 1000 units. A shared source keeps the mixer loop
+	# alive instead of restarting it with a fresh positional source each frame.
+	if global_position.distance_to(_mario.global_position) < 1000.0 / LibSM64.scale_factor:
+		LibSM64.play_sound(LibSM64.SOUND_ENV_ELEVATOR4, global_position, 1.0, get_instance_id())

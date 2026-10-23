@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1ek3g350y5sf"
-path.s3tc="res://.godot/imported/bob_omb_bob-omb_left_side.rgba16.png-07e43e908897634120b0bbf691064c83.s3tc.ctex"
+path="res://.godot/imported/bob_omb_bob-omb_left_side.rgba16.png-07e43e908897634120b0bbf691064c83.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "82a4a2d48bae447d21851848a8064bdb"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://models/bob_omb_bob-omb_left_side.rgba16.png"
-dest_files=["res://.godot/imported/bob_omb_bob-omb_left_side.rgba16.png-07e43e908897634120b0bbf691064c83.s3tc.ctex"]
+dest_files=["res://.godot/imported/bob_omb_bob-omb_left_side.rgba16.png-07e43e908897634120b0bbf691064c83.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

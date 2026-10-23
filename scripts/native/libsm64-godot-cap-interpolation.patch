@@ -1,0 +1,63 @@
+diff --git a/extension/src/libsm64_mario_interpolator.cpp b/extension/src/libsm64_mario_interpolator.cpp
+index 174c346..1946582 100644
+--- a/extension/src/libsm64_mario_interpolator.cpp
++++ b/extension/src/libsm64_mario_interpolator.cpp
+@@ -14,6 +14,24 @@ static godot::PackedVector3Array lerp(const godot::Vector3 *a, const godot::Vect
+ 	return ret;
+ }
+ 
++// Eye atlas cells 5..8 share geometry and local UVs. A discrete eye
++// texture swap is not a topology change and must not stop body interpolation.
++static bool compatible_uvs(const godot::PackedVector2Array &a, const godot::PackedVector2Array &b) {
++	if (a.size() != b.size()) return false;
++	for (int64_t i = 0; i < a.size(); ++i) {
++		if (a[i] == b[i]) continue;
++		// Eye UVs extend slightly left of their atlas cell (negative local U).
++		const int cell_a = static_cast<int>(godot::Math::round(a[i].x * 11.0));
++		const int cell_b = static_cast<int>(godot::Math::round(b[i].x * 11.0));
++		if (cell_a < 5 || cell_a > 8 || cell_b < 5 || cell_b > 8 ||
++			!godot::Math::is_equal_approx(a[i].y, b[i].y) ||
++			!godot::Math::is_equal_approx(a[i].x * 11.0 - cell_a, b[i].x * 11.0 - cell_b)) {
++			return false;
++		}
++	}
++	return true;
++}
++
+ void LibSM64MarioInterpolator::set_array_mesh_triangles_current(const godot::Array &p_value) {
+ 	array_mesh_triangles_current = p_value;
+ }
+@@ -58,13 +76,31 @@ godot::Array LibSM64MarioInterpolator::interpolate_array_mesh_triangles(double p
+ 	const godot::PackedVector3Array &normals_current = array_mesh_triangles_current[godot::ArrayMesh::ARRAY_NORMAL];
+ 	const godot::PackedVector3Array &normals_previous = array_mesh_triangles_previous[godot::ArrayMesh::ARRAY_NORMAL];
+ 
+-	const auto vertex_count = godot::MIN(vertices_current.size(), vertices_previous.size());
++	const godot::PackedVector2Array &uvs_current = array_mesh_triangles_current[godot::ArrayMesh::ARRAY_TEX_UV];
++	const godot::PackedVector2Array &uvs_previous = array_mesh_triangles_previous[godot::ArrayMesh::ARRAY_TEX_UV];
++	// Cap pickups, translucent layers and automatic hand poses can reorder
++	// vertices, even when the total count is unchanged. Blending those buffers
++	// stretches unrelated triangles and applies the current texture to them.
++	if (vertices_current.size() != vertices_previous.size() || !compatible_uvs(uvs_current, uvs_previous)) {
++		// The mesh contains world-space vertices. Keep its current pose, but
++		// place it at the same interpolated position as Mario and his camera.
++		if (mario_state_current.is_valid() && mario_state_previous.is_valid()) {
++			auto vertices = vertices_current;
++			auto *ptr = vertices.ptrw();
++			const auto offset = mario_state_previous->position.lerp(mario_state_current->position, p_t) - mario_state_current->position;
++			for (int64_t i = 0; i < vertices.size(); ++i) ptr[i] += offset;
++			ret = array_mesh_triangles_current.duplicate();
++			ret[godot::ArrayMesh::ARRAY_VERTEX] = vertices;
++			return ret;
++		}
++		return array_mesh_triangles_current;
++	}
++	const auto vertex_count = vertices_current.size();
+ 
+ 	ret[godot::ArrayMesh::ARRAY_VERTEX] = lerp(vertices_previous.ptr(), vertices_current.ptr(), vertex_count, static_cast<godot::real_t>(p_t));
+ 	ret[godot::ArrayMesh::ARRAY_NORMAL] = lerp(normals_previous.ptr(), normals_current.ptr(), vertex_count, static_cast<godot::real_t>(p_t));
+ 
+ 	const godot::PackedColorArray &colors_current = array_mesh_triangles_current[godot::ArrayMesh::ARRAY_COLOR];
+-	const godot::PackedVector2Array &uvs_current = array_mesh_triangles_current[godot::ArrayMesh::ARRAY_TEX_UV];
+ 
+ 	ret[godot::ArrayMesh::ARRAY_COLOR] = colors_current.slice(0, vertex_count);
+ 	ret[godot::ArrayMesh::ARRAY_TEX_UV] = uvs_current.slice(0, vertex_count);

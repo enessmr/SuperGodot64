@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0fgay2owsi5b"
-path.s3tc="res://.godot/imported/koopa_shelled_koopa_koopa_shell_front_top.png-c074c1a250b8aff9f1fb105a5f10fe7c.s3tc.ctex"
+path="res://.godot/imported/koopa_shelled_koopa_koopa_shell_front_top.png-c074c1a250b8aff9f1fb105a5f10fe7c.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "56635e5bf6341d0eec465d115b50a3b1"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://models/koopa_shelled_koopa_koopa_shell_front_top.png"
-dest_files=["res://.godot/imported/koopa_shelled_koopa_koopa_shell_front_top.png-c074c1a250b8aff9f1fb105a5f10fe7c.s3tc.ctex"]
+dest_files=["res://.godot/imported/koopa_shelled_koopa_koopa_shell_front_top.png-c074c1a250b8aff9f1fb105a5f10fe7c.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -1,0 +1,34 @@
+--- a/extension/src/libsm64.cpp
++++ b/extension/src/libsm64.cpp
+@@ -2,6 +2,10 @@
+ 
+ #include <godot_cpp/classes/array_mesh.hpp>
+ #include <godot_cpp/classes/project_settings.hpp>
++#include <godot_cpp/classes/engine.hpp>
++#include <godot_cpp/classes/scene_tree.hpp>
++#include <godot_cpp/classes/window.hpp>
++#include <godot_cpp/classes/camera3d.hpp>
+ 
+ #include <libsm64_mario_geometry.hpp>
+ #include <libsm64_mario_inputs.hpp>
+@@ -557,7 +561,19 @@
+ 
+ void LibSM64::play_sound(godot::BitField<SoundBits> p_sound_bits, const godot::Vector3 &p_position, double p_pitch) {
+ 	float pos[3];
+-	godot_to_sm64(p_position, pos, scale_factor);
++	auto *tree = godot::Object::cast_to<godot::SceneTree>(godot::Engine::get_singleton()->get_main_loop());
++	auto *camera = tree && tree->get_root() ? tree->get_root()->get_camera_3d() : nullptr;
++	if (camera) {
++		// SM64's mixer expects camera-space X/Y/Z, not level coordinates.
++		// Godot and SM64 camera spaces both use +X right and -Z forward.
++		const godot::Vector3 relative = camera->get_global_transform().affine_inverse().xform(p_position) * scale_factor;
++		pos[0] = relative.x;
++		pos[1] = relative.y;
++		pos[2] = relative.z;
++	} else {
++		// Standalone audio callers without a 3D viewport retain the legacy origin.
++		godot_to_sm64(p_position, pos, scale_factor);
++	}
+ 	sm64_play_sound_with_pitch(static_cast<uint32_t>(p_sound_bits), pos, p_pitch);
+ }
+ 

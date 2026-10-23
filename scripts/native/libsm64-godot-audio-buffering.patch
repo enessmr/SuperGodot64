@@ -1,0 +1,127 @@
+--- a/extension/src/libsm64_audio_stream_player.cpp
++++ b/extension/src/libsm64_audio_stream_player.cpp
+@@ -6,22 +6,27 @@
+ 
+ #include <libsm64.hpp>
+ 
++namespace {
++constexpr int MAX_TICK_FRAMES = 544 * 2;
++constexpr int TARGET_QUEUED_FRAMES = 2200;
++constexpr int STARTUP_TICKS = 3;
++constexpr int MAX_CATCHUP_TICKS = 4;
++}
++
+ void LibSM64AudioStreamPlayer::audio_tick() {
+ 	godot::Ref<godot::AudioStreamGeneratorPlayback> playback = get_stream_playback();
+ 	ERR_FAIL_NULL(playback);
+ 
+-	const auto buffered_frames = playback_frames_buffer_length - playback->get_frames_available();
+-
++	// Never advance the native mixer unless its entire output will fit.
++	// Dropping a synthesized block skips part of the music and its sounds.
++	const int available_frames = playback->get_frames_available();
++	if (available_frames < MAX_TICK_FRAMES) {
++		return;
++	}
++	const int buffered_frames = godot::MAX(0, playback_frames_buffer_length - available_frames);
+ 	LibSM64 *libsm64 = LibSM64::get_singleton();
+ 	ERR_FAIL_NULL(libsm64);
+-
+-	auto audio_frames = libsm64->audio_tick(buffered_frames, 2200);
+-
+-	if (buffered_frames > 12000) {
+-		return;
+-	}
+-
+-	playback->push_buffer(audio_frames);
++	playback->push_buffer(libsm64->audio_tick(buffered_frames, TARGET_QUEUED_FRAMES));
+ }
+ 
+ void LibSM64AudioStreamPlayer::_ready() {
+@@ -32,11 +37,8 @@
+ 	godot::Ref<godot::AudioStreamGenerator> stream;
+ 	stream.instantiate();
+ 	stream->set_mix_rate(32000.0);
++	stream->set_buffer_length(0.25);
+ 	set_stream(stream);
+-
+-	// Playback buffer size math since Godot 4.3
+-	const int target_frames_buffer_length = stream->get_mix_rate() * stream->get_buffer_length();
+-	playback_frames_buffer_length = godot::next_power_of_2(target_frames_buffer_length);
+ }
+ 
+ void LibSM64AudioStreamPlayer::_process(double delta) {
+@@ -45,10 +47,27 @@
+ 	}
+ 
+ 	if (!is_playing()) {
++		previous_playback.unref();
++		time_since_last_tick = 0.0;
+ 		return;
+ 	}
+ 
+-	time_since_last_tick += delta;
++	godot::Ref<godot::AudioStreamGeneratorPlayback> playback = get_stream_playback();
++	ERR_FAIL_NULL(playback);
++	if (playback != previous_playback) {
++		previous_playback = playback;
++		// Measure the actual empty ring capacity, including Godot's reserved slot.
++		playback_frames_buffer_length = playback->get_frames_available();
++		time_since_last_tick = 0.0;
++		for (int i = 0; i < STARTUP_TICKS; ++i) {
++			audio_tick();
++		}
++		return;
++	}
++
++	// Preserve native 30 Hz sequencing. A long stall cannot be made audible
++	// retroactively; bound recovery rather than generating and dropping a burst.
++	time_since_last_tick = godot::MIN(time_since_last_tick + delta, LibSM64::tick_delta_time * MAX_CATCHUP_TICKS);
+ 	while (time_since_last_tick >= LibSM64::tick_delta_time) {
+ 		audio_tick();
+ 		time_since_last_tick -= LibSM64::tick_delta_time;
+--- a/extension/src/libsm64_audio_stream_player.hpp
++++ b/extension/src/libsm64_audio_stream_player.hpp
+@@ -2,6 +2,7 @@
+ #define LIBSM64GD_LIBSM64AUDIOSTREAMPLAYER_H
+ 
+ #include <godot_cpp/classes/audio_stream_player.hpp>
++#include <godot_cpp/classes/audio_stream_generator_playback.hpp>
+ #include <godot_cpp/classes/ref.hpp>
+ 
+ class LibSM64AudioStreamPlayer : public godot::AudioStreamPlayer {
+@@ -20,6 +21,7 @@
+ 	static void _bind_methods() {}
+ 
+ private:
++	godot::Ref<godot::AudioStreamGeneratorPlayback> previous_playback;
+ 	double time_since_last_tick = 0.0;
+ 	int32_t playback_frames_buffer_length = 0;
+ };
+--- a/extension/src/libsm64.cpp
++++ b/extension/src/libsm64.cpp
+@@ -251,9 +251,10 @@
+ 	godot::PackedVector2Array frames;
+ 
+ 	std::array<int16_t, 544 * 2 * 2> audio_buffer; // NOLINT(cppcoreguidelines-pro-type-member-init)
+-	const int num_queded_samples = p_queued_frames / 2;
+-	const int num_desired_samples = p_desired_frames / 2;
+-	const int num_audio_samples = sm64_audio_tick(num_queded_samples, num_desired_samples, audio_buffer.data());
++	// Native counts stereo frames, not individual channel samples.
++	const int num_queued_samples = godot::MAX(0, p_queued_frames);
++	const int num_desired_samples = godot::MAX(0, p_desired_frames);
++	const int num_audio_samples = sm64_audio_tick(num_queued_samples, num_desired_samples, audio_buffer.data());
+ 	const int frame_count = num_audio_samples * 2;
+ 
+ 	frames.resize(frame_count);
+@@ -261,8 +262,8 @@
+ 	for (int i = 0; i < frame_count; i++) {
+ 		auto &frame = frames_ptrw[i];
+ 		auto *audio_buffer_frame_pair = &audio_buffer[2 * i];
+-		frame.x = static_cast<godot::real_t>(audio_buffer_frame_pair[0]) / 32767.0;
+-		frame.y = static_cast<godot::real_t>(audio_buffer_frame_pair[1]) / 32767.0;
++		frame.x = static_cast<godot::real_t>(audio_buffer_frame_pair[0]) / 32768.0;
++		frame.y = static_cast<godot::real_t>(audio_buffer_frame_pair[1]) / 32768.0;
+ 	}
+ 
+ 	return frames;

@@ -146,7 +146,7 @@ billboard_keep_scale = true
 
 [sub_resource type="QuadMesh" id="QuadMesh_pxfdq"]
 material = SubResource("StandardMaterial3D_ph4o0")
-size = Vector2(2.5, 2.5)
+size = Vector2(2.8, 2.8)
 
 [node name="bob_omb" unique_id=1901458411 instance=ExtResource("1_d7u6e")]
 

@@ -1,0 +1,11 @@
+--- a/src/decomp/game/object_stuff.c
++++ b/src/decomp/game/object_stuff.c
+@@ -13,7 +13,7 @@
+ 
+ static struct Object *try_allocate_object(void) {
+     struct ObjectNode *nextObj;
+-    nextObj = (struct ObjectNode *) malloc(sizeof(struct Object));
++    nextObj = (struct ObjectNode *) calloc(1, sizeof(struct Object));
+     nextObj->prev = NULL;
+     nextObj->next = NULL;
+     return (struct Object *) nextObj;

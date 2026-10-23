@@ -1,0 +1,109 @@
+diff --git a/extension/src/libsm64.cpp b/extension/src/libsm64.cpp
+--- a/extension/src/libsm64.cpp
++++ b/extension/src/libsm64.cpp
+@@ -523,14 +523,34 @@
+ 	return sm64_get_current_background_music();
+ }
+ 
+-void LibSM64::play_sound(godot::BitField<SoundBits> p_sound_bits, const godot::Vector3 &p_position) {
++
++bool LibSM64::camera_init(int32_t mario_id, int level, int area, int mode, const godot::Vector3 &center) {
++    float native_center[3]; godot_to_sm64(center, native_center, scale_factor);
++    return sm64_camera_init(mario_id, level, area, mode, native_center);
++}
++godot::Dictionary LibSM64::camera_tick(int32_t mario_id, int buttons_down, int buttons_pressed, const godot::Vector2 &stick) {
++    SM64CameraState state{};
++    godot::Dictionary result;
++    if (!sm64_camera_tick(mario_id, buttons_down, buttons_pressed, stick.x, stick.y, &state)) return result;
++    result["position"] = sm64_3d_to_godot(state.position, scale_factor);
++    result["focus"] = sm64_3d_to_godot(state.focus, scale_factor);
++    result["mode"] = state.mode;
++    result["angle"] = state.angle;
++    result["movement_flags"] = state.movementFlags;
++    result["roll"] = state.roll * 3.141592653589793 / 32768.0;
++    result["fov"] = state.fov;
++    return result;
++}
++void LibSM64::camera_disable(int32_t mario_id) { sm64_camera_disable(mario_id); }
++
++void LibSM64::play_sound(godot::BitField<SoundBits> p_sound_bits, const godot::Vector3 &p_position, double p_pitch) {
+ 	float pos[3];
+ 	godot_to_sm64(p_position, pos, scale_factor);
+-	sm64_play_sound(static_cast<uint32_t>(p_sound_bits), pos);
+-}
+-
+-void LibSM64::play_sound_global(godot::BitField<SoundBits> p_sound_bits) {
+-	sm64_play_sound_global(static_cast<uint32_t>(p_sound_bits));
++	sm64_play_sound_with_pitch(static_cast<uint32_t>(p_sound_bits), pos, p_pitch);
++}
++
++void LibSM64::play_sound_global(godot::BitField<SoundBits> p_sound_bits, double p_pitch) {
++	sm64_play_sound_global_with_pitch(static_cast<uint32_t>(p_sound_bits), p_pitch);
+ }
+ 
+ void LibSM64::set_sound_volume(float p_volume) {
+@@ -604,8 +624,11 @@
+ 	godot::ClassDB::bind_method(godot::D_METHOD("stop_all_music"), &LibSM64::stop_all_music);
+ 	godot::ClassDB::bind_method(godot::D_METHOD("fadeout_background_music", "seq_id", "fade_out_time"), &LibSM64::fadeout_background_music);
+ 	godot::ClassDB::bind_method(godot::D_METHOD("get_current_background_music"), &LibSM64::get_current_background_music);
+-	godot::ClassDB::bind_method(godot::D_METHOD("play_sound", "sound_bits", "position"), &LibSM64::play_sound);
+-	godot::ClassDB::bind_method(godot::D_METHOD("play_sound_global", "sound_bits"), &LibSM64::play_sound_global);
++	godot::ClassDB::bind_method(godot::D_METHOD("camera_init", "mario_id", "level", "area", "mode", "center"), &LibSM64::camera_init, DEFVAL(0), DEFVAL(1), DEFVAL(16), DEFVAL(godot::Vector3()));
++	godot::ClassDB::bind_method(godot::D_METHOD("camera_tick", "mario_id", "buttons_down", "buttons_pressed", "stick"), &LibSM64::camera_tick);
++	godot::ClassDB::bind_method(godot::D_METHOD("camera_disable", "mario_id"), &LibSM64::camera_disable);
++	godot::ClassDB::bind_method(godot::D_METHOD("play_sound", "sound_bits", "position", "pitch"), &LibSM64::play_sound, DEFVAL(1.0));
++	godot::ClassDB::bind_method(godot::D_METHOD("play_sound_global", "sound_bits", "pitch"), &LibSM64::play_sound_global, DEFVAL(1.0));
+ 	godot::ClassDB::bind_method(godot::D_METHOD("set_sound_volume", "volume"), &LibSM64::set_sound_volume);
+ 
+ 	BIND_ENUM_CONSTANT(SURFACE_DEFAULT);
+diff --git a/extension/src/libsm64.hpp b/extension/src/libsm64.hpp
+--- a/extension/src/libsm64.hpp
++++ b/extension/src/libsm64.hpp
+@@ -7,6 +7,7 @@
+ #include <godot_cpp/classes/object.hpp>
+ 
+ #include <godot_cpp/variant/callable.hpp>
++#include <godot_cpp/variant/dictionary.hpp>
+ 
+ #include <libsm64.h>
+ 
+@@ -1501,9 +1502,12 @@
+ 	// extern SM64_LIB_FN uint16_t sm64_get_current_background_music();
+ 	uint16_t get_current_background_music();
+ 	// extern SM64_LIB_FN void sm64_play_sound(int32_t soundBits, float *pos);
+-	void play_sound(godot::BitField<SoundBits> p_sound_bits, const godot::Vector3 &p_position);
++	bool camera_init(int32_t mario_id, int level = 0, int area = 1, int mode = 16, const godot::Vector3 &center = godot::Vector3());
++	godot::Dictionary camera_tick(int32_t mario_id, int buttons_down, int buttons_pressed, const godot::Vector2 &stick);
++	void camera_disable(int32_t mario_id);
++	void play_sound(godot::BitField<SoundBits> p_sound_bits, const godot::Vector3 &p_position, double p_pitch = 1.0);
+ 	// extern SM64_LIB_FN void sm64_play_sound_global(int32_t soundBits);
+-	void play_sound_global(godot::BitField<SoundBits> p_sound_bits);
++	void play_sound_global(godot::BitField<SoundBits> p_sound_bits, double p_pitch = 1.0);
+ 	// extern SM64_LIB_FN void sm64_set_sound_volume(float vol);
+ 	void set_sound_volume(float p_volume);
+ 
+diff --git a/extension/doc_classes/LibSM64.xml b/extension/doc_classes/LibSM64.xml
+--- a/extension/doc_classes/LibSM64.xml
++++ b/extension/doc_classes/LibSM64.xml
+@@ -146,15 +146,17 @@
+ 			<return type="void" />
+ 			<param index="0" name="sound_bits" type="int" enum="LibSM64.SoundBits" is_bitfield="true" />
+ 			<param index="1" name="position" type="Vector3" />
+-			<description>
+-				Plays a positioned sound effect at the given [param position]. The [param sound_bits] parameter specifies which specific sound to play using [enum SoundBits] flags. The sound will be spatialized based on the [param position] relative to the audio listener.
++			<param index="2" name="pitch" type="float" default="1.0" />
++			<description>
++				Plays a positioned sound effect at the given [param position]. The [param sound_bits] parameter specifies which specific sound to play using [enum SoundBits] flags. [param pitch] multiplies this sound's playback frequency: 1.0 is unchanged, 0.5 is an octave down, and 2.0 is an octave up. The sound will be spatialized based on the [param position] relative to the audio listener.
+ 			</description>
+ 		</method>
+ 		<method name="play_sound_global">
+ 			<return type="void" />
+ 			<param index="0" name="sound_bits" type="int" enum="LibSM64.SoundBits" is_bitfield="true" />
+-			<description>
+-				Plays a non-positioned (global) sound effect. The [param sound_bits] parameter specifies which specific sound to play using [enum SoundBits] flags. Since this sound is global, it will play at full volume regardless of the player's position in the world.
++			<param index="1" name="pitch" type="float" default="1.0" />
++			<description>
++				Plays a non-positioned (global) sound effect. The [param sound_bits] parameter specifies which specific sound to play using [enum SoundBits] flags. [param pitch] multiplies this sound's playback frequency, defaulting to 1.0. Since this sound is global, it will play at full volume regardless of the player's position in the world.
+ 			</description>
+ 		</method>
+ 		<method name="seq_player_play_sequence">

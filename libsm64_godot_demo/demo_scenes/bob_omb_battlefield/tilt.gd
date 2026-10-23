@@ -1,42 +1,98 @@
-extends RigidBody3D
+extends AnimatableBody3D
+
+signal sound_played(sound_id: int)
+
+const SOUND_TICK := 1.0 / 30.0
+const ANGLE_UNIT := TAU / 65536.0
 
 @export var interpolate: bool = true
 @export var spring_strength: float = 20.0
-@export var damping: float = 5.0
-
-# Maximum tilt in radians.
+@export var damping: float = 9.0
 @export var max_tilt: float = 0.6
+@export var max_tilt_speed: float = 0.65
+@export var lever_height: float = 8.0
 
 var rest_rotation: Basis
+var _tilt := 0.0
+var _tilt_velocity := 0.0
+var _tilt_axis := Vector3.RIGHT
+var _length_direction := Vector3.BACK
+var _mario: LibSM64Mario
+var _handler: LibSM64SurfaceObjectsHandler
+var _sound_accumulator := 0.0
+@onready var _surface: MeshInstance3D = $meshMesh0_1
 
 
 func _ready() -> void:
 	PhysicsInterpolationSetting.apply_to(self, interpolate)
-	# Remember the platform's starting orientation.
-	rest_rotation = global_transform.basis
-	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-	center_of_mass = Vector3(-0.003, -0.025, -0.001)
+	# Move both collision worlds before Mario's next tick.
+	process_physics_priority = -20
+	sync_to_physics = false
+	rest_rotation = global_basis.orthonormalized()
+	var surface_basis := rest_rotation * _surface.basis.orthonormalized()
+	_tilt_axis = surface_basis.x.normalized()
+	_length_direction = surface_basis.z.normalized()
 
-func _physics_process(_delta: float) -> void:
+
+func _physics_process(delta: float) -> void:
 	PhysicsInterpolationSetting.apply_to(self, interpolate)
-	# Get the platform's current rotation relative to its starting rotation.
-	var relative_basis := rest_rotation.inverse() * global_transform.basis
+	_find_dependencies()
+	var target := _target_angle()
+	# Small integration steps keep the spring stable at different tick rates.
+	var remaining := delta
+	while remaining > 0.0:
+		var step := minf(remaining, 1.0 / 120.0)
+		_tilt_velocity += ((target - _tilt) * spring_strength - _tilt_velocity * damping) * step
+		_tilt_velocity = clampf(_tilt_velocity, -max_tilt_speed, max_tilt_speed)
+		_tilt = clampf(_tilt + _tilt_velocity * step, -max_tilt, max_tilt)
+		if absf(_tilt) >= max_tilt and _tilt * _tilt_velocity > 0.0:
+			_tilt_velocity = 0.0
+		remaining -= step
+	global_basis = Basis(_tilt_axis, _tilt) * rest_rotation
+	_sound_accumulator += delta
+	while _sound_accumulator + 0.0000001 >= SOUND_TICK:
+		_sound_accumulator -= SOUND_TICK
+		_play_movement_sound()
+	if is_instance_valid(_handler):
+		_handler.move_surface_object_now(_surface)
 
-	var relative_rotation := relative_basis.get_euler()
 
-	# X-axis restoring torque.
-	var x_angle := wrapf(relative_rotation.x, -PI, PI)
-	var x_angular_velocity := angular_velocity.x
+func _play_movement_sound() -> void:
+	if absf(_tilt_velocity) <= 10.0 * ANGLE_UNIT / SOUND_TICK:
+		return
+	if LibSM64Global.mario_texture != null:
+		LibSM64.play_sound(LibSM64.SOUND_ENV_BOAT_ROCKING1, global_position, 1.0, get_instance_id())
+	sound_played.emit(LibSM64.SOUND_ENV_BOAT_ROCKING1)
 
-	var x_torque := -x_angle * spring_strength
-	x_torque -= x_angular_velocity * damping
 
-	# Z-axis restoring torque.
-	var z_angle := wrapf(relative_rotation.z, -PI, PI)
-	var z_angular_velocity := angular_velocity.z
+func _find_dependencies() -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	if not is_instance_valid(_mario):
+		_mario = scene.find_child("LibSM64Mario", true, false) as LibSM64Mario
+	if not is_instance_valid(_handler):
+		_handler = scene.find_child("LibSM64SurfaceObjectsHandler", true, false) as LibSM64SurfaceObjectsHandler
 
-	var z_torque := -z_angle * spring_strength
-	z_torque -= z_angular_velocity * damping
 
-	# Apply both restoring torques.
-	apply_torque(Vector3(x_torque, 0.0, z_torque))
+func _target_angle() -> float:
+	if not is_instance_valid(_mario) or _mario.id < 0:
+		return 0.0
+	if (_mario.action & LibSM64.ACT_FLAG_AIR) != 0:
+		return 0.0
+	# Use the simulation position rather than the interpolated rendered position.
+	var state: LibSM64MarioState = _mario._mario_interpolator.mario_state_current
+	if state == null:
+		return 0.0
+	var feet := state.position + _mario.collision_position_offset
+	var query := PhysicsRayQueryParameters3D.create(
+		feet + Vector3.UP * 0.1, feet + Vector3.DOWN * 0.25,
+		collision_layer | LibSM64SurfaceHandlerBase.OBJECT_COLLISION_LAYER)
+	var hit: Dictionary = PhysicsSpaceQuery3D.intersect_ray(self, query)
+	if hit.is_empty() or hit.normal.y < 0.5:
+		return 0.0
+	var collider := hit.collider as Node
+	if collider != self and collider.get_parent() != _surface:
+		return 0.0
+	var distance := (feet - global_position).dot(_length_direction)
+	return clampf(atan2(distance, maxf(lever_height, 0.001)), -max_tilt, max_tilt)

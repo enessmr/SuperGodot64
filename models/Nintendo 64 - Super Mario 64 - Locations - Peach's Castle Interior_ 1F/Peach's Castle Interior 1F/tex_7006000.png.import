@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcs36h2tntumj"
-path.s3tc="res://.godot/imported/tex_7006000.png-8a4112827131c956a4c85b48dd05857d.s3tc.ctex"
+path="res://.godot/imported/tex_7006000.png-8a4112827131c956a4c85b48dd05857d.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/tex_7006000.png"
-dest_files=["res://.godot/imported/tex_7006000.png-8a4112827131c956a4c85b48dd05857d.s3tc.ctex"]
+dest_files=["res://.godot/imported/tex_7006000.png-8a4112827131c956a4c85b48dd05857d.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

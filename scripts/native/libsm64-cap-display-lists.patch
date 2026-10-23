@@ -1,0 +1,66 @@
+diff --git a/src/decomp/game/mario_misc.c b/src/decomp/game/mario_misc.c
+index db63906..3d00eac 100644
+--- a/src/decomp/game/mario_misc.c
++++ b/src/decomp/game/mario_misc.c
+@@ -305,22 +305,14 @@ void bhv_unlock_door_star_loop(void) {
+  * Generate a display list that sets the correct blend mode and color for mirror Mario.
+  */
+ static Gfx *make_gfx_mario_alpha(struct GraphNodeGenerated *node, s16 alpha) {
+-    Gfx *gfx;
+-    Gfx *gfxHead = NULL;
+-
+     if (alpha == 255) {
+         node->fnNode.node.flags = (node->fnNode.node.flags & 0xFF) | (LAYER_OPAQUE << 8);
+-        gfxHead = alloc_display_list(2 * sizeof(*gfxHead));
+-        gfx = gfxHead;
+     } else {
+         node->fnNode.node.flags = (node->fnNode.node.flags & 0xFF) | (LAYER_TRANSPARENT << 8);
+-        gfxHead = alloc_display_list(3 * sizeof(*gfxHead));
+-        gfx = gfxHead;
+-        gDPSetAlphaCompare(gfx++, G_AC_DITHER);
+     }
+-    gDPSetEnvColor(gfx++, 255, 255, 255, alpha);
+-    gSPEndDisplayList(gfx);
+-    return gfxHead;
++    // The host renderer applies Mario's alpha. Raw N64 Gfx commands are not
++    // geometry-adapter bytecode and must never enter its display-list walker.
++    return NULL;
+ }
+ 
+ /**
+diff --git a/src/decomp/game/rendering_graph_node.c b/src/decomp/game/rendering_graph_node.c
+index 97bfed4..90ea407 100644
+--- a/src/decomp/game/rendering_graph_node.c
++++ b/src/decomp/game/rendering_graph_node.c
+@@ -169,20 +169,14 @@ static void geo_process_master_list_sub(struct GraphNodeMasterList *node) {
+         gSPSetGeometryMode(gDisplayListHead++, G_ZBUFFER);
+     }
+ 
+-    // libsm64 HACK 
+-    // Mario ends up in the second master list for some reason.
+-    // The first item in the list is the projection matrix that is uninitialized, so just skip it.
+-    int xx = FALSE;
++    // Every appended list contains adapter geometry. Alpha is handled by the
++    // host, so there is no generated N64 state list to skip. Its old position
++    // changes with translucent caps and held wings; skipping by order loses
++    // real geometry and can send raw N64 commands to the adapter.
+     for (i = 1; i < GFX_NUM_MASTER_LISTS; i++) {
+         if ((currList = node->listHeads[i]) != NULL) {
+ //          gDPSetRenderMode(gDisplayListHead++, modeList->modes[i], mode2List->modes[i]);
+             while (currList != NULL) {
+-                if( !xx ) {
+-                    xx = TRUE;
+-                    currList = currList->next;
+-                    continue;
+-                }
+-
+                 gSPMatrix(gDisplayListHead++, VIRTUAL_TO_PHYSICAL(currList->transform),
+                           G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+                 gSPDisplayList(gDisplayListHead++, currList->displayList);
+@@ -1165,4 +1159,4 @@ void geo_process_root_hack_single_node(struct GraphNode *node)
+     gMarioObject->header.gfx.throwMatrix = NULL;
+ 
+     alloc_only_pool_free(gDisplayListHeap);
+-}
+\ No newline at end of file
++}

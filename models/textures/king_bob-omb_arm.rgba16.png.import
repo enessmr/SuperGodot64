@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbmgbkn4otkgj"
-path.s3tc="res://.godot/imported/king_bob-omb_arm.rgba16.png-1b477b3eefedef44d8cee1548ae15986.s3tc.ctex"
+path="res://.godot/imported/king_bob-omb_arm.rgba16.png-1b477b3eefedef44d8cee1548ae15986.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://models/textures/king_bob-omb_arm.rgba16.png"
-dest_files=["res://.godot/imported/king_bob-omb_arm.rgba16.png-1b477b3eefedef44d8cee1548ae15986.s3tc.ctex"]
+dest_files=["res://.godot/imported/king_bob-omb_arm.rgba16.png-1b477b3eefedef44d8cee1548ae15986.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

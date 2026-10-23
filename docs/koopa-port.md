@@ -5,6 +5,15 @@ CharacterBody3D state machine. `assets/koopa.tscn` is a normal, shelled Koopa;
 its old `race_mode = true` override was the cause of the immediate corner run.
 The battlefield instance no longer overrides obsolete movement properties.
 
+The shelled and shellless visual roots now have explicit render interpolation,
+separate from the CharacterBody3D simulation/collider. Physics restores the last
+simulation pose before updating and captures both visual endpoints afterward;
+rendering never moves collision. Built-in interpolation is disabled on these
+manually interpolated nodes to avoid a second delay. Animation playback and
+existing movement/AI timing remain unchanged; squish tweens stay render-driven.
+`tests/object_interpolation_regression.tscn` checks both visual roots and the
+physics callback, including the per-object interpolation toggle.
+
 ## Decomp sources audited
 
 Reference checkout: `/home/lfsuser/sm64`, commit `9921382`.
@@ -103,6 +112,15 @@ from the tested controller. Native dust/sparkle particles and blinking are also
 not reproduced. This is a Godot port, not a bit-exact SM64 simulation.
 
 ## Regression test
+
+Shell riding owns level music until the shell is consumed or removed.
+Mounting stops both cap tracks and the Godot cap-music timeout, then starts
+the original priority-4 powerup variation. Cap effects and native expiry
+continue normally; expiry cannot fade or restart the shell sequence. Cap
+pickups during the ride apply their powers without requesting cap music.
+Z/bonk dismount restores level music rather than restarting a remaining cap
+track. `tests/shell_music_regression.tscn` checks the native music queue for
+wing, metal, and vanish caps, expiry, mid-ride pickups, and dismounts.
 
 From this project directory, using a Godot 4.8 build with the bundled extension:
 

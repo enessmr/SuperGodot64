@@ -45,7 +45,7 @@ func _init_libsm64() -> void:
 
 	lib_sm_64_mario.create()
 	lib_sm_64_mario.water_level = 0.0
-	lib_sm_64_mario.interact_cap(start_cap)
+	lib_sm_64_mario.set_starting_cap(start_cap)
 
 	%HUD.mario = lib_sm_64_mario
 

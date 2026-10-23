@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cj0bhxt7l677l"
-path.s3tc="res://.godot/imported/logo_7074860e-cc7f-4c3a-b5fe-5dfa5306c57dai.png-0ea7b82b8c8c654d1a615b2f1b328509.s3tc.ctex"
+path="res://.godot/imported/logo_7074860e-cc7f-4c3a-b5fe-5dfa5306c57dai.png-0ea7b82b8c8c654d1a615b2f1b328509.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "55721870d7d355f09b9adbf6eb6bb299"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://models/Nintendo 64 - Super Mario 64 - Miscellaneous - Logo/Logo/logo_7074860e-cc7f-4c3a-b5fe-5dfa5306c57dai.png"
-dest_files=["res://.godot/imported/logo_7074860e-cc7f-4c3a-b5fe-5dfa5306c57dai.png-0ea7b82b8c8c654d1a615b2f1b328509.s3tc.ctex"]
+dest_files=["res://.godot/imported/logo_7074860e-cc7f-4c3a-b5fe-5dfa5306c57dai.png-0ea7b82b8c8c654d1a615b2f1b328509.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,6 +3,8 @@
 [ext_resource type="Texture2D" uid="uid://c2qtif2mcf3ur" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Bob-omb Battlefield/Bob-omb Battlefield/tex_9008800.png" id="1_o2lub"]
 [ext_resource type="Script" uid="uid://bl0pfpmowxtu1" path="res://addons/libsm64_godot/components/libsm64_surface_properties_component.gd" id="2_4fyme"]
 
+[ext_resource type="Script" path="res://assets/chain_chomp_gate.gd" id="3_gate"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lkluv"]
 resource_name = "Mat0"
 transparency = 2
@@ -51,6 +53,7 @@ surface_type = 123
 terrain_type = 1
 
 [node name="CCGate" type="Node3D" unique_id=749363400]
+script = ExtResource("3_gate")
 
 [node name="Node0_culling" type="Node3D" parent="." unique_id=11110141]
 

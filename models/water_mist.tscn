@@ -1,0 +1,48 @@
+[gd_scene format=4 uid="uid://14ikvc0ik1kj"]
+
+[ext_resource type="PackedScene" uid="uid://t8cm8l17so02" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Exterior/Peach's Castle Exterior/WaterMist.dae" id="1_yny8f"]
+[ext_resource type="Texture2D" uid="uid://cj5ih0qqvmmqk" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Exterior/Peach's Castle Exterior/tex_3000080.png" id="2_awl7j"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xmbbg"]
+resource_name = "Mat0"
+transparency = 1
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_awl7j")
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_170ww"]
+_surfaces = [{
+"aabb": AABB(-0.25, -0.25, 0, 0.5, 0.5, 1e-05),
+"format": 34359742465,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"name": "Mat0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AACAvgAAgL4AAAAAAACAPgAAgD4AAAAAAACAPgAAgL4AAAAAAACAvgAAgD4AAAAA")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_nmx5d"]
+resource_name = "Mesh"
+_surfaces = [{
+"aabb": AABB(-0.25, -0.25, 0, 0.5, 0.5, 1e-05),
+"attribute_data": PackedByteArray("AAAAAAAAeD8AAHg/AAAAAAAAeD8AAHg/AAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"material": SubResource("StandardMaterial3D_xmbbg"),
+"name": "Mat0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AACAvgAAgL4AAAAAAACAPgAAgD4AAAAAAACAPgAAgL4AAAAAAACAvgAAgD4AAAAA/3//f////7//f/9/////v/9//3////+//3//f////78=")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_170ww")
+
+[node name="WaterMist" unique_id=870702949 instance=ExtResource("1_yny8f")]
+
+[node name="Mesh0" parent="Node0_start/Node1_list/Node2_display" parent_id_path=PackedInt32Array(1367821899) index="0" unique_id=2032994186]
+mesh = SubResource("ArrayMesh_nmx5d")

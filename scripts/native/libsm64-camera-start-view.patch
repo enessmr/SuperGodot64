@@ -1,0 +1,80 @@
+diff --git a/src/libsm64.c b/src/libsm64.c
+--- a/src/libsm64.c
++++ b/src/libsm64.c
+@@ -807,6 +807,51 @@
+     gCameraMovementFlags &= ~CAM_MOVE_INIT_CAMERA;
+     return true;
+ }
++// Seed the original controller once, including its interpolation/history state.
++// Subsequent frames are exclusively update_camera(), with native collision/modes.
++extern Vec3f sOldPosition, sOldFocus;
++extern s16 sStatusFlags;
++extern void store_lakitu_cam_info_for_c_up(struct Camera *c);
++static void camera_export_state(struct SM64CameraState *out) {
++    vec3f_copy(out->position, gLakituState.pos);
++    vec3f_copy(out->focus, gLakituState.focus);
++    out->mode = gCurrentArea->camera->mode;
++    out->angle = set_cam_angle(0);
++    out->movementFlags = gCameraMovementFlags;
++    out->roll = gLakituState.roll;
++    out->fov = sFOVState.fov;
++}
++SM64_LIB_FN bool sm64_camera_set_initial_view(int32_t marioId, const float *position, const float *focus, struct SM64CameraState *out) {
++    if (s_camera_mario != marioId || !position || !focus || !out) return false;
++    float distanceSq = 0.0f;
++    for (int i = 0; i < 3; i++) {
++        if (!isfinite(position[i]) || !isfinite(focus[i])) return false;
++        float difference = position[i] - focus[i];
++        distanceSq += difference * difference;
++    }
++    if (!isfinite(distanceSq) || distanceSq < 0.0001f || !camera_bind(marioId)) return false;
++    struct Camera *c = gCurrentArea->camera;
++    memcpy(c->pos, position, sizeof(Vec3f));
++    memcpy(c->focus, focus, sizeof(Vec3f));
++    memcpy(gLakituState.pos, position, sizeof(Vec3f));
++    memcpy(gLakituState.curPos, position, sizeof(Vec3f));
++    memcpy(gLakituState.goalPos, position, sizeof(Vec3f));
++    memcpy(gLakituState.focus, focus, sizeof(Vec3f));
++    memcpy(gLakituState.curFocus, focus, sizeof(Vec3f));
++    memcpy(gLakituState.goalFocus, focus, sizeof(Vec3f));
++    memcpy(sOldPosition, position, sizeof(Vec3f));
++    memcpy(sOldFocus, focus, sizeof(Vec3f));
++    c->yaw = c->nextYaw = calculate_yaw(c->focus, c->pos);
++    gLakituState.yaw = gLakituState.nextYaw = c->yaw;
++    gLakituState.roll = 0;
++    store_lakitu_cam_info_for_c_up(c);
++    // A seeded view is already initialized: native smoothing should approach
++    // its next collision-corrected goal rather than snapping on the first tick.
++    sStatusFlags |= CAM_FLAG_SMOOTH_MOVEMENT;
++    sStatusFlags &= ~CAM_FLAG_BLOCK_SMOOTH_MOVEMENT;
++    camera_export_state(out);
++    return true;
++}
+ SM64_LIB_FN bool sm64_camera_tick(int32_t marioId, uint16_t buttonsDown, uint16_t buttonsPressed, float stickX, float stickY, struct SM64CameraState *out) {
+     if (s_camera_mario != marioId || !out || !camera_bind(marioId)) return false;
+     gController.buttonDown = buttonsDown;
+@@ -817,12 +862,7 @@
+     gController.rawStickX = gController.stickX;
+     gController.rawStickY = gController.stickY;
+     update_camera(gCurrentArea->camera);
+-    vec3f_copy(out->position, gLakituState.pos);
+-    vec3f_copy(out->focus, gLakituState.focus);
+-    out->mode = gCurrentArea->camera->mode;
+-    out->angle = set_cam_angle(0);
+-    out->movementFlags = gCameraMovementFlags;
+-    out->roll = gLakituState.roll;
++    camera_export_state(out);
+     struct GraphNodePerspective perspective = {0};
+     geo_camera_fov(GEO_CONTEXT_RENDER, (struct GraphNode *)&perspective, NULL);
+     out->fov = perspective.fov;
+diff --git a/src/libsm64.h b/src/libsm64.h
+--- a/src/libsm64.h
++++ b/src/libsm64.h
+@@ -209,6 +209,7 @@
+     int16_t mode, angle, movementFlags, roll;
+ };
+ extern SM64_LIB_FN bool sm64_camera_init(int32_t marioId, int16_t level, int16_t area, int16_t mode, const float *center);
++extern SM64_LIB_FN bool sm64_camera_set_initial_view(int32_t marioId, const float *position, const float *focus, struct SM64CameraState *out);
+ extern SM64_LIB_FN bool sm64_camera_tick(int32_t marioId, uint16_t buttonsDown, uint16_t buttonsPressed, float stickX, float stickY, struct SM64CameraState *out);
+ extern SM64_LIB_FN void sm64_camera_disable(int32_t marioId);
+ extern SM64_LIB_FN void sm64_play_sound(int32_t soundBits, float *pos);

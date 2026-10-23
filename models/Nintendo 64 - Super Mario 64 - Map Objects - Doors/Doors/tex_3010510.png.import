@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dk75hncdqpjhb"
-path.s3tc="res://.godot/imported/tex_3010510.png-34249d96f272b137add4c120d6e8248f.s3tc.ctex"
+path="res://.godot/imported/tex_3010510.png-34249d96f272b137add4c120d6e8248f.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://models/Nintendo 64 - Super Mario 64 - Map Objects - Doors/Doors/tex_3010510.png"
-dest_files=["res://.godot/imported/tex_3010510.png-34249d96f272b137add4c120d6e8248f.s3tc.ctex"]
+dest_files=["res://.godot/imported/tex_3010510.png-34249d96f272b137add4c120d6e8248f.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

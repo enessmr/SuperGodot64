@@ -1,0 +1,158 @@
+[gd_scene format=4 uid="uid://c44ugrmiwya2b"]
+
+[ext_resource type="PackedScene" uid="uid://bphj0pwe1fv05" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Courtyard/Peach's Castle Courtyard/castle_courtyard_course.blend" id="1_hugv4"]
+[ext_resource type="Texture2D" uid="uid://dnmouwlx2w35v" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Exterior/Peach's Castle Exterior/tex_2014AB8.png" id="2_6lt45"]
+[ext_resource type="Texture2D" uid="uid://yten81dbqopa" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Courtyard/Peach's Castle Courtyard/tex_9004800.png" id="2_fflce"]
+[ext_resource type="PackedScene" uid="uid://nois4f6c6j7o" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Courtyard/Peach's Castle Courtyard/tower.tscn" id="4_6lt45"]
+
+[sub_resource type="Shader" id="Shader_ye7cu"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_disabled;
+
+uniform sampler2D albedo_texture : source_color, filter_linear, repeat_enable;
+
+uniform bool scroll_x = true;
+uniform bool scroll_y = false;
+
+uniform float scroll_speed_x = 1.0;
+uniform float scroll_speed_y = 0.0;
+
+uniform float alpha = 0.7;
+
+void fragment() {
+vec2 scroll = vec2(
+scroll_x ? scroll_speed_x : 0.0,
+scroll_y ? scroll_speed_y : 0.0
+);
+
+vec2 scrolled_uv = UV + scroll * TIME;
+vec4 albedo = texture(albedo_texture, scrolled_uv);
+
+ALBEDO = albedo.rgb;
+ALPHA = albedo.a * alpha;
+
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jkn0s"]
+render_priority = 0
+shader = SubResource("Shader_ye7cu")
+shader_parameter/albedo_texture = ExtResource("2_6lt45")
+shader_parameter/scroll_x = true
+shader_parameter/scroll_y = false
+shader_parameter/scroll_speed_x = 0.05
+shader_parameter/scroll_speed_y = 0.0
+shader_parameter/alpha = 0.7
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_o456d"]
+_surfaces = [{
+"aabb": AABB(-656, -2405, 0, 1330, 1331, 1e-05),
+"format": 34359742465,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"name": "Mat15",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAAkxABQFsUAAACAAIAoRABAhsQAAACAAAAkxABAhsQAAACAAIAoRABQFsUAAACA")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ndp1p"]
+resource_name = "castle_courtyard_course_meshMesh15_1"
+_surfaces = [{
+"aabb": AABB(-656, -2405, 0, 1330, 1331, 1e-05),
+"attribute_data": PackedByteArray("/////wAAAAAAAAAA/////wAAPkAAAD5A/////wAAAAAAAD5A/////wAAPkAAAAAA"),
+"format": 34359742495,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"material": SubResource("ShaderMaterial_jkn0s"),
+"name": "Mat15",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAAkxABQFsUAAACAAIAoRABAhsQAAACAAAAkxABAhsQAAACAAIAoRABQFsUAAACA/////////7//////////v/////////+//////////78=")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_o456d")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6lt45"]
+resource_name = "Mat9"
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_fflce")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ya6u3"]
+_surfaces = [{
+"aabb": AABB(-4914, -3378, -1690, 9459, 4812, 1178),
+"format": 34359742465,
+"index_count": 66,
+"index_data": PackedByteArray("AAABAAIAAgABAAMAAgADAAQABAADAAUABQADAAYABwAFAAYABwAIAAUABwAJAAgABwAKAAkACQAKAAsACwAKAAwADAAKAA0ADAANAA4ADgANAA8ADgAPABAAEQASABMAFAARABMAFQASABEAFgASABUAFwASABYAFwAWABgAFwAYABkA"),
+"name": "Mat9",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 26,
+"vertex_data": PackedByteArray("APB/xQAgU8UAADbEAPBfxQDwP8UAAADEADCMxQCgL8UAAHrEAPBfxQDg/8QAgBnEAJCZxQDg/8QAgGDEACiTxQCAmcQAwKzEAPBfxQCAmcQAgBnEAPBfxQCA/8MAAADEANiSxQCA+sMAAKDEADiLxQAA2UMAwMzEAPBfxQCAmUMAgBnEAJiBxQDAPEQAQNPEAPBvxQBghkQAwMzEAPA/xQBAM0QAgBnEAPA/xQBAs0QAwIzEAPAfxQBAM0QAAADEAPAfxQBAs0QAAIDEAAiORQDgjcQAgCbEAABgRQCA/8MAAADEAABgRQCAmcQAgBnEAABgRQDg/8QAgBnEAPCGRQAA5sMAAIDEADCDRQCAmUMAwIzEAABgRQCAmUMAgBnEADBkRQDAdkQAAHrEAABARQBAM0QAgBnE")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ye7cu"]
+resource_name = "castle_courtyard_course_meshMesh9_1"
+_surfaces = [{
+"aabb": AABB(-4914, -3378, -1690, 9459, 4812, 1178),
+"attribute_data": PackedByteArray("B7QA/wAAQD4AQII/B7QA/wAAED0AAGA/B7QA/wAAtj4AAEU/B7QA/wAAtj4AAEU/B7QA/wAAED0AAGA/B7QA/wAAwD0AANk+B7QA/wAAtj4AAEU/B7QA/wAAwD0AANk+B7QA/wAA8T4AAAI/B7QA/wAA8T4AAAI/B7QA/wAAwD0AANk+B7QA/wAACz8AAHA9B7QA/wAACz8AAHA9B7QA/wAAwD0AANk+B7QA/wAAAj4AAKA9B7QA/wAACj4AAFS+B7QA/wAACz8AAHA9B7QA/wAAAj4AAKA9B7QA/wAACj4AAFS+B7QA/wAADT8AAHC+B7QA/wAACz8AAHA9B7QA/wAACj4AAFS+B7QA/wAAQD7+fxK/B7QA//9/GD/+/za/B7QA/wAACj4AAFS+B7QA//9/GD/+/za/B7QA/wAADT8AAHC+B7QA//9/GD/+/za/B7QA/wAAQD7+fxK/B7QA/wAACz8AgGO/B7QA/wAACz8AgGO/B7QA/wAAQD7+fxK/B7QA/wAA8T4AAIa/B7QA/wAA8T4AAIa/B7QA/wAAQD7+fxK/B7QA/wAAoD3+f0u/B7QA//9/GT8AAIM/B7QA/wAA+D0AAP8+B7QA/wAAeD0AAFc/B7QA/wAA8T4AAIa/B7QA/wAAoD3+f0u/B7QA/wAAUD7+v5e/B7QA/wAAUD7+v5e/B7QA/wAAoD3+f0u/B7QA/wAAgL0AAFS/B7QA/wAAeD0AAJy/B7QA/wAAjj4AAPA9B7QA/wAA+D0AAP8+B7QA/wAATT8AAJI+B7QA/wAAjj4AAPA9B7QA/wAATT8AAJI+B7QA/wCADz8AAC6+B7QA/wAAjj4AAPA9B7QA/wCADz8AAC6+B7QA/wAAiD0AAEq+B7QA/wAATT8AAJI+B7QA/wAA+D0AAP8+B7QA/wAANz8AACw/B7QA/wAANz8AACw/B7QA/wAA+D0AAP8+B7QA//9/GT8AAIM/B7QA/wAAWL0AwJw/B7QA//9/GT8AAIM/B7QA/wAAeD0AAFc/"),
+"format": 34359742495,
+"index_count": 66,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwAKgAsAC0ALgAvADAAMQAyADMANAA1ADYANwA4ADkAOgA7ADwAPQA+AD8A"),
+"material": SubResource("StandardMaterial3D_6lt45"),
+"name": "Mat9",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 64,
+"vertex_data": PackedByteArray("APB/xQAgU8UAADbEAPBfxQDwP8UAAADEADCMxQCgL8UAAHrEADCMxQCgL8UAAHrEAPBfxQDwP8UAAADEAPBfxQDg/8QAgBnEADCMxQCgL8UAAHrEAPBfxQDg/8QAgBnEAJCZxQDg/8QAgGDEAJCZxQDg/8QAgGDEAPBfxQDg/8QAgBnEACiTxQCAmcQAwKzEACiTxQCAmcQAwKzEAPBfxQDg/8QAgBnEAPBfxQCAmcQAgBnEAPBfxQCA/8MAAADEACiTxQCAmcQAwKzEAPBfxQCAmcQAgBnEAPBfxQCA/8MAAADEANiSxQCA+sMAAKDEACiTxQCAmcQAwKzEAPBfxQCA/8MAAADEAPBfxQCAmUMAgBnEADiLxQAA2UMAwMzEAPBfxQCA/8MAAADEADiLxQAA2UMAwMzEANiSxQCA+sMAAKDEADiLxQAA2UMAwMzEAPBfxQCAmUMAgBnEAJiBxQDAPEQAQNPEAJiBxQDAPEQAQNPEAPBfxQCAmUMAgBnEAPBvxQBghkQAwMzEAPBvxQBghkQAwMzEAPBfxQCAmUMAgBnEAPA/xQBAM0QAgBnEAAiORQDgjcQAgCbEAABgRQCA/8MAAADEAABgRQCAmcQAgBnEAPBvxQBghkQAwMzEAPA/xQBAM0QAgBnEAPA/xQBAs0QAwIzEAPA/xQBAs0QAwIzEAPA/xQBAM0QAgBnEAPAfxQBAM0QAAADEAPAfxQBAs0QAAIDEAABgRQCAmUMAgBnEAABgRQCA/8MAAADEADCDRQCAmUMAwIzEAABgRQCAmUMAgBnEADCDRQCAmUMAwIzEADBkRQDAdkQAAHrEAABgRQCAmUMAgBnEADBkRQDAdkQAAHrEAABARQBAM0QAgBnEADCDRQCAmUMAwIzEAABgRQCA/8MAAADEAPCGRQAA5sMAAIDEAPCGRQAA5sMAAIDEAABgRQCA/8MAAADEAAiORQDgjcQAgCbEAABgRQDg/8QAgBnEAAiORQDgjcQAgCbEAABgRQCAmcQAgBnEjfVIJzUCN9aN9UgnNQI31o31SCc1AjfWFfikKP4BYtYV+KQo/gFi1hX4pCj+AWLW4+lf7fQPKNDj6V/t9A8o0OPpX+30DyjQmNOyDsMKjNKY07IOwwqM0pjTsg7DCozS//8XzAwDJKX//xfMDAMkpf//F8wMAySlBPYk0DkD86QE9iTQOQPzpAT2JNA5A/Oky/aFz8sDnKTL9oXPywOcpMv2hc/LA5yk//jhQAMMPZv/+OFAAww9m//44UADDD2b/t/2JuECpaX+3/Ym4QKlpf7f9ibhAqWl6dEnKcYHGaDp0ScpxgcZoOnRJynGBxmg3tieL6EJl53e2J4voQmXnd7Yni+hCZedd9FCJXkFzqJ30UIleQXOonfRQiV5Bc6iCw/S+E7VxyoLD9L4TtXHKgsP0vhO1ccqUt4sL4kIYZ9S3iwviQhhn1LeLC+JCGGfOdBTDdwKY9I50FMN3Apj0jnQUw3cCmPSOdBTDdwKY9IlCH822eGnGSUIfzbZ4acZJQh/NtnhpxnLGgUuh+NeF8saBS6H414XyxoFLofjXheUIrEbFuDlG5QisRsW4OUblCKxGxbg5Rv2D2It/eCkGvYPYi394KQa9g9iLf3gpBr6J4ci8uJ4F/onhyLy4ngX+ieHIvLieBcAAG35oNYXKQAAbfmg1hcpAABt+aDWFyk=")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_ya6u3")
+
+[node name="castle_courtyard_course" unique_id=552120453 instance=ExtResource("1_hugv4")]
+
+[node name="Mesh15" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node11_list" parent_id_path=PackedInt32Array(2046425063) index="0" unique_id=663694421 groups=["libsm64_static_surfaces"]]
+mesh = SubResource("ArrayMesh_ndp1p")
+
+[node name="Mesh0" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="0" unique_id=2069002657 groups=["libsm64_static_surfaces"]]
+
+[node name="Mesh1" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="1" unique_id=2130984615 groups=["libsm64_static_surfaces"]]
+
+[node name="Mesh10" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="2" unique_id=1472997762 groups=["libsm64_static_surfaces"]]
+
+[node name="Mesh11" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="3" unique_id=1194429086 groups=["libsm64_static_surfaces"]]
+
+[node name="Mesh12" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="4" unique_id=1093345701 groups=["libsm64_static_surfaces"]]
+
+[node name="Mesh2" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="5" unique_id=1353576588 groups=["libsm64_static_surfaces"]]
+
+[node name="Mesh3" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="6" unique_id=2126017853 groups=["libsm64_static_surfaces"]]
+
+[node name="Mesh4" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="7" unique_id=1946530620 groups=["libsm64_static_surfaces"]]
+
+[node name="Mesh5" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="8" unique_id=822605752 groups=["libsm64_static_surfaces"]]
+
+[node name="Mesh6" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="9" unique_id=897583470 groups=["libsm64_static_surfaces"]]
+
+[node name="Mesh7" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="10" unique_id=980153970 groups=["libsm64_static_surfaces"]]
+
+[node name="Mesh8" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="11" unique_id=1232359626 groups=["libsm64_static_surfaces"]]
+
+[node name="Mesh9" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="12" unique_id=1812278350 groups=["libsm64_static_surfaces"]]
+mesh = SubResource("ArrayMesh_ye7cu")
+
+[node name="StarMesh" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="13" unique_id=863013362 groups=["libsm64_static_surfaces"]]
+
+[node name="Mesh13" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node8_display" parent_id_path=PackedInt32Array(1914180924) index="0" unique_id=63522201 groups=["libsm64_static_surfaces"]]
+visible = false
+
+[node name="Mesh14" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node9_display" parent_id_path=PackedInt32Array(1717028946) index="0" unique_id=2092623101 groups=["libsm64_static_surfaces"]]
+
+[node name="Tower" parent="." index="2" unique_id=1110411118 instance=ExtResource("4_6lt45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.815422, 17.342293)

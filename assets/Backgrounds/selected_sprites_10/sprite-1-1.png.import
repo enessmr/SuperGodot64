@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://iciud4yc2j0n"
-path.s3tc="res://.godot/imported/sprite-1-1.png-32adfe5ff0c0853528a5a8a2ad477d46.s3tc.ctex"
+path="res://.godot/imported/sprite-1-1.png-32adfe5ff0c0853528a5a8a2ad477d46.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/Backgrounds/selected_sprites_10/sprite-1-1.png"
-dest_files=["res://.godot/imported/sprite-1-1.png-32adfe5ff0c0853528a5a8a2ad477d46.s3tc.ctex"]
+dest_files=["res://.godot/imported/sprite-1-1.png-32adfe5ff0c0853528a5a8a2ad477d46.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

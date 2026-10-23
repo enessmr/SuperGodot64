@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dftiu8g3kakqk"
-path.s3tc="res://.godot/imported/MCBox_wing_cap_box_side.rgba16.png-b9feba79a21579de7fe610c8dcacb2bf.s3tc.ctex"
+path="res://.godot/imported/MCBox_wing_cap_box_side.rgba16.png-b9feba79a21579de7fe610c8dcacb2bf.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "e2e9907aacc0f5d49a09d50890fd0b2b"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://models/MCBox_wing_cap_box_side.rgba16.png"
-dest_files=["res://.godot/imported/MCBox_wing_cap_box_side.rgba16.png-b9feba79a21579de7fe610c8dcacb2bf.s3tc.ctex"]
+dest_files=["res://.godot/imported/MCBox_wing_cap_box_side.rgba16.png-b9feba79a21579de7fe610c8dcacb2bf.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

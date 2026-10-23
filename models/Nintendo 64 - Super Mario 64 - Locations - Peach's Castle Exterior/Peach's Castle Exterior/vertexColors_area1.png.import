@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dyy2vxljwuymm"
-path.s3tc="res://.godot/imported/vertexColors_area1.png-1533d763dde5f7ade41e5c3f1f9a501b.s3tc.ctex"
+path="res://.godot/imported/vertexColors_area1.png-1533d763dde5f7ade41e5c3f1f9a501b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Exterior/Peach's Castle Exterior/vertexColors_area1.png"
-dest_files=["res://.godot/imported/vertexColors_area1.png-1533d763dde5f7ade41e5c3f1f9a501b.s3tc.ctex"]
+dest_files=["res://.godot/imported/vertexColors_area1.png-1533d763dde5f7ade41e5c3f1f9a501b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -8,7 +8,7 @@ const TARGET_FPS: float = 30.0
 const FRAME_TIME: float = 1.0 / TARGET_FPS
 
 const INTRO_FLY_TO_PIPE_END: int = 820
-const INTRO_PIPE_TO_DIALOG_END: int = 250
+const INTRO_PIPE_TO_DIALOG_END: int = 270
 
 const INTRO_START_TO_PIPE_POSITION: Array[Vector3] = [
 	Vector3(2122, 8762, 9114), Vector3(2122, 8762, 9114), Vector3(2122, 7916, 9114),
@@ -59,167 +59,283 @@ const INTRO_PIPE_TO_DIALOG_FOCUS_SPEED: Array[float] = [
 	0.0, 0.0, 0.0, 0.0, 20.0
 ]
 
-# ============================================================
-# EXISTING SETTINGS
-# ============================================================
-const ANGLE_X_MIN := -PI / 4
-const ANGLE_X_MAX := PI / 3
-
+# Native SM64 camera.c owns all movement, modes, collisions and C-button timing.
+@export_group("Native SM64 Camera")
+## SM64 level number. Zero uses the native general-purpose controller for custom levels.
+@export var native_level := 0
+@export_range(1, 4) var native_area := 1
+@export_enum("Radial:1", "Behind Mario:3", "Close:4", "Fixed:13", "Eight Directions:14", "Free Roam:16", "Spiral Stairs:17") var native_mode := 16
+@export var area_center := Vector3.ZERO
+## Seed Lakitu once from the scene rig and child camera, relative to Mario's spawn.
+@export var use_scene_start_view := true
 @export var is_y_inverted := false
-@export var deadzone := PI / 10
-@export var sensitivity_gamepad := Vector2(2.5, 2.5)
 @export var sensitivity_mouse := Vector2(0.1, 0.1)
+@export_range(0.0, 0.9) var deadzone := 0.25
 
-@onready var player := get_parent() as LibSM64Mario
-@onready var camera: Camera3D = find_child("Camera3D", true, false)
+@export_group("Camera Actions", "camera_actions_")
+@export var camera_actions_left := &"libsm64_camera_actions_left"
+@export var camera_actions_right := &"libsm64_camera_actions_right"
+@export var camera_actions_up := &"libsm64_camera_actions_up"
+@export var camera_actions_down := &"libsm64_camera_actions_down"
+@export var camera_actions_r := &"libsm64_camera_actions_r"
 
-var _input_relative := Vector2.ZERO
-var _locked : bool = false
+const BUTTON_A := 0x8000
+const BUTTON_B := 0x4000
+const BUTTON_Z := 0x2000
+const BUTTON_R := 0x0010
+const C_UP := 0x0008
+const C_DOWN := 0x0004
+const C_LEFT := 0x0002
+const C_RIGHT := 0x0001
+const C_UP_MODE := 0x2000
+
+enum CameraMode { LAKITU, MARIO }
+var camera_mode: CameraMode = CameraMode.LAKITU
+var first_person := false
+signal camera_mode_changed(mode: CameraMode)
+signal first_person_changed(active: bool)
+static var preferred_r_mode := 1
+
 signal lock
 signal unlock
 
-# ============================================================
-# INTRO STATE
-# ============================================================
-var _intro_playing: bool = false
-var _intro_stage: int = 0
-var _intro_frame: int = 0
-var _intro_timer: float = 0.0
+@onready var player := get_parent() as LibSM64Mario
+@onready var camera: Camera3D = find_child("Camera3D", true, false)
+var _locked := false
+var _native_id := -1
+var _last_buttons := 0
+var _queued_buttons := 0
+var _mouse_look := Vector2.ZERO
+var _previous_view: Dictionary = {}
+var _current_view: Dictionary = {}
+var _last_player_position := Vector3.ZERO
+var _scene_start_view := Transform3D.IDENTITY
+var _scene_start_pending := true
 
-var _spline_segment: int = 0
-var _spline_progress: float = 0.1
+# The existing authored introduction remains a cutscene owned by the rig.
+var _intro_playing := false
+var _intro_external := false
+var _intro_stage := 0
+var _intro_frame := 0
+var _intro_timer := 0.0
+var _spline_segment := 0
+var _spline_progress := 0.1
+var _current_position := Vector3.ZERO
+var _current_focus := Vector3.ZERO
+var _mario_start_position := Vector3.ZERO
 
-var _current_position: Vector3 = Vector3.ZERO
-var _current_focus: Vector3 = Vector3.ZERO
+func _ready() -> void:
+	process_priority = 10
+	if is_instance_valid(camera):
+		var relative := global_transform.affine_inverse() * camera.global_transform
+		_scene_start_view = transform * relative
+	if is_instance_valid(player):
+		player.simulation_tick_completed.connect(_on_mario_tick)
 
-var _mario_start_position: Vector3 = Vector3.ZERO
-var _camera_local_transform: Transform3D
+func _camera_button_actions() -> Dictionary:
+	return {camera_actions_up: C_UP, camera_actions_down: C_DOWN, camera_actions_left: C_LEFT, camera_actions_right: C_RIGHT, camera_actions_r: BUTTON_R}
+
+func _buttons_down() -> int:
+	var buttons := 0
+	var mappings := _camera_button_actions()
+	mappings[player.mario_inputs_button_a] = BUTTON_A
+	mappings[player.mario_inputs_button_b] = BUTTON_B
+	mappings[player.mario_inputs_button_z] = BUTTON_Z
+	for action in mappings:
+		if InputMap.has_action(action) and Input.is_action_pressed(action):
+			buttons |= mappings[action]
+	return buttons
+
+func _initialize_native() -> bool:
+	if not is_instance_valid(player) or player.id < 0:
+		return false
+	if not LibSM64.camera_init(player.id, native_level, native_area, native_mode, area_center):
+		return false
+	if LibSM64.has_method("camera_set_r_mode"):
+		LibSM64.call("camera_set_r_mode", preferred_r_mode)
+	_native_id = player.id
+	_last_player_position = player.global_position
+	_last_buttons = 0
+	if _scene_start_pending and use_scene_start_view:
+		var eye := player.global_position + _scene_start_view.origin
+		var focus := eye - _scene_start_view.basis.z.normalized() * maxf(_scene_start_view.origin.length(), 1.0)
+		_current_view = LibSM64.camera_set_initial_view(_native_id, eye, focus)
+	else:
+		_current_view = LibSM64.camera_tick(_native_id, 0, 0, Vector2.ZERO)
+	if _current_view.is_empty():
+		_current_view = LibSM64.camera_tick(_native_id, 0, 0, Vector2.ZERO)
+	_scene_start_pending = false
+	_previous_view = _current_view.duplicate()
+	return not _current_view.is_empty()
+
+func _on_mario_tick() -> void:
+	if not is_processing() or _locked or _intro_playing:
+		return
+	if _native_id != player.id:
+		if not _initialize_native():
+			return
+	var pose := player._mario_interpolator.mario_state_current
+	if pose != null and pose.position.distance_to(_last_player_position) > 20.0:
+		_reset_native()
+		_initialize_native()
+	if pose != null:
+		_last_player_position = pose.position
+	var down := _buttons_down()
+	var pressed := (down & ~_last_buttons) | _queued_buttons
+	_last_buttons = down
+	down |= _queued_buttons
+	_queued_buttons = 0
+	var movement := Input.get_vector(player.mario_inputs_stick_left, player.mario_inputs_stick_right, player.mario_inputs_stick_up, player.mario_inputs_stick_down, deadzone)
+	# Native N64 controller coordinates: +X right, +Y up.
+	var stick := Vector2(movement.x, -movement.y)
+	if first_person:
+		stick += Vector2(_mouse_look.x, -_mouse_look.y) * sensitivity_mouse * 0.1
+		if is_y_inverted:
+			stick.y = -stick.y
+	_mouse_look = Vector2.ZERO
+	_previous_view = _current_view
+	_current_view = LibSM64.camera_tick(_native_id, down, pressed, stick.limit_length())
+	_sync_native_modes()
+
+func _sync_native_modes() -> void:
+	if _current_view.is_empty():
+		return
+	var new_mode: CameraMode = CameraMode.MARIO if int(_current_view.angle) == 1 else CameraMode.LAKITU
+	if new_mode != camera_mode:
+		camera_mode = new_mode
+		camera_mode_changed.emit(camera_mode)
+	var looking := (int(_current_view.movement_flags) & C_UP_MODE) != 0
+	if looking != first_person:
+		first_person = looking
+		first_person_changed.emit(first_person)
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(player) or not is_instance_valid(camera):
+		return
+	if _intro_playing:
+		if _intro_external:
+			return
+		_process_intro(delta)
+		return
+	if _locked:
+		return
+	if player.play_mode == LibSM64Mario.PlayMode.PAUSED:
+		return
+	if _native_id != player.id and not _initialize_native():
+		return
+	if _current_view.is_empty():
+		return
+	# Interpolate only the original 30 Hz poses, using Mario's render fraction.
+	var alpha := player._calculate_lerp_t() if player.interpolate else 1.0
+	var previous := _previous_view if not _previous_view.is_empty() else _current_view
+	var eye: Vector3 = previous.position.lerp(_current_view.position, alpha)
+	var focus: Vector3 = previous.focus.lerp(_current_view.focus, alpha)
+	_apply_view(eye, focus, lerp_angle(float(previous.roll), float(_current_view.roll), alpha))
+	camera.fov = float(_current_view.fov)
+
+func _apply_view(eye: Vector3, focus: Vector3, roll := 0.0) -> void:
+	if eye.distance_squared_to(focus) < 0.000001:
+		return
+	var up := Vector3.UP
+	if absf((focus - eye).normalized().dot(up)) > 0.999999:
+		up = Vector3.FORWARD
+	var basis := Basis.looking_at(focus - eye, up)
+	basis = basis.rotated((focus - eye).normalized(), roll)
+	var relative := global_transform.affine_inverse() * camera.global_transform
+	global_transform = Transform3D(basis, eye) * relative.affine_inverse()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _locked or _intro_playing or not is_instance_valid(player) or player.play_mode != LibSM64Mario.PlayMode.NORMAL:
+		return
+	if event.is_echo():
+		return
+	var mappings := _camera_button_actions()
+	for action in mappings:
+		if InputMap.has_action(action) and event.is_action_pressed(action):
+			_queued_buttons |= mappings[action]
+	if event is InputEventMouseMotion and first_person and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_mouse_look += event.relative
+
+func toggle_camera_mode() -> void:
+	if not _locked and not _intro_playing:
+		_queued_buttons |= BUTTON_R
+
+func enter_first_person() -> bool:
+	if _locked or _intro_playing or not is_instance_valid(player) or (player.action & LibSM64.ACT_FLAG_ALLOW_FIRST_PERSON) == 0:
+		return false
+	_queued_buttons |= C_UP
+	return true
+
+func exit_first_person() -> void:
+	if first_person:
+		_queued_buttons |= C_DOWN
+
+func _reset_native() -> void:
+	if _native_id >= 0:
+		LibSM64.camera_disable(_native_id)
+	_native_id = -1
+	_current_view = {}
+	_previous_view = {}
+	_queued_buttons = 0
+	_mouse_look = Vector2.ZERO
+	if first_person:
+		first_person = false
+		first_person_changed.emit(false)
 
 func set_locked(value: bool) -> void:
 	if _locked == value:
 		return
-
 	_locked = value
-
+	_reset_native()
 	if _locked:
 		lock.emit()
 	else:
 		unlock.emit()
 
-func unlock_rig() -> void:
-	if not _locked:
-		return
+func resume_from_object_cutscene(eye: Vector3, focus: Vector3) -> void:
+	set_locked(false)
+	if not _initialize_native(): return
+	_current_view = LibSM64.camera_set_initial_view(_native_id,eye,focus)
+	_previous_view = _current_view.duplicate()
+	_apply_view(eye,focus)
 
-	_locked = false
-	unlock.emit()
+func unlock_rig() -> void:
+	set_locked(false)
+
+func _exit_tree() -> void:
+	_reset_native()
 
 func play_lakitu_intro() -> void:
+	_scene_start_pending = false
 	_intro_playing = true
 	set_locked(true)
 	_intro_timer = 0.0
-
 	_intro_stage = 0
 	_intro_frame = 0
 	_spline_segment = 0
 	_spline_progress = 0.1
-
-	# Temporarily zero out the Camera3D's local offset so the rig controls global coordinates exactly
-	if is_instance_valid(camera):
-		_camera_local_transform = camera.transform
-		camera.transform = Transform3D.IDENTITY
-
-	if is_instance_valid(player):
-		_mario_start_position = player.global_position
-	else:
-		_mario_start_position = Vector3.ZERO
-
+	_mario_start_position = player.global_position if is_instance_valid(player) else Vector3.ZERO
 	_rebuild_spline_for_current_frame()
 	_apply_current_frame()
-
 	global_position = _current_position
 	_set_camera_focus(_current_focus)
 
-func _process(delta: float) -> void:
-	if not player:
-		return
-
-	if _intro_playing:
-		_process_intro(delta)
-		return
-
-	if player.play_mode != LibSM64Mario.PlayMode.NORMAL:
-		_input_relative = Vector2.ZERO
-		return
-
-	global_transform.origin = player.global_transform.origin
-
-	var look_direction := get_look_direction()
-	var _move_direction := get_move_direction()
-
-	if _locked:
-		return
-
-	if _input_relative.length() > 0:
-		update_rotation(_input_relative * sensitivity_mouse * delta)
-		_input_relative = Vector2.ZERO
-	elif look_direction.length() > 0:
-		update_rotation(look_direction * sensitivity_gamepad * delta)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
-		_input_relative = Vector2.ZERO
-		return
-
-	var mouse_event := event as InputEventMouseMotion
-
-	if mouse_event and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
-		_input_relative += mouse_event.relative
-
-
-func update_rotation(offset: Vector2) -> void:
-	# Yaw is intentionally NOT wrapped.
-	# This allows the camera to pass through 180 degrees
-	# without jumping from PI to -PI.
-	rotation.y -= offset.x
-
-	if is_y_inverted:
-		rotation.x -= offset.y
-	else:
-		rotation.x += offset.y
-
-	rotation.x = clamp(rotation.x, ANGLE_X_MIN, ANGLE_X_MAX)
-
-	# Keep roll disabled.
-	rotation.z = 0.0
-
-
-# Returns the direction of the camera movement from the player
-func get_look_direction() -> Vector2:
-	return Vector2(
-		Input.get_axis("camera_right", "camera_left"),
-		Input.get_axis("camera_up", "camera_down")
-	).normalized()
-
-
-# Returns the move direction of the character controlled by the player
-func get_move_direction() -> Vector3:
-	return Vector3(
-		Input.get_axis(
-			"libsm64_mario_inputs_stick_right",
-            "libsm64_mario_inputs_stick_left"
-		),
-		0,
-		Input.get_axis(
-			"libsm64_mario_inputs_stick_down",
-            "libsm64_mario_inputs_stick_up"
-		)
-	)
-
-
-# ============================================================
-# INTRO PLAYBACK
-# ============================================================
+# Preserve the cutscene endpoint in every native camera history buffer. A
+# reset followed by ordinary camera_init would restore the spawn-facing view.
+func finish_lakitu_intro(eye: Vector3, focus: Vector3) -> void:
+	_intro_playing = false
+	_intro_external = false
+	_scene_start_pending = false
+	_reset_native()
+	_locked = false
+	if _initialize_native():
+		var seeded := LibSM64.camera_set_initial_view(player.id, eye, focus)
+		if not seeded.is_empty():
+			_current_view = seeded
+			_previous_view = seeded.duplicate()
+			_last_player_position = player.global_position
+	_apply_view(eye, focus)
+	unlock.emit()
 
 func _process_intro(delta: float) -> void:
 	_intro_timer += delta
@@ -239,6 +355,8 @@ func _process_intro(delta: float) -> void:
 			_intro_timer = 0.0
 			break
 
+	if not _intro_playing:
+		return
 	var alpha: float = clampf(_intro_timer / FRAME_TIME, 0.0, 1.0)
 
 	var interpolated_position := prev_position.lerp(_current_position, alpha)
@@ -270,18 +388,7 @@ func _update_intro_frame_forward() -> void:
 
 	elif _intro_stage == 1:
 		if _intro_frame >= INTRO_PIPE_TO_DIALOG_END:
-			_intro_playing = false
-			set_locked(false)
-			
-			# Restore the Camera3D's local offset
-			if is_instance_valid(camera):
-				camera.transform = _camera_local_transform
-				
-			# Sync the rig's rotation so it perfectly matches the angle the intro ended on
-			var forward := -global_transform.basis.z
-			rotation.y = atan2(-forward.x, -forward.z)
-			rotation.x = clampf(atan2(forward.y, sqrt(forward.x * forward.x + forward.z * forward.z)), ANGLE_X_MIN, ANGLE_X_MAX)
-			rotation.z = 0.0
+			finish_lakitu_intro(camera.global_position, _current_focus)
 			return
 
 		_advance_pipe_to_dialog_spline()
@@ -316,6 +423,10 @@ func _apply_start_to_pipe_frame() -> void:
 	focus += Vector3(-1328.0, 260.0, 4664.0)
 
 	_current_position = position * SM64_TO_GODOT
+	var direction := focus - position
+	var pitch := clampf(asin(direction.normalized().y), -0x3B00 * TAU / 65536.0, 0x3B00 * TAU / 65536.0)
+	var yaw := atan2(direction.x, direction.z)
+	focus = position + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * direction.length()
 	_current_focus = focus * SM64_TO_GODOT
 
 
@@ -347,10 +458,10 @@ func _evaluate_spline(points: Array[Vector3], segment: int, progress: float) -> 
 	var t2: float = t * t
 	var t3: float = t2 * t
 
-	var w0: float = -0.5 * t3 + t2 - 0.5 * t
-	var w1: float = 1.5 * t3 - 2.5 * t2 + 1.0
-	var w2: float = -1.5 * t3 + 2.0 * t2 + 0.5 * t
-	var w3: float = 0.5 * t3 - 0.5 * t2
+	var w0: float = pow(1.0 - t, 3) / 6.0
+	var w1: float = t3 / 2.0 - t2 + 2.0 / 3.0
+	var w2: float = -t3 / 2.0 + t2 / 2.0 + t / 2.0 + 1.0 / 6.0
+	var w3: float = t3 / 6.0
 
 	return (p0 * w0) + (p1 * w1) + (p2 * w2) + (p3 * w3)
 
@@ -367,54 +478,31 @@ func _rebuild_spline_for_current_frame() -> void:
 			_advance_pipe_to_dialog_spline()
 
 
-func _advance_start_to_pipe_spline() -> void:
-	if _spline_segment >= INTRO_START_TO_PIPE_FOCUS_SPEED.size():
+# camera.c move_point_along_spline interpolates the next two reciprocal speeds.
+func _advance_intro_spline(speeds: Array[float]) -> void:
+	if _spline_segment + 2 >= speeds.size():
 		return
-
-	var speed: float = INTRO_START_TO_PIPE_FOCUS_SPEED[_spline_segment]
-	if speed <= 0.0:
-		return
-
-	_spline_progress += 1.0 / speed
-
-	while _spline_progress >= 1.0:
+	var first := 1.0 / speeds[_spline_segment + 1] if speeds[_spline_segment + 1] != 0 else 0.0
+	var second := 1.0 / speeds[_spline_segment + 2] if speeds[_spline_segment + 2] != 0 else 0.0
+	_spline_progress += lerpf(first, second, _spline_progress)
+	if _spline_progress >= 1.0:
 		_spline_progress -= 1.0
 		_spline_segment += 1
 
-		if _spline_segment >= INTRO_START_TO_PIPE_FOCUS_SPEED.size():
-			_spline_segment = INTRO_START_TO_PIPE_FOCUS_SPEED.size() - 1
-			_spline_progress = 1.0
-			return
-
+func _advance_start_to_pipe_spline() -> void:
+	_advance_intro_spline(INTRO_START_TO_PIPE_FOCUS_SPEED)
 
 func _advance_pipe_to_dialog_spline() -> void:
-	if _spline_segment >= INTRO_PIPE_TO_DIALOG_FOCUS_SPEED.size():
-		return
-
-	var speed: float = INTRO_PIPE_TO_DIALOG_FOCUS_SPEED[_spline_segment]
-	if speed <= 0.0:
-		return
-
-	_spline_progress += 1.0 / speed
-
-	while _spline_progress >= 1.0:
-		_spline_progress -= 1.0
-		_spline_segment += 1
-
-		if _spline_segment >= INTRO_PIPE_TO_DIALOG_FOCUS_SPEED.size():
-			_spline_segment = INTRO_PIPE_TO_DIALOG_FOCUS_SPEED.size() - 1
-			_spline_progress = 1.0
-			return
+	_advance_intro_spline(INTRO_PIPE_TO_DIALOG_FOCUS_SPEED)
 
 
 func _set_camera_focus(focus: Vector3) -> void:
-	var direction: Vector3 = focus - global_position
-	if direction.length_squared() <= 0.000001:
-		return
+	_apply_view(global_position, focus)
 
-	var up := Vector3.UP
-	# Prevent gimbal lock if camera is looking almost straight up/down
-	if abs(direction.normalized().dot(Vector3.UP)) > 0.99:
-		up = global_transform.basis.x
+func set_r_mode(mode: int) -> void:
+	preferred_r_mode = clampi(mode, 1, 2)
+	if LibSM64.has_method("camera_set_r_mode"):
+		LibSM64.call("camera_set_r_mode", preferred_r_mode)
 
-	look_at(focus, up)
+func get_r_mode() -> int:
+	return preferred_r_mode

@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://bnvi4go2faeu3"
+path="res://.godot/imported/menu.fnt-6cba81664be98b1944aec659641cf93f.fontdata"
+
+[deps]
+
+source_file="res://assets/star_select/menu.fnt"
+dest_files=["res://.godot/imported/menu.fnt-6cba81664be98b1944aec659641cf93f.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

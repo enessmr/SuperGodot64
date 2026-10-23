@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://assets/chain_chomp_3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://models/chain_chomp.tscn" id="2"]
+
+[node name="ChainChomp3D" type="CharacterBody3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+position = Vector3(0, 2.4, 0)

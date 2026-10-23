@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dtwj2tdvw1uri"
-path.s3tc="res://.godot/imported/Metal Wing Cap.png-45eda46bb12ce28adb4a6cabf81a310d.s3tc.ctex"
+path="res://.godot/imported/Metal Wing Cap.png-45eda46bb12ce28adb4a6cabf81a310d.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/Metal Wing Cap.png"
-dest_files=["res://.godot/imported/Metal Wing Cap.png-45eda46bb12ce28adb4a6cabf81a310d.s3tc.ctex"]
+dest_files=["res://.godot/imported/Metal Wing Cap.png-45eda46bb12ce28adb4a6cabf81a310d.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

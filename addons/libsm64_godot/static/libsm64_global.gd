@@ -23,6 +23,7 @@ static var rom: PackedByteArray
 
 ## Mario's texture resource. This texture is created when [method init] is called sucessfully. [LibSM64Mario] will automatically use this texture.
 static var mario_texture: ImageTexture
+static var mario_metal_wing_texture: ImageTexture
 
 static var _audio_init_once := false
 
@@ -36,6 +37,16 @@ static func init() -> bool:
 
 	var mario_image := LibSM64.global_init(rom)
 	mario_texture = ImageTexture.create_from_image(mario_image)
+	# libsm64's eleven-slot atlas uses 64-pixel cells; the two wing images
+	# occupy 32x64 pixels in slots 9 and 10. Keep all body textures intact.
+	var metal_wing_image := mario_image.duplicate() as Image
+	var wing := preload("res://addons/libsm64_godot/libsm64_mario/textures/mario_metal_wing_unused.rgba16.png").get_image()
+	var tip := preload("res://addons/libsm64_godot/libsm64_mario/textures/mario_metal_wing_tip_unused.rgba16.png").get_image()
+	wing.convert(metal_wing_image.get_format())
+	tip.convert(metal_wing_image.get_format())
+	metal_wing_image.blit_rect(wing, Rect2i(0, 0, 32, 64), Vector2i(9 * 64, 0))
+	metal_wing_image.blit_rect(tip, Rect2i(0, 0, 32, 64), Vector2i(10 * 64, 0))
+	mario_metal_wing_texture = ImageTexture.create_from_image(metal_wing_image)
 
 	# Don't initialize audio more than once (it causes a memory leak)
 	if not _audio_init_once:
@@ -49,6 +60,7 @@ static func init() -> bool:
 static func terminate() -> void:
 	LibSM64.global_terminate()
 	mario_texture = null
+	mario_metal_wing_texture = null
 
 
 ## Loads the ROM file from the given path.

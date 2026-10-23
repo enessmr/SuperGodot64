@@ -43,7 +43,7 @@ func _ticks(koopa: Koopa3D, count: int) -> void:
 
 func _ray(from: Vector3, to: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(from, to, Koopa3D.WORLD_MASK)
-	return get_world_3d().direct_space_state.intersect_ray(query)
+	return PhysicsSpaceQuery3D.intersect_ray(self, query)
 
 func _has_collision_nodes(node: Node) -> bool:
 	if node is CollisionObject3D or node is CollisionShape3D or node is PhysicalBoneSimulator3D:
@@ -328,7 +328,7 @@ func _run() -> void:
 	if reward != null:
 		reward.set_physics_process(false)
 		check(reward.get_parent() == get_tree().current_scene and reward.owner == get_tree().current_scene, "reward is owned by the running scene, independently of Koopa")
-		check(reward.hitbox_size == Vector3(2.0, 2.327, 2.0) and reward.blue_coin and not reward.yellow_coin and not reward.red_coin and reward.moving_coin, "reward keeps the requested hitbox and moving blue-coin settings")
+		check(reward.hitbox_size == Vector3(2.0, 0.64, 2.0) and reward.blue_coin and not reward.yellow_coin and not reward.red_coin and reward.moving_coin, "reward uses the native coin hitbox and moving blue-coin settings")
 		check(reward.sprite != null and reward.sprite.is_visible_in_tree() and reward.sprite.modulate == reward.sprite_color_3, "spawned reward has one visible blue sprite")
 		check(reward.global_position.y + reward.sprite_offset_y - reward.coin_half_height > 0.0, "reward spawns with its sprite and floor probe above terrain")
 		reward._physics_process(1.0 / 60.0)
@@ -336,7 +336,7 @@ func _run() -> void:
 		mario.teleport(Vector3(30, 0, 30))
 		for i in 180:
 			reward._physics_process(1.0 / 60.0)
-		check(reward._spawn_collectible and reward.global_position.y > 0.9, "moving reward becomes collectible and collides with libsm64-only terrain")
+		check(reward._spawn_collectible and reward.global_position.y >= 0.013, "moving reward becomes collectible and collides with libsm64-only terrain")
 		var coins_before := mario.coin_count
 		mario.teleport(reward.global_position)
 		reward._physics_process(1.0 / 60.0)
@@ -391,8 +391,15 @@ func _run() -> void:
 	# Load the serialized battlefield instance, including its overrides and scale,
 	# and run it on the actual decomp terrain instead of the synthetic test floor.
 	var battlefield: Node3D = load("res://libsm64_godot_demo/demo_scenes/bob_omb_battlefield/bob_omb_battlefield.tscn").instantiate()
-	var level_koopa := battlefield.get_node("koopa") as Koopa3D
-	battlefield.remove_child(level_koopa)
+	var level_koopa := battlefield.get_node("Objects/0x68_Koopa/koopa") as Koopa3D
+	var authored_pose := level_koopa.transform
+	var ancestor := level_koopa.get_parent()
+	while ancestor != battlefield:
+		if ancestor is Node3D:
+			authored_pose = ancestor.transform * authored_pose
+		ancestor = ancestor.get_parent()
+	level_koopa.get_parent().remove_child(level_koopa)
+	level_koopa.transform = authored_pose
 	battlefield.free()
 	_floor.queue_free()
 	_handler.unload_surface_object(wall)

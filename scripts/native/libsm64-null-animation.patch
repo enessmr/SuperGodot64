@@ -1,0 +1,16 @@
+--- a/src/decomp/game/rendering_graph_node.c
++++ b/src/decomp/game/rendering_graph_node.c
+@@ -1148,7 +1148,12 @@
+         mtxf_rotate_zxy_and_translate( rotTran, gMarioObject->header.gfx.pos, gMarioObject->header.gfx.angle );
+         mtxf_mul( gMatStack[++gMatStackIndex], scale, rotTran );
+     }
+-    geo_set_animation_globals(&gMarioObject->header.gfx.animInfo, 1);
++    // Match geo_process_object: an object can have no animation before its
++    // first valid floor/action update (for example immediately after a warp).
++    gCurAnimEnabled = FALSE;
++    if (gMarioObject->header.gfx.animInfo.curAnim != NULL) {
++        geo_set_animation_globals(&gMarioObject->header.gfx.animInfo, 1);
++    }
+ 
+     gCurGraphNodeRoot = (struct GraphNodeRoot *)node;
+     if (node->children != NULL) {

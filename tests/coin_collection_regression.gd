@@ -34,8 +34,11 @@ func _run() -> void:
 	mario.set_process(false)
 	mario.create()
 	check(mario.id >= 0, "native Mario created")
+	# Finish native initialization before granting a pickup/heal on the first frame.
+	LibSM64.mario_tick(mario.id, LibSM64MarioInputs.new())
 	var red_count_before := CustomGlobals.red_coin_count
-	var collection_sparkles: Array[AnimatedSprite3D] = []
+	var particles := mario.particle_system
+	particles.set_process(false)
 	var collected_coins: Array[Coin3D] = []
 	for color in ["yellow", "red", "blue"]:
 		var coin := Coin3D.new()
@@ -51,31 +54,74 @@ func _run() -> void:
 		coin._spawn_collectible = true
 		coin._velocity = Vector3.ZERO
 		mario.teleport(coin.global_position)
-		var children_before := get_children()
+		var particles_before := particles.particles.size()
 		var coins_before := mario.coin_count
+		mario.health = 0x280
+		mario.action = LibSM64.ACT_IDLE
 		coin._physics_process(1.0 / 60.0)
-		var sparkle: AnimatedSprite3D
-		for child in get_children():
-			if child is AnimatedSprite3D and not children_before.has(child):
-				sparkle = child
 		check(coin._used and not coin.visible and not coin.sprite.is_visible_in_tree() and mario.coin_count == coins_before + coin.coin_amount, "%s pickup immediately hides the coin and awards its value" % color)
-		check(sparkle != null and sparkle.is_visible_in_tree() and sparkle.is_playing() and sparkle.animation == &"sparkle" and sparkle.global_position.is_equal_approx(coin.global_position), "%s pickup plays a new visible sparkle at the coin position" % color)
+		check(particles.particles.size() == particles_before + 1 and particles._sparkle_spawners.size() == 1, "%s pickup starts bhvGoldenCoinSparkles" % color)
+		var sparkle: SM64ParticleSystem.Particle = particles.particles.back()
+		check(sparkle.behavior == "coin_sparkle" and is_equal_approx(sparkle.at.y, coin.global_position.y + 0.25), "coin sparkles use the native behavior and graph offset")
 		coin._physics_process(1.0 / 60.0)
 		coin._use_coin()
-		check(mario.coin_count == coins_before + coin.coin_amount and get_children().size() == children_before.size() + 1, "%s pickup cannot award coins or spawn sparkles twice" % color)
-		if sparkle != null:
-			check(not sparkle.sprite_frames.get_animation_loop(&"sparkle") and coin.sprite_frames_file_2.get_animation_loop(&"sparkle"), "pickup is one-shot without modifying shared particle animations")
-			collection_sparkles.append(sparkle)
+		check(mario.coin_count == coins_before + coin.coin_amount and particles.particles.size() == particles_before + 1, "%s pickup cannot award coins or spawn sparkles twice" % color)
+		var inputs := LibSM64MarioInputs.new()
+		inputs.cam_look = Vector2(0, 1)
+		var native: LibSM64MarioState
+		for frame in 32:
+			native = LibSM64.mario_tick(mario.id, inputs)[0]
+		check(native.health == mini(0x880, 0x280 + coin.coin_amount * 0x100), "%s coin heals exactly its value in wedges once (got 0x%x, expected 0x%x)" % [color, native.health, mini(0x880, 0x280 + coin.coin_amount * 0x100)])
+		mario.health = 0x380
+		for frame in 8:
+			native = LibSM64.mario_tick(mario.id, inputs)[0]
+		check(native.health == 0x380, "%s coin leaves no extra healing after its reward" % color)
 		collected_coins.append(coin)
-	# Removing a collected coin must not cut off its scene-owned effect.
-	collected_coins[0].queue_free()
+	# All eight pickups must work without any scene-owned AudioStreamPlayers.
+	CustomGlobals.red_coin_count = 0
+	var heard_red_sounds: Array[int] = []
+	var old_sound_callback: Callable = LibSM64.play_sound_function
+	LibSM64.play_sound_function = func(bits: int, _position: Vector3) -> void:
+		if bits == LibSM64.SOUND_MENU_COLLECT_RED_COIN:
+			heard_red_sounds.append(bits)
+	for index in 8:
+		var red := Coin3D.new()
+		red.yellow_coin = false
+		red.red_coin = true
+		red.coin_amount = 2
+		red._mario = mario
+		add_child(red)
+		red.set_physics_process(false)
+		var coins_before := mario.coin_count
+		red._use_coin()
+		check(red._used and CustomGlobals.red_coin_count == index + 1 and mario.coin_count == coins_before + 2, "red pickup %d awards two coins and increments the shared count once" % (index + 1))
+		check(heard_red_sounds.size() == index + 1, "red pickup %d plays the native base red-coin sound" % (index + 1))
+		var energy := 0.0
+		for frame in 35:
+			for sample in LibSM64.audio_tick(0, 2200):
+				energy += sample.length_squared()
+		check(energy > 0.01, "red pickup %d produces audible native audio without a player node" % (index + 1))
+		red.queue_free()
+	LibSM64.play_sound_function = old_sound_callback
+	for scene_path in ["res://assets/vcutm.tscn", "res://libsm64_godot_demo/demo_scenes/bob_omb_battlefield/bob_omb_battlefield.tscn"]:
+		var packed := load(scene_path) as PackedScene
+		check(packed != null, "scene still loads after removing recorded red-coin audio")
+		var state := packed.get_state()
+		var player_found := false
+		for node_index in state.get_node_count():
+			player_found = player_found or String(state.get_node_name(node_index)).begins_with("RedCoin") and String(state.get_node_name(node_index)).ends_with("Player")
+		check(not player_found, "scene no longer contains red-coin AudioStreamPlayers")
+	# Effects belong to the particle system and advance on simulation ticks.
+	var detached := Coin3D.new()
+	add_child(detached)
+	detached.set_physics_process(false)
+	detached._play_collection_sparkle()
+	var sparkle: SM64ParticleSystem.Particle = particles.particles.back()
+	detached.queue_free()
 	await get_tree().process_frame
-	check(is_instance_valid(collection_sparkles[0]) and collection_sparkles[0].is_visible_in_tree(), "sparkle survives removal of its collected coin")
-	await get_tree().create_timer(1.2).timeout
-	var sparkles_finished := true
-	for sparkle in collection_sparkles:
-		sparkles_finished = sparkles_finished and not is_instance_valid(sparkle)
-	check(sparkles_finished, "all collection sparkles clean themselves up after playback")
+	check(particles.particles.has(sparkle) and sparkle.visual.is_visible_in_tree(), "sparkle survives removal of its collected coin")
+	for frame in 12: particles.tick(0,Vector3.ZERO,0)
+	check(particles.particles.is_empty() and particles._sparkle_spawners.is_empty(), "all coin sparkle spawners and children expire on native ticks")
 	for coin in collected_coins:
 		if is_instance_valid(coin):
 			coin.queue_free()

@@ -1,0 +1,10 @@
+[gd_resource type="BoxMesh" format=3 uid="uid://cmswiui1gjj7a"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pfipr"]
+cull_mode = 2
+albedo_color = Color(0, 0, 0, 1)
+metallic_specular = 0.0
+
+[resource]
+material = SubResource("StandardMaterial3D_pfipr")
+size = Vector3(130.30722, 1, 135.79004)

@@ -20,9 +20,11 @@
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4mddi"]
 resource_name = "Mat0"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("2_bqgcw")
-roughness = 0.07647059
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_csyd2"]
 _surfaces = [{
@@ -60,7 +62,6 @@ shadow_mesh = SubResource("ArrayMesh_csyd2")
 resource_name = "vertexColors"
 cull_mode = 2
 albedo_texture = ExtResource("3_18pc6")
-roughness = 0.07647059
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_b2fcv"]
 _surfaces = [{
@@ -96,9 +97,11 @@ shadow_mesh = SubResource("ArrayMesh_b2fcv")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vxf3x"]
 resource_name = "Mat1"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("3_yy0y3")
-roughness = 0.07647059
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_iea12"]
 _surfaces = [{
@@ -362,10 +365,11 @@ shadow_mesh = SubResource("ArrayMesh_8axmh")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o2b22"]
 resource_name = "Material1"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("2_bqgcw")
-roughness = 0.8
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_n54uj"]
@@ -402,10 +406,11 @@ shadow_mesh = SubResource("ArrayMesh_n54uj")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m1hti"]
 resource_name = "Material.002"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("3_yy0y3")
-roughness = 0.5
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_hl0n8"]
@@ -444,7 +449,6 @@ shadow_mesh = SubResource("ArrayMesh_hl0n8")
 resource_name = "Material.001"
 cull_mode = 2
 albedo_color = Color(1, 1, 0, 1)
-roughness = 0.5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_x0nwj"]
 _surfaces = [{
@@ -480,10 +484,11 @@ shadow_mesh = SubResource("ArrayMesh_x0nwj")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l1hag"]
 resource_name = "Material.003"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("2_bqgcw")
-roughness = 0.5
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_yqbh8"]
@@ -520,10 +525,11 @@ shadow_mesh = SubResource("ArrayMesh_yqbh8")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sxbxu"]
 resource_name = "Material1"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("3_yy0y3")
-roughness = 0.8
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_72aul"]
@@ -562,7 +568,6 @@ shadow_mesh = SubResource("ArrayMesh_72aul")
 resource_name = "Material.001"
 cull_mode = 2
 albedo_color = Color(1, 1, 0, 1)
-roughness = 0.5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_8ff3f"]
 _surfaces = [{
@@ -598,10 +603,11 @@ shadow_mesh = SubResource("ArrayMesh_8ff3f")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2i4ch"]
 resource_name = "Material.002"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("4_gh4lo")
-roughness = 0.5
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_olopo"]
@@ -638,10 +644,11 @@ shadow_mesh = SubResource("ArrayMesh_olopo")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2bkls"]
 resource_name = "Material.002"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("2_c0o3j")
-roughness = 0.5
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_obxoa"]
@@ -678,10 +685,11 @@ shadow_mesh = SubResource("ArrayMesh_obxoa")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_87wb6"]
 resource_name = "Material1"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("3_c7y2o")
-roughness = 0.8
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_476m5"]
@@ -720,7 +728,6 @@ shadow_mesh = SubResource("ArrayMesh_476m5")
 resource_name = "Material.001"
 cull_mode = 2
 albedo_color = Color(1, 1, 0, 1)
-roughness = 0.5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_w8kv1"]
 _surfaces = [{
@@ -756,10 +763,11 @@ shadow_mesh = SubResource("ArrayMesh_w8kv1")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_obymi"]
 resource_name = "Material.001"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("5_gh4lo")
-roughness = 0.5
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ncerw"]
@@ -796,10 +804,11 @@ shadow_mesh = SubResource("ArrayMesh_ncerw")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kxs2s"]
 resource_name = "Material1"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("6_g8g35")
-roughness = 0.8
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_tr3fg"]
@@ -838,7 +847,6 @@ shadow_mesh = SubResource("ArrayMesh_tr3fg")
 resource_name = "Material.002"
 cull_mode = 2
 albedo_color = Color(1, 1, 0, 1)
-roughness = 0.5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_vahog"]
 _surfaces = [{
@@ -874,10 +882,11 @@ shadow_mesh = SubResource("ArrayMesh_vahog")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s5xpj"]
 resource_name = "Material.001"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("2_gh4lo")
-roughness = 0.5
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_wwmsf"]
@@ -914,10 +923,11 @@ shadow_mesh = SubResource("ArrayMesh_wwmsf")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mumwx"]
 resource_name = "Material1"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("3_g8g35")
-roughness = 0.8
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_7k3rr"]
@@ -956,7 +966,6 @@ shadow_mesh = SubResource("ArrayMesh_7k3rr")
 resource_name = "Material.002"
 cull_mode = 2
 albedo_color = Color(1, 1, 0, 1)
-roughness = 0.5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_8r1i7"]
 _surfaces = [{
@@ -992,10 +1001,11 @@ shadow_mesh = SubResource("ArrayMesh_8r1i7")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fknis"]
 resource_name = "Material.001"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("2_dgik6")
-roughness = 0.5
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_37ub0"]
@@ -1032,10 +1042,11 @@ shadow_mesh = SubResource("ArrayMesh_37ub0")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rltog"]
 resource_name = "Material1"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("3_y018s")
-roughness = 0.8
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_t4omt"]
@@ -1074,7 +1085,6 @@ shadow_mesh = SubResource("ArrayMesh_t4omt")
 resource_name = "Material.002"
 cull_mode = 2
 albedo_color = Color(1, 1, 0, 1)
-roughness = 0.5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_gqc52"]
 _surfaces = [{
@@ -1110,10 +1120,11 @@ shadow_mesh = SubResource("ArrayMesh_gqc52")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_btdnn"]
 resource_name = "Material.003"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("2_bqgcw")
-roughness = 0.5
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_qna7t"]
@@ -1130,7 +1141,7 @@ _surfaces = [{
 }]
 blend_shape_mode = 0
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_xkg6t"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_vhsdd"]
 resource_name = "Locked Door fr_meshMesh0_1"
 _surfaces = [{
 "aabb": AABB(-1.0159323, 0.0035374165, -0.16476224, 1.5360571, 2.553444, 0.29174805),
@@ -1150,10 +1161,11 @@ shadow_mesh = SubResource("ArrayMesh_qna7t")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oeusg"]
 resource_name = "Material.001"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("3_yy0y3")
-roughness = 0.5
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ck24a"]
@@ -1192,7 +1204,6 @@ shadow_mesh = SubResource("ArrayMesh_ck24a")
 resource_name = "Material.002"
 cull_mode = 2
 albedo_color = Color(1, 1, 0, 1)
-roughness = 0.5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_r0yqq"]
 _surfaces = [{
@@ -1228,9 +1239,11 @@ shadow_mesh = SubResource("ArrayMesh_r0yqq")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_71os1"]
 resource_name = "Material1"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("9_c0o3j")
-roughness = 0.8
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_c4k8a"]
@@ -1265,12 +1278,31 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_c4k8a")
 
+[sub_resource type="ArrayMesh" id="ArrayMesh_xkg6t"]
+resource_name = "Locked Door fr_meshMesh0_1"
+_surfaces = [{
+"aabb": AABB(-1.0159323, 0.0035374165, -0.16476224, 1.5360571, 2.553444, 0.29174805),
+"attribute_data": PackedByteArray("AAAAAH/3f/t/9wAAAAB/+3/3f/sAAAAAAAB/+3/3AAAAAAAAAAB/+3/3f/t/9wAAAAAAAH/3f/t/9wAAAAB/+w=="),
+"format": 34896613399,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAAKAAsADAANAA4ADAAPAA0A"),
+"material": SubResource("StandardMaterial3D_btdnn"),
+"name": "Material.003",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("AAAAAAAA/z8AAP//////PwAAAAD///8/AAD//wAA/z8AAP//AACqKv///////6oqAAD/////qir/////AACqKv//AAAAAKoqAAAAAAAAqioAAAAA//+qKv//AAD//6oq//8AAP///z//////AAD/P///AAAAAP8//////////z//f////3////9/////f///VNWqKlTVqipU1aoqVNWqKqoqVNWqKlTVqipU1aoqVNX/fwAA/38AAP9/AAD/fwAA")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_qna7t")
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mj2v3"]
 resource_name = "Material.001"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("9_3jjnv")
-roughness = 0.5
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_68buq"]
@@ -1307,10 +1339,11 @@ shadow_mesh = SubResource("ArrayMesh_68buq")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vdln4"]
 resource_name = "Material1"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("11_vdln4")
-roughness = 0.8
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_7vxtl"]
@@ -1347,10 +1380,11 @@ shadow_mesh = SubResource("ArrayMesh_7vxtl")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eykos"]
 resource_name = "Material1"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("10_vdln4")
-roughness = 0.8
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_1q333"]
@@ -1387,10 +1421,11 @@ shadow_mesh = SubResource("ArrayMesh_1q333")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hi76b"]
 resource_name = "Material.001"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("9_3jjnv")
-roughness = 0.5
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_7j7al"]
@@ -1427,10 +1462,11 @@ shadow_mesh = SubResource("ArrayMesh_7j7al")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c0o3j"]
 resource_name = "Material1"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("10_vdln4")
-roughness = 0.8
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ex3v1"]
@@ -1467,10 +1503,11 @@ shadow_mesh = SubResource("ArrayMesh_ex3v1")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7p57o"]
 resource_name = "Material1"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("11_vdln4")
-roughness = 0.8
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_g44k7"]
@@ -1511,6 +1548,7 @@ script = ExtResource("1_eyniv")
 [node name="Parent to All Rotations" type="Node3D" parent="." unique_id=1741441047]
 
 [node name="Cabinet Doors" type="Node3D" parent="Parent to All Rotations" unique_id=1861377715]
+visible = false
 
 [node name="Node0_trans" type="Node3D" parent="Parent to All Rotations/Cabinet Doors" unique_id=297580725]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.23732948, 0, 0)
@@ -1550,6 +1588,7 @@ visible = false
 mesh = SubResource("ArrayMesh_he1na")
 
 [node name="Node5_LOD" type="Node3D" parent="Parent to All Rotations/Cabinet Doors/Node0_trans/Node1_scale/Node2_part" unique_id=638945789]
+visible = false
 
 [node name="Node6_part" type="Node3D" parent="Parent to All Rotations/Cabinet Doors/Node0_trans/Node1_scale/Node2_part/Node5_LOD" unique_id=1448507265]
 visible = false
@@ -1589,6 +1628,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49230635, 0, 0)
 mesh = SubResource("ArrayMesh_8nuti")
 
 [node name="Castle Star Doors" type="Node3D" parent="Parent to All Rotations" unique_id=914702369]
+visible = false
 
 [node name="meshMesh0_1" type="MeshInstance3D" parent="Parent to All Rotations/Castle Star Doors" unique_id=1240090658]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49230635, 0, 0)
@@ -1607,6 +1647,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49230635, 0, 0)
 mesh = SubResource("ArrayMesh_jvx0h")
 
 [node name="Metal Doors" type="Node3D" parent="Parent to All Rotations" unique_id=590261664]
+visible = false
 
 [node name="meshMesh0_1" type="MeshInstance3D" parent="Parent to All Rotations/Metal Doors" unique_id=212887701]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.49230635, 0, 0)
@@ -1621,6 +1662,7 @@ transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.49230635, 0, 0)
 mesh = SubResource("ArrayMesh_0wk6m")
 
 [node name="Spooky Door" type="Node3D" parent="Parent to All Rotations" unique_id=1666328700]
+visible = false
 
 [node name="meshMesh0_1" type="MeshInstance3D" parent="Parent to All Rotations/Spooky Door" unique_id=1223018908]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49230635, 0, 0)
@@ -1635,6 +1677,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49230635, 0, 0)
 mesh = SubResource("ArrayMesh_1u838")
 
 [node name="HMC Door" type="Node3D" parent="Parent to All Rotations" unique_id=233494307]
+visible = false
 
 [node name="meshMesh0_1" type="MeshInstance3D" parent="Parent to All Rotations/HMC Door" unique_id=638916921]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49230635, 0, 0)
@@ -1649,6 +1692,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49230635, 0, 0)
 mesh = SubResource("ArrayMesh_c0o3j")
 
 [node name="Wood Door" type="Node3D" parent="Parent to All Rotations" unique_id=2056812322]
+visible = false
 
 [node name="meshMesh0_1" type="MeshInstance3D" parent="Parent to All Rotations/Wood Door" unique_id=1148241085]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49230635, 0, 0)
@@ -1663,12 +1707,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49230635, 0, 0)
 mesh = SubResource("ArrayMesh_gh4lo")
 
 [node name="Parent To All Rotations (Double Doors)" type="Node3D" parent="." unique_id=1159511318]
+visible = false
 
 [node name="Locked Door" type="Node3D" parent="Parent To All Rotations (Double Doors)" unique_id=124670465]
+visible = false
 
 [node name="meshMesh0_1" type="MeshInstance3D" parent="Parent To All Rotations (Double Doors)/Locked Door" unique_id=231195296]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.50826824, 0, 0)
-mesh = SubResource("ArrayMesh_xkg6t")
+mesh = SubResource("ArrayMesh_vhsdd")
 
 [node name="meshMesh1_1" type="MeshInstance3D" parent="Parent To All Rotations (Double Doors)/Locked Door" unique_id=923234911]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.50826824, 0, 0)
@@ -1699,6 +1745,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.51
 mesh = SubResource("ArrayMesh_0alvo")
 
 [node name="Star Door (yes, this is one part)" type="Node3D" parent="Parent To All Rotations (Double Doors)" unique_id=621752795]
+visible = false
 
 [node name="meshMesh0_1" type="MeshInstance3D" parent="Parent To All Rotations (Double Doors)/Star Door (yes, this is one part)" unique_id=123146505]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7696324, 1.2743756, 0)

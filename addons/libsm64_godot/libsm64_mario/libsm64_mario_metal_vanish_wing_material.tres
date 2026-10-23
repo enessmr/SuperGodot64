@@ -2,12 +2,12 @@
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mvw"]
 render_priority = 1
-transparency = 1
+transparency = 3
+alpha_hash_scale = 1.0
+alpha_antialiasing_mode = 0
 cull_mode = 2
-vertex_color_use_as_albedo = true
 vertex_color_is_srgb = true
-metallic = 1.0
-roughness = 0.08
+albedo_color = Color(1, 1, 1, 0.5)
 
 [resource]
 next_pass = SubResource("StandardMaterial3D_mvw")
@@ -17,6 +17,7 @@ alpha_antialiasing_mode = 0
 cull_mode = 2
 vertex_color_use_as_albedo = true
 vertex_color_is_srgb = true
+albedo_color = Color(1, 1, 1, 0.5)
 metallic = 1.0
 metallic_specular = 1.0
 roughness = 0.08

@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckcaygb6svs2t"
-path.s3tc="res://.godot/imported/Logosm64ai.png-9e77fb74b4e39a5387dad67f3fdad7ba.s3tc.ctex"
+path="res://.godot/imported/Logosm64ai.png-9e77fb74b4e39a5387dad67f3fdad7ba.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/Logosm64ai.png"
-dest_files=["res://.godot/imported/Logosm64ai.png-9e77fb74b4e39a5387dad67f3fdad7ba.s3tc.ctex"]
+dest_files=["res://.godot/imported/Logosm64ai.png-9e77fb74b4e39a5387dad67f3fdad7ba.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

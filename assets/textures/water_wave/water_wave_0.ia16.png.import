@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1hw5h4dcyns"
-path.s3tc="res://.godot/imported/water_wave_0.ia16.png-18ffc5cc0505e74307da661f77d2a362.s3tc.ctex"
+path="res://.godot/imported/water_wave_0.ia16.png-18ffc5cc0505e74307da661f77d2a362.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/water_wave/water_wave_0.ia16.png"
-dest_files=["res://.godot/imported/water_wave_0.ia16.png-18ffc5cc0505e74307da661f77d2a362.s3tc.ctex"]
+dest_files=["res://.godot/imported/water_wave_0.ia16.png-18ffc5cc0505e74307da661f77d2a362.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -1,0 +1,33 @@
+--- a/src/libsm64.h
++++ b/src/libsm64.h
+@@ -216,3 +216,4 @@
+ extern SM64_LIB_FN void sm64_play_sound_global(int32_t soundBits);
+ extern SM64_LIB_FN void sm64_play_sound_with_pitch(int32_t soundBits, float *pos, float pitch);
++extern SM64_LIB_FN void sm64_play_sound_from_source_with_pitch(int32_t soundBits, float *pos, float pitch, uint64_t sourceId);
+ extern SM64_LIB_FN void sm64_play_sound_global_with_pitch(int32_t soundBits, float pitch);
+--- a/src/libsm64.c
++++ b/src/libsm64.c
+@@ -788,2 +788,23 @@
++SM64_LIB_FN void sm64_play_sound_from_source_with_pitch(int32_t soundBits, float *pos, float pitch, uint64_t sourceId)
++{
++    static struct { uint64_t id; float position[3]; } sources[1024];
++    static unsigned next;
++    if (!sourceId) {
++        sm64_play_sound_with_pitch(soundBits, pos, pitch);
++        return;
++    }
++    unsigned slot;
++    for (slot = 0; slot < 1024; slot++) {
++        if (sources[slot].id == sourceId) break;
++    }
++    if (slot == 1024) {
++        slot = next++ % 1024;
++        stop_sounds_from_source(sources[slot].position);
++        sources[slot].id = sourceId;
++    }
++    vec3f_copy(sources[slot].position, pos);
++    play_sound_with_pitch(soundBits, sources[slot].position, pitch);
++}
++
+ SM64_LIB_FN void sm64_play_sound_global_with_pitch(int32_t soundBits, float pitch)
+ {

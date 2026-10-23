@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bsrm11mlsi0su" path="res://assets/vcutm.gd" id="1_pfipr"]
 [ext_resource type="Script" uid="uid://b4n6vr1utqly6" path="res://addons/libsm64_godot/libsm64_mario/libsm64_mario.gd" id="5_4khne"]
+[ext_resource type="Script" uid="uid://deb21puohi7a6" path="res://assets/death_plane_3d.gd" id="5_pfipr"]
 [ext_resource type="Texture2D" uid="uid://dwqqxrof1by6x" path="res://assets/sprite-7-4.png" id="6_hov0x"]
 [ext_resource type="PackedScene" uid="uid://yt8kbrfd41gi" path="res://libsm64_godot_demo/shared/camera_rig/camera_rig.tscn" id="7_tb4kd"]
 [ext_resource type="Script" uid="uid://bcya1lu4scue6" path="res://libsm64_godot_demo/workaround.gd" id="8_ujlvc"]
@@ -11,14 +12,19 @@
 [ext_resource type="PackedScene" uid="uid://b14covao5gpeh" path="res://libsm64_godot_demo/shared/rom_picker_dialog/rom_picker_dialog.tscn" id="12_n3wtx"]
 [ext_resource type="Script" uid="uid://drownbnkaxrbk" path="res://libsm64_godot_demo/shared/input_config/input_config.gd" id="13_dva4k"]
 [ext_resource type="PackedScene" uid="uid://c11cfsi75xvyv" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Vanish Cap Under the Moat/Vanish Cap Under the Moat/area_1_bake.tscn" id="14_nqyip"]
+[ext_resource type="BoxMesh" uid="uid://cmswiui1gjj7a" path="res://assets/death_plane_mesh.tres" id="15_wyjrm"]
 [ext_resource type="Script" uid="uid://bbq30kpxivduk" path="res://addons/libsm64_godot/handlers/libsm64_static_surfaces_handler.gd" id="16_mno8d"]
 [ext_resource type="Script" uid="uid://d0ak76u87aww3" path="res://addons/libsm64_godot/handlers/libsm64_surface_objects_handler.gd" id="17_5p6ki"]
+[ext_resource type="Script" uid="uid://crp1h2n6ujpg6" path="res://assets/death_plane.gd" id="17_v4dr3"]
+[ext_resource type="Script" uid="uid://bl0pfpmowxtu1" path="res://addons/libsm64_godot/components/libsm64_surface_properties_component.gd" id="18_e5oe5"]
 [ext_resource type="Script" uid="uid://dw1eldpluvr31" path="res://libsm64_godot_demo/shared/globals/level_globals.gd" id="18_lsajm"]
 
-[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_nqyip"]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_a7x6n"]
+sky_top_color = Color(0.33064106, 0.33064094, 0.33064094, 1)
+sky_horizon_color = Color(0.36028218, 0.36492157, 0.3742003, 1)
 
 [sub_resource type="Sky" id="Sky_fjdmo"]
-sky_material = SubResource("PanoramaSkyMaterial_nqyip")
+sky_material = SubResource("ProceduralSkyMaterial_a7x6n")
 
 [sub_resource type="Environment" id="Environment_wxohf"]
 background_mode = 2
@@ -27,6 +33,7 @@ ambient_light_source = 3
 ambient_light_color = Color(1, 1, 1, 1)
 reflected_light_source = 2
 tonemap_mode = 2
+tonemap_exposure = 0.4
 ssr_enabled = true
 ssao_enabled = true
 ssil_enabled = true
@@ -47,9 +54,6 @@ alpha_scissor_threshold = 0.5
 alpha_antialiasing_mode = 0
 albedo_texture = ExtResource("6_hov0x")
 billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_b1gkn"]
 material = SubResource("StandardMaterial3D_x8n0f")
@@ -57,6 +61,19 @@ size = Vector2(0.5, 0.5)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pxfdq"]
 height = 1.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pfipr"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v4dr3"]
+material = SubResource("StandardMaterial3D_pfipr")
+size = Vector3(130.30722, 1, 167.47949)
+
+[sub_resource type="LibSM64SurfaceProperties" id="LibSM64SurfaceProperties_f552t"]
+surface_type = 10
+terrain_type = 7
 
 [node name="VCUTM" type="Node3D" unique_id=394103755]
 script = ExtResource("1_pfipr")
@@ -67,7 +84,6 @@ transform = Transform3D(1, 0, 0, 0, -0.32183057, 0.94679725, 0, -0.94679725, -0.
 light_energy = 0.4
 light_angular_distance = 90.0
 shadow_enabled = true
-sky_mode = 1
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=686835774]
 environment = SubResource("Environment_wxohf")
@@ -93,10 +109,11 @@ draw_pass_1 = SubResource("QuadMesh_b1gkn")
 
 [node name="CameraRig" parent="LibSM64Mario" unique_id=1984771685 instance=ExtResource("7_tb4kd")]
 unique_name_in_owner = true
-transform = Transform3D(0.7181263, 0, 0.6959128, 0, 1, 0, -0.6959128, 0, 0.7181263, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 0.9848077, -0.17364818, 0, 0.17364818, 0.9848077, 0, 0, 0)
 
-[node name="Camera3D" parent="LibSM64Mario/CameraRig" index="0"]
+[node name="Camera3D" parent="LibSM64Mario/CameraRig" index="0" unique_id=1496939384]
 transform = Transform3D(1, 0, 0, 0, 0.86602503, 0.4999998, 0, -0.4999998, 0.86602503, 0, 3.852, 5.571)
+size = 0.1
 
 [node name="MarioRB" type="RigidBody3D" parent="LibSM64Mario" unique_id=1028747598 node_paths=PackedStringArray("mario")]
 script = ExtResource("8_ujlvc")
@@ -174,7 +191,9 @@ unique_name_in_owner = true
 oversampling_override = 1.0
 position = Vector2i(0, 36)
 size = Vector2i(515, 180)
+visible = false
 always_on_top = true
+mode_overrides_title = true
 
 [node name="InputConfig" type="Node" parent="." unique_id=2075111149]
 script = ExtResource("13_dva4k")
@@ -197,6 +216,28 @@ music = 9
 music_index = 9
 
 [node name="Area1_bake" parent="." unique_id=1305806884 instance=ExtResource("14_nqyip")]
+
+[node name="DeathPlane3D" type="MeshInstance3D" parent="." unique_id=1411725970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.004379, -41.615143, 7.280945)
+mesh = SubResource("BoxMesh_v4dr3")
+script = ExtResource("5_pfipr")
+secret_course = true
+infinite_plane = true
+destination_scene = "uid://h4gj6gb26vd1"
+spawn_marker_name = "VCUTMGateExit"
+metadata/_custom_type_script = "uid://deb21puohi7a6"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=883992069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.004379, -45.908813, 1.3500977)
+mesh = ExtResource("15_wyjrm")
+script = ExtResource("17_v4dr3")
+secret_level_plane = true
+destination_scene = "uid://h4gj6gb26vd1"
+
+[node name="LibSM64SurfacePropertiesComponent" type="Node" parent="MeshInstance3D" unique_id=667718892]
+script = ExtResource("18_e5oe5")
+surface_properties = SubResource("LibSM64SurfaceProperties_f552t")
+metadata/_custom_type_script = "uid://bl0pfpmowxtu1"
 
 [connection signal="tree_exiting" from="." to="." method="_on_tree_exiting"]
 [connection signal="pressed" from="Interface/CanvasLayer/PauseMenuPanel/Panel/Button" to="Interface/CanvasLayer" method="_on_button_pressed"]

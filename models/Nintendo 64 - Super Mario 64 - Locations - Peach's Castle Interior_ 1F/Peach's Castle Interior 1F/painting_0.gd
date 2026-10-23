@@ -10,7 +10,11 @@ var _mario: LibSM64Mario = null
 @export var star_ids: Array[int] = [1, 2, 3, 4, 5, 6]
 
 @export var star_names: Array[String] = [
+	"Big Bob-omb on the Summit",
+	"Koopa the Quick",
 	"Shoot to the Island in the Sky",
+	"Find the 8 Red Coins",
+	"Mario Wings to the Sky",
 	"Behind Chain Chomp's Gate"
 ]
 
@@ -18,7 +22,10 @@ func _ready() -> void:
 	_find_mario()
 
 func _find_mario() -> void:
-	_mario = get_tree().current_scene.find_child(
+	var scene := get_tree().current_scene
+	if scene == null:
+		scene = get_tree().root
+	_mario = scene.find_child(
 		"LibSM64Mario",
 		true,
 		false

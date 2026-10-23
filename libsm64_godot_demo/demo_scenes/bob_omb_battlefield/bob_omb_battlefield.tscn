@@ -10,11 +10,7 @@
 [ext_resource type="Script" uid="uid://drownbnkaxrbk" path="res://libsm64_godot_demo/shared/input_config/input_config.gd" id="6_5b41d"]
 [ext_resource type="Texture2D" uid="uid://dwqqxrof1by6x" path="res://assets/sprite-7-4.png" id="6_b1gkn"]
 [ext_resource type="ArrayMesh" uid="uid://bvb2knvae2v2" path="res://models/WCBox.tres" id="8_c1w8k"]
-[ext_resource type="ArrayMesh" uid="uid://dx1prymol1tsp" path="res://models/MCBox.tres" id="9_3ucge"]
 [ext_resource type="Script" uid="uid://bcww7b2li6njs" path="res://libsm64_godot_demo/demo_scenes/bob_omb_battlefield/WCBox.gd" id="9_k6jwh"]
-[ext_resource type="Script" uid="uid://x0h37j081xx4" path="res://libsm64_godot_demo/demo_scenes/bob_omb_battlefield/MCBox.gd" id="10_jupr8"]
-[ext_resource type="ArrayMesh" uid="uid://duxhdktxr65xh" path="res://models/VCBox.tres" id="11_4tv6h"]
-[ext_resource type="Script" uid="uid://dhduuurvp7qq8" path="res://libsm64_godot_demo/demo_scenes/bob_omb_battlefield/VCBox.gd" id="11_jupr8"]
 [ext_resource type="PackedScene" uid="uid://bvp5wvcilkaoq" path="res://assets/power_meter/hud_healthbar.tscn" id="11_x8n0f"]
 [ext_resource type="PackedScene" uid="uid://q1yqwupttg0w" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Bob-omb Battlefield/Bob-omb Battlefield/course.tscn" id="13_vuajl"]
 [ext_resource type="Texture2D" uid="uid://b4fnu2ogo6h7j" path="res://models/tree/bubble_tree_bubble_tree_trunk.png" id="15_r1idc"]
@@ -22,8 +18,6 @@
 [ext_resource type="Script" uid="uid://bbq30kpxivduk" path="res://addons/libsm64_godot/handlers/libsm64_static_surfaces_handler.gd" id="17_i46gs"]
 [ext_resource type="Script" uid="uid://d0ak76u87aww3" path="res://addons/libsm64_godot/handlers/libsm64_surface_objects_handler.gd" id="18_2m751"]
 [ext_resource type="Texture2D" uid="uid://m16085b7tj8r" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Bob-omb Battlefield/Bob-omb Battlefield/tex_9006000.png" id="18_i46gs"]
-[ext_resource type="Texture2D" uid="uid://bthmu3eslu3l2" path="res://models/vanish_cap_box_front.rgba16.png" id="18_klyhr"]
-[ext_resource type="Texture2D" uid="uid://ccfcxev8dct0j" path="res://models/vanish_cap_box_side.rgba16.png" id="19_76rwr"]
 [ext_resource type="Script" uid="uid://snaocr6l3w1y" path="res://libsm64_godot_demo/demo_scenes/bob_omb_battlefield/tilt.gd" id="19_lb43m"]
 [ext_resource type="Script" uid="uid://bcpiuj1imli70" path="res://assets/tree.gd" id="21_a6rxy"]
 [ext_resource type="Script" uid="uid://d25hw6f5dof25" path="res://assets/Teleporter.gd" id="21_yho8d"]
@@ -41,21 +35,19 @@
 [ext_resource type="Script" uid="uid://d2kel0c3xe50" path="res://libsm64_godot_demo/resources/exclamationboxspawnableobjects.gd" id="33_80bhc"]
 [ext_resource type="PackedScene" uid="uid://cogupkrgo1k35" path="res://models/Nintendo 64 - Super Mario 64 - Objects - Power Star/Power Star/star.tscn" id="34_3yayu"]
 [ext_resource type="Script" uid="uid://dw1eldpluvr31" path="res://libsm64_godot_demo/shared/globals/level_globals.gd" id="34_dyj3n"]
-[ext_resource type="Script" uid="uid://c5ubuqwnjoo1b" path="res://assets/coin.gd" id="39_2mypb"]
 [ext_resource type="PackedScene" uid="uid://cc2r0nq7oxhyu" path="res://assets/koopa.tscn" id="39_noeb5"]
-[ext_resource type="ArrayOccluder3D" uid="uid://dpu20r208162w" path="res://assets/occcull/bob_omb_battlefield.occ" id="40_2mypb"]
 [ext_resource type="PackedScene" uid="uid://d4a47q8r4xips" path="res://models/elevators.tscn" id="42_47dsq"]
 [ext_resource type="PackedScene" uid="uid://dacik5c5ymhje" path="res://assets/Chain_Chomp_Gate.tscn" id="44_d8v43"]
-[ext_resource type="Script" uid="uid://8gepavafja6h" path="res://assets/bob_omb_3d.gd" id="47_c4lhm"]
-[ext_resource type="PackedScene" path="res://assets/bob_omb_3d.tscn" id="47_bobomb"]
-[ext_resource type="AudioStream" uid="uid://drscfqu0jtnsq" path="res://assets/Nintendo 64 - Super Mario 64 - Sequenced Sounds - System & UI Sounds/System & UI Sounds (SOUND_BANK_MENU)/00040 - SOUND_BANK_MENU - SOUND_MENU_COLLECT_RED_COIN_01.wav" id="47_xxi1y"]
-[ext_resource type="AudioStream" uid="uid://bcf28qu8gf34l" path="res://assets/Nintendo 64 - Super Mario 64 - Sequenced Sounds - System & UI Sounds/System & UI Sounds (SOUND_BANK_MENU)/00041 - SOUND_BANK_MENU - SOUND_MENU_COLLECT_RED_COIN_02.wav" id="48_c4lhm"]
-[ext_resource type="AudioStream" uid="uid://kb088pyixksb" path="res://assets/Nintendo 64 - Super Mario 64 - Sequenced Sounds - System & UI Sounds/System & UI Sounds (SOUND_BANK_MENU)/00042 - SOUND_BANK_MENU - SOUND_MENU_COLLECT_RED_COIN_03.wav" id="49_7n17i"]
-[ext_resource type="AudioStream" uid="uid://bexe5lfo6f74g" path="res://assets/Nintendo 64 - Super Mario 64 - Sequenced Sounds - System & UI Sounds/System & UI Sounds (SOUND_BANK_MENU)/00043 - SOUND_BANK_MENU - SOUND_MENU_COLLECT_RED_COIN_04.wav" id="50_y348f"]
-[ext_resource type="AudioStream" uid="uid://cuxayrb6g88iv" path="res://assets/Nintendo 64 - Super Mario 64 - Sequenced Sounds - System & UI Sounds/System & UI Sounds (SOUND_BANK_MENU)/00044 - SOUND_BANK_MENU - SOUND_MENU_COLLECT_RED_COIN_05.wav" id="51_n317h"]
-[ext_resource type="AudioStream" uid="uid://bbvxaa3dx4gm1" path="res://assets/Nintendo 64 - Super Mario 64 - Sequenced Sounds - System & UI Sounds/System & UI Sounds (SOUND_BANK_MENU)/00045 - SOUND_BANK_MENU - SOUND_MENU_COLLECT_RED_COIN_06.wav" id="52_3sy2g"]
-[ext_resource type="AudioStream" uid="uid://w6vikpv2u6n3" path="res://assets/Nintendo 64 - Super Mario 64 - Sequenced Sounds - System & UI Sounds/System & UI Sounds (SOUND_BANK_MENU)/00046 - SOUND_BANK_MENU - SOUND_MENU_COLLECT_RED_COIN_07.wav" id="53_3fpqn"]
-[ext_resource type="AudioStream" uid="uid://dv3aco0w2ntnn" path="res://assets/Nintendo 64 - Super Mario 64 - Sequenced Sounds - System & UI Sounds/System & UI Sounds (SOUND_BANK_MENU)/00047 - SOUND_BANK_MENU - SOUND_MENU_COLLECT_RED_COIN_08.wav" id="54_ae61o"]
+[ext_resource type="PackedScene" uid="uid://crsrxgycyr378" path="res://assets/bob_omb_3d.tscn" id="47_bobomb"]
+[ext_resource type="Script" uid="uid://c05bdw2od4aow" path="res://assets/goomba_spawner_3d.gd" id="48_7n17i"]
+[ext_resource type="PackedScene" uid="uid://xmsdxmifkeru" path="res://models/cap_empty.tscn" id="48_57smt"]
+[ext_resource type="Script" uid="uid://blw6gx0o2jxe1" path="res://assets/coin_line_spawner_3d.gd" id="48_2672o"]
+[ext_resource type="PackedScene" path="res://assets/poundable_pole_3d.tscn" id="55_post"]
+[ext_resource type="PackedScene" path="res://assets/chain_chomp_3d.tscn" id="56_chomp"]
+[ext_resource type="Script" uid="uid://ctsyo0nkagrfx" path="res://assets/cannon_3d.gd" id="new_cannon"]
+[ext_resource type="Script" uid="uid://c5c6x7tp821y3" path="res://assets/cannon_buddy.gd" id="new_cannon_buddy"]
+[ext_resource type="Script" uid="uid://0g343poq77ja" path="res://assets/water_bomb_cannon.gd" id="new_water_cannon"]
+[ext_resource type="Script" uid="uid://4icbweyh1qv6" path="res://assets/water_bomb_spawner.gd" id="new_water_spawner"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_qo70i"]
 panorama = ExtResource("4_gg4l8")
@@ -73,11 +65,11 @@ ssil_enabled = true
 glow_enabled = true
 fog_enabled = true
 fog_mode = 1
-fog_light_energy = 0.62
-fog_density = 0.7209
+fog_light_energy = 0.63
+fog_density = 0.8284
 fog_sky_affect = 0.0
-fog_depth_curve = 41.423645
-volumetric_fog_enabled = true
+fog_height = 32.0
+fog_depth_curve = 2.337743
 volumetric_fog_density = 0.0087
 volumetric_fog_length = 52.55
 
@@ -91,9 +83,6 @@ alpha_scissor_threshold = 0.5
 alpha_antialiasing_mode = 0
 albedo_texture = ExtResource("6_b1gkn")
 billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_b1gkn"]
 material = SubResource("StandardMaterial3D_x8n0f")
@@ -101,81 +90,6 @@ size = Vector2(0.5, 0.5)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pxfdq"]
 height = 1.61
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_57smt"]
-resource_name = "Material"
-transparency = 3
-alpha_hash_scale = 1.0
-alpha_antialiasing_mode = 0
-albedo_color = Color(1, 1, 1, 0.39215687)
-albedo_texture = ExtResource("18_klyhr")
-roughness = 0.5
-metadata/_gltf_primary_texture_coord = 0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2672o"]
-resource_name = "Material.001"
-transparency = 3
-alpha_hash_scale = 1.0
-alpha_antialiasing_mode = 0
-cull_mode = 2
-albedo_color = Color(1, 1, 1, 0.39215687)
-albedo_texture = ExtResource("19_76rwr")
-roughness = 0.5
-metadata/_gltf_primary_texture_coord = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_px1ra"]
-_surfaces = [{
-"aabb": AABB(-1, -1, -1, 2, 2, 2),
-"format": 34896613377,
-"index_count": 24,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAAAAAIAAwAFAAEABAACAAYAAwAHAAUABwAEAAYABwAGAAUA"),
-"name": "Material",
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 8,
-"vertex_data": PackedByteArray("//8AAP//AAAAAP////8AAP///////wAAAAAAAP//AAD//wAAAAAAAAAA//8AAAAA/////wAAAAAAAAAAAAAAAA==")
-}, {
-"aabb": AABB(-1, -1, -1, 2, 2, 2),
-"format": 34896613377,
-"index_count": 12,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUA"),
-"name": "Material.001",
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 8,
-"vertex_data": PackedByteArray("/////wAAAAAAAP////8AAAAA//8AAAAA////////AAAAAAAAAAAAAP//AAD//wAA//8AAAAAAAAAAAAA//8AAA==")
-}]
-blend_shape_mode = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_ughf2"]
-resource_name = "VCBox_Cube"
-_surfaces = [{
-"aabb": AABB(-1, -1, -1, 2, 2, 2),
-"attribute_data": PackedByteArray("vv/4/99/H4D//x+A33/4/9f///9GgHSApP90gBSA///e/9j//3//f97//38/gNj/LYDX/4v/GoDHf02A8f/X/w=="),
-"format": 34896613399,
-"index_count": 24,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0A"),
-"material": SubResource("StandardMaterial3D_57smt"),
-"name": "Material",
-"primitive": 3,
-"uv_scale": Vector4(1.9980469, 1.9984498, 0, 0),
-"vertex_count": 16,
-"vertex_data": PackedByteArray("//8AAP//AIAAAP////8AgP///////wCAAAAAAP//AIAAAAAA////vwAA//8AAP+/AAD//////78AAAAAAAD/v///AAAAAP+//////////7//////AAD/v///AAD///+/AAAAAAAAAAD/////AAAAAAAA//8AAAAA//8AAAAAAAD/f////3////9/////f////3////9/////f////3////9/AAD/fwAA/38AAP9/AADx//J/8f/yf+T/5X////9/")
-}, {
-"aabb": AABB(-1, -1, -1, 2, 2, 2),
-"attribute_data": PackedByteArray("8n+//5v//3+b/7//8n//fxaA//+//79///+//9Z//38="),
-"format": 34896613399,
-"index_count": 12,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUA"),
-"material": SubResource("StandardMaterial3D_2672o"),
-"name": "Material.001",
-"primitive": 3,
-"uv_scale": Vector4(2.0013757, 1.9999999, 0, 0),
-"vertex_count": 8,
-"vertex_data": PackedByteArray("/////wAA//8AAP///////wAA//8AAP////////////8AAAAAAAD/v///AAD///+///8AAAAA/78AAAAA////v/9//7//f/+//3//v/9//79BAN5/QQDef0EA3n9BAN5/")
-}]
-blend_shape_mode = 0
-shadow_mesh = SubResource("ArrayMesh_px1ra")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_84846"]
 resource_name = "f3dlite_material.011"
@@ -541,24 +455,8 @@ script = ExtResource("33_80bhc")
 object_type = "Star"
 metadata/_custom_type_script = "uid://d2kel0c3xe50"
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_evfve"]
-transparency = 2
-alpha_scissor_threshold = 0.5
-alpha_antialiasing_mode = 0
-albedo_color = Color(1, 1, 1, 0)
-
-[sub_resource type="BoxMesh" id="BoxMesh_noeb5"]
-material = SubResource("StandardMaterial3D_evfve")
-size = Vector3(1, 2.3270264, 1)
-
-[node name="BobOmbBattlefield" type="Node3D" unique_id=394103755]
+[node name="Bob-Omb Battlefield" type="Node3D" unique_id=394103755]
 script = ExtResource("1_k4bkk")
-
-[node name="WCBox3D" type="MeshInstance3D" parent="." unique_id=1986788146 node_paths=PackedStringArray("meshwc") groups=["libsm64_static_objects"]]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -63.006397, 4.7660766, 6.176)
-mesh = ExtResource("8_c1w8k")
-script = ExtResource("9_k6jwh")
-meshwc = NodePath(".")
 
 [node name="WCBox3D2" type="MeshInstance3D" parent="." unique_id=117123552 node_paths=PackedStringArray("meshwc") groups=["libsm64_static_objects"]]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 11.895, 13.24, -69.961)
@@ -568,7 +466,7 @@ meshwc = NodePath(".")
 metadata/_custom_type_script = "uid://bcww7b2li6njs"
 
 [node name="WCBox3D3" type="MeshInstance3D" parent="." unique_id=1842359735 node_paths=PackedStringArray("meshwc") groups=["libsm64_static_objects"]]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -19.383, 34.72, 41.325)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.383, 34.72, 41.325)
 mesh = ExtResource("8_c1w8k")
 script = ExtResource("9_k6jwh")
 meshwc = NodePath(".")
@@ -588,7 +486,7 @@ visible = false
 
 [node name="LibSM64Mario" type="Node3D" parent="." unique_id=1692650312 node_paths=PackedStringArray("camera")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9936347, 32.82859, 44.40896)
+transform = Transform3D(-0.55919284, 0, 0.8290376, 0, 1, 0, -0.8290376, 0, -0.55919284, -68.153465, 5.8431687, -65.93589)
 script = ExtResource("2_uah3x")
 camera = NodePath("CameraRig")
 
@@ -604,9 +502,9 @@ draw_pass_1 = SubResource("QuadMesh_b1gkn")
 
 [node name="CameraRig" parent="LibSM64Mario" unique_id=1984771685 instance=ExtResource("3_x3dge")]
 unique_name_in_owner = true
-transform = Transform3D(0.7181263, 0, 0.6959128, 0, 1, 0, -0.6959128, 0, 0.7181263, 0, 0, 0)
+transform = Transform3D(-0.9836863, 0, -0.17989223, 0, 1, 0, 0.17989223, 0, -0.9836863, 0, 0, 0)
 
-[node name="Camera3D" parent="LibSM64Mario/CameraRig" index="0"]
+[node name="Camera3D" parent="LibSM64Mario/CameraRig" index="0" unique_id=1496939384]
 transform = Transform3D(1, 0, 0, 0, 0.86602503, 0.4999998, 0, -0.4999998, 0.86602503, 0, 3.852, 5.571)
 
 [node name="MarioRB" type="RigidBody3D" parent="LibSM64Mario" unique_id=1028747598 node_paths=PackedStringArray("mario")]
@@ -616,10 +514,14 @@ mario = NodePath("..")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="LibSM64Mario/MarioRB" unique_id=450521596]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("CapsuleShape3D_pxfdq")
+debug_color = Color(0, 0.6, 0.69803923, 1)
 
 [node name="Camera_StarGrab" type="Marker3D" parent="LibSM64Mario" unique_id=1996113799]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8240013, 5.1871567)
+
+[node name="HeldObjectPos" type="Marker3D" parent="LibSM64Mario" unique_id=644956099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6528268, 0.807003, -0.06167984)
 
 [node name="LibSM64AudioStreamPlayer" type="LibSM64AudioStreamPlayer" parent="." unique_id=1090871714]
 unique_name_in_owner = true
@@ -688,27 +590,10 @@ position = Vector2i(0, 36)
 size = Vector2i(515, 180)
 visible = false
 always_on_top = true
+mode_overrides_title = true
 
 [node name="InputConfig" type="Node" parent="." unique_id=2075111149]
 script = ExtResource("6_5b41d")
-
-[node name="MCBox3D" type="MeshInstance3D" parent="." unique_id=1014507125 node_paths=PackedStringArray("meshwc") groups=["libsm64_static_objects"]]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -61.442, 4.766, 6.176)
-mesh = ExtResource("9_3ucge")
-script = ExtResource("10_jupr8")
-meshwc = NodePath(".")
-
-[node name="VCBox3D" type="MeshInstance3D" parent="." unique_id=378408401 node_paths=PackedStringArray("meshwc") groups=["libsm64_static_objects"]]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -59.767, 4.766, 6.176)
-mesh = ExtResource("11_4tv6h")
-script = ExtResource("11_jupr8")
-meshwc = NodePath(".")
-
-[node name="VCBox3D2" type="MeshInstance3D" parent="." unique_id=1104306718 node_paths=PackedStringArray("meshwc") groups=["libsm64_static_objects"]]
-transform = Transform3D(-0.26864982, 0, -0.4216957, 0, 0.5, 0, 0.4216957, 0, -0.26864982, -0.7377606, 10.994, 12.690201)
-mesh = SubResource("ArrayMesh_ughf2")
-script = ExtResource("11_jupr8")
-meshwc = NodePath(".")
 
 [node name="course" parent="." unique_id=1757629785 instance=ExtResource("13_vuajl")]
 transform = Transform3D(-4.371139e-07, -10, 4.371139e-07, 0, -4.371139e-07, -10, 10, -4.371139e-07, 1.9106854e-14, 0, 0, 0)
@@ -725,70 +610,85 @@ script = ExtResource("22_pa7bu")
 surface_properties = SubResource("LibSM64SurfaceProperties_ph4o0")
 metadata/_custom_type_script = "uid://bl0pfpmowxtu1"
 
-[node name="bubble_tree_mdl_mesh_!2" type="MeshInstance3D" parent="Trees" unique_id=330876690 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!2" type="MeshInstance3D" parent="Trees" unique_id=330876690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.749435, -0.0023480058, -42.683838)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
-[node name="bubble_tree_mdl_mesh_!3" type="MeshInstance3D" parent="Trees" unique_id=1750038930 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!3" type="MeshInstance3D" parent="Trees" unique_id=1750038930]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.714918, 7.559586, -40.831757)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
-[node name="bubble_tree_mdl_mesh_!4" type="MeshInstance3D" parent="Trees" unique_id=1653322264 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!4" type="MeshInstance3D" parent="Trees" unique_id=1653322264]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.63084, 7.559586, -35.87111)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
-[node name="bubble_tree_mdl_mesh_!5" type="MeshInstance3D" parent="Trees" unique_id=1314249479 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!5" type="MeshInstance3D" parent="Trees" unique_id=1314249479]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.454331, 7.559586, -41.010513)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
-[node name="bubble_tree_mdl_mesh_!6" type="MeshInstance3D" parent="Trees" unique_id=2008140272 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!6" type="MeshInstance3D" parent="Trees" unique_id=2008140272]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.459871, 7.559586, -51.122604)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
-[node name="bubble_tree_mdl_mesh_!7" type="MeshInstance3D" parent="Trees" unique_id=433785614 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!7" type="MeshInstance3D" parent="Trees" unique_id=433785614]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.936523, 7.559586, -66.60055)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
-[node name="bubble_tree_mdl_mesh_!8" type="MeshInstance3D" parent="Trees" unique_id=1859273136 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!8" type="MeshInstance3D" parent="Trees" unique_id=1859273136]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1324124, 10.2420845, -61.692966)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
-[node name="bubble_tree_mdl_mesh_!9" type="MeshInstance3D" parent="Trees" unique_id=1953189951 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!9" type="MeshInstance3D" parent="Trees" unique_id=1953189951]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.548897, 10.2420845, -57.89198)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
-[node name="bubble_tree_mdl_mesh_!10" type="MeshInstance3D" parent="Trees" unique_id=422775528 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!10" type="MeshInstance3D" parent="Trees" unique_id=422775528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.593704, 10.2420845, -68.01779)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
-[node name="bubble_tree_mdl_mesh_!11" type="MeshInstance3D" parent="Trees" unique_id=1311242633 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!11" type="MeshInstance3D" parent="Trees" unique_id=1311242633]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.875507, 9.252029, 41.957115)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
-[node name="bubble_tree_mdl_mesh_!12" type="MeshInstance3D" parent="Trees" unique_id=1369432746 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!12" type="MeshInstance3D" parent="Trees" unique_id=1369432746]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.989372, 8.6152525, 54.540882)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
-[node name="bubble_tree_mdl_mesh_!13" type="MeshInstance3D" parent="Trees" unique_id=1405596892 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!13" type="MeshInstance3D" parent="Trees" unique_id=1405596892]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.12469, 7.668852, 29.188116)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
-[node name="bubble_tree_mdl_mesh_!14" type="MeshInstance3D" parent="Trees" unique_id=1797763314 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!14" type="MeshInstance3D" parent="Trees" unique_id=1797763314]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.530502, 30.721357, 40.95482)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
 [node name="LibSM64SurfacePropertiesComponent" type="Node" parent="Trees/bubble_tree_mdl_mesh_!14" unique_id=1305188957]
 script = ExtResource("22_pa7bu")
 surface_properties = SubResource("LibSM64SurfaceProperties_a77iu")
 metadata/_custom_type_script = "uid://bl0pfpmowxtu1"
 
-[node name="bubble_tree_mdl_mesh_!15" type="MeshInstance3D" parent="Trees" unique_id=2032232833 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!15" type="MeshInstance3D" parent="Trees" unique_id=2032232833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.73278, 20.04184, 67.96418)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
-[node name="bubble_tree_mdl_mesh_!16" type="MeshInstance3D" parent="Trees" unique_id=2056032280 groups=["libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!16" type="MeshInstance3D" parent="Trees" unique_id=2056032280]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.69167, 21.913559, 60.38414)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("21_a6rxy")
 
 [node name="LibSM64StaticSurfacesHandler" type="Node" parent="." unique_id=1787201020]
 unique_name_in_owner = true
@@ -798,32 +698,19 @@ script = ExtResource("17_i46gs")
 unique_name_in_owner = true
 script = ExtResource("18_2m751")
 
-[node name="Tilting Platform" type="Node3D" parent="." unique_id=1284214910]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2392235, 7.16365, -23.030586)
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Tilting Platform" unique_id=1620050107]
-
-[node name="HingeJoint3D" type="HingeJoint3D" parent="Tilting Platform/StaticBody3D" unique_id=1937858578]
-transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, 0, 0, 0)
-node_a = NodePath("..")
-node_b = NodePath("RigidBody3D")
-angular_limit/enable = true
-angular_limit/upper = 0.9424778
-angular_limit/lower = -0.9424778
-
-[node name="RigidBody3D" type="RigidBody3D" parent="Tilting Platform/StaticBody3D/HingeJoint3D" unique_id=821962412]
-transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 0, 0.27008104, 0)
-mass = 50.0
-center_of_mass_mode = 1
-center_of_mass = Vector3(0, -2, 0)
+[node name="Tilting Platform" type="AnimatableBody3D" parent="." unique_id=1284214910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2392235, 7.433731, -23.030586)
+sync_to_physics = false
 script = ExtResource("19_lb43m")
 spring_strength = 200.0
+max_tilt = 360.0
+max_tilt_speed = 0.1
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Tilting Platform/StaticBody3D/HingeJoint3D/RigidBody3D" unique_id=1270896074]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Tilting Platform" unique_id=1270896074]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 0, -0.5416627, 0)
 shape = SubResource("ConvexPolygonShape3D_lb43m")
 
-[node name="meshMesh0_1" type="MeshInstance3D" parent="Tilting Platform/StaticBody3D/HingeJoint3D/RigidBody3D" unique_id=1659745697 groups=["libsm64_surface_objects"]]
+[node name="meshMesh0_1" type="MeshInstance3D" parent="Tilting Platform" unique_id=1659745697 groups=["libsm64_surface_objects"]]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 0, -0.5416627, 0)
 mesh = SubResource("ArrayMesh_lb43m")
 
@@ -921,8 +808,8 @@ shape = SubResource("BoxShape3D_0nkfa")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.314063, 30.719347, 43.622715)
 
 [node name="Star" parent="Sky Island" unique_id=1405926056 instance=ExtResource("34_3yayu")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -0.3367424, 3.2442074, 11.885761)
-star_id = 4
+transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 0.314063, 2.780653, 11.777285)
+star_id = 3
 star_name = "Shoot to the Island in the Sky"
 jumping = true
 
@@ -931,110 +818,26 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.233282, 11.763054)
 
 [node name="EBox1" type="MeshInstance3D" parent="Sky Island" unique_id=88475494 node_paths=PackedStringArray("YellowBoxStar") groups=["libsm64_static_objects"]]
-transform = Transform3D(1.03, 0, 0, 0, 1.03, 0, 0, 0, 1.03, -0.3367424, 3.2442074, 11.885761)
+transform = Transform3D(1.03, 0, 0, 0, 1.03, 0, 0, 0, 1.03, 0.314063, 2.780653, 11.777285)
 mesh = ExtResource("31_0mtt7")
 script = ExtResource("32_3uhyg")
-respawn_time = 10.0
 object_spawnable = SubResource("Resource_3uhyg")
 YellowBoxStar = NodePath("../Star")
+star_id = 3
 
 [node name="LevelGlobals" type="Node" parent="." unique_id=676943002 groups=["level_globals"]]
 unique_name_in_owner = true
 script = ExtResource("34_dyj3n")
 
-[node name="RedCoin8" type="MeshInstance3D" parent="." unique_id=119426862 node_paths=PackedStringArray("meshwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.564976, 37.662518, 40.94508)
-mesh = SubResource("BoxMesh_noeb5")
-script = ExtResource("39_2mypb")
-meshwc = NodePath(".")
-coin_amount = 2
-red_coin = true
-yellow_coin = false
-metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
-
-[node name="Coin3D6" type="MeshInstance3D" parent="." unique_id=1453329532 node_paths=PackedStringArray("meshwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.913299, 11.911271, 6.026725)
-mesh = SubResource("BoxMesh_noeb5")
-script = ExtResource("39_2mypb")
-meshwc = NodePath(".")
-coin_amount = 2
-red_coin = true
-yellow_coin = false
-hitbox_size = Vector3(1.7, 2.327, 1.7)
-metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
-
-[node name="Coin3D7" type="MeshInstance3D" parent="." unique_id=929681016 node_paths=PackedStringArray("meshwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.078182, 14.206973, 49.01065)
-mesh = SubResource("BoxMesh_noeb5")
-script = ExtResource("39_2mypb")
-meshwc = NodePath(".")
-coin_amount = 2
-red_coin = true
-yellow_coin = false
-hitbox_size = Vector3(1.7, 2.327, 1.7)
-metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
-
-[node name="Coin3D8" type="MeshInstance3D" parent="." unique_id=563560378 node_paths=PackedStringArray("meshwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.459133, 8.852603, -55.933537)
-mesh = SubResource("BoxMesh_noeb5")
-script = ExtResource("39_2mypb")
-meshwc = NodePath(".")
-coin_amount = 2
-red_coin = true
-yellow_coin = false
-hitbox_size = Vector3(1.7, 2.327, 1.7)
-metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
-
-[node name="Coin3D9" type="MeshInstance3D" parent="." unique_id=1651819311 node_paths=PackedStringArray("meshwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.459133, 8.852603, -66.85715)
-mesh = SubResource("BoxMesh_noeb5")
-script = ExtResource("39_2mypb")
-meshwc = NodePath(".")
-coin_amount = 2
-red_coin = true
-yellow_coin = false
-hitbox_size = Vector3(1.7, 2.327, 1.7)
-metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
-
-[node name="Coin3D11" type="MeshInstance3D" parent="." unique_id=1491776980 node_paths=PackedStringArray("meshwc")]
-transform = Transform3D(-0.42261833, 0, 0.90630776, 0, 1, 0, -0.90630776, 0, -0.42261833, 38.9545, 1.1666996, -26.415453)
-mesh = SubResource("BoxMesh_noeb5")
-script = ExtResource("39_2mypb")
-meshwc = NodePath(".")
-coin_amount = 2
-red_coin = true
-yellow_coin = false
-hitbox_size = Vector3(1.7, 2.327, 1.7)
-metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
-
-[node name="Coin3D12" type="MeshInstance3D" parent="." unique_id=1124192403 node_paths=PackedStringArray("meshwc")]
-transform = Transform3D(-0.34572214, 0, 0.938337, 0, 1, 0, -0.938337, 0, -0.34572214, 70.62161, 19.729134, 12.337404)
-mesh = SubResource("BoxMesh_noeb5")
-script = ExtResource("39_2mypb")
-meshwc = NodePath(".")
-coin_amount = 2
-red_coin = true
-yellow_coin = false
-hitbox_size = Vector3(1.7, 2.327, 1.7)
-metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
-
-[node name="koopa" parent="." unique_id=1402922750 instance=ExtResource("39_noeb5")]
-transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -4.044733, 30.991035, 44.314438)
-race_mode = false
-
-[node name="OccluderInstance3D" type="OccluderInstance3D" parent="." unique_id=2054831053]
-occluder = ExtResource("40_2mypb")
-
 [node name="ChainChompStar" parent="." unique_id=1761649677 instance=ExtResource("34_3yayu")]
-transform = Transform3D(-0.53729963, 0, -0.8433914, 0, 1, 0, 0.8433914, 0, -0.53729963, -2.6307774, 10.913654, 15.672651)
-star_id = 7
+transform = Transform3D(-0.53729963, 0, -0.8433914, 0, 1, 0, 0.8433914, 0, -0.53729963, -3, 12, 15.5)
+spawn_with_animation = false
+star_id = 6
+star_name = "Behind Chain Chomp's Gate"
 
 [node name="ChainChompStarLoc" type="Marker3D" parent="." unique_id=566501379]
 unique_name_in_owner = true
 transform = Transform3D(-0.53729963, 0, -0.8433914, 0, 1, 0, 0.8433914, 0, -0.53729963, -2.6307774, 10.913654, 15.672651)
-
-[node name="Elevators" parent="." unique_id=1976644069 instance=ExtResource("42_47dsq")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -44.82151, 2.621667, 16.117615)
 
 [node name="CCGate" parent="." unique_id=749363400 instance=ExtResource("44_d8v43")]
 transform = Transform3D(0.54133403, 0, 0.8408076, 0, 1, 0, -0.8408076, 0, 0.54133403, -4.4189796, 7.6099844, 14.619955)
@@ -1056,6 +859,8 @@ transform = Transform3D(0.8910065, 0, 0.4539905, 0, 1, 0, -0.4539905, 0, 0.89100
 
 [node name="0xCA_Checkerboard_Elevators" type="Node3D" parent="Objects" unique_id=2005948747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.119999, 3, 46.11)
+
+[node name="Elevators" parent="Objects/0xCA_Checkerboard_Elevators" unique_id=1976644069 instance=ExtResource("42_47dsq")]
 
 [node name="0x0_Metal_Ball_Generator" type="Node3D" parent="Objects" unique_id=554057488]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.349999, 38.399998, -55.61)
@@ -1086,21 +891,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.5, 0, 66.799995)
 
 [node name="0xC3_Pink_Bob-omb_(Open_Cannons)" type="Node3D" parent="Objects" unique_id=2033171770]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.23, 1.4, 60.17)
+script = ExtResource("new_cannon_buddy")
+active_acts = 62
 
 [node name="0xC3_Pink_Bob-omb_(Message)3" type="Node3D" parent="Objects" unique_id=1179195367]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.5, 0, 66.799995)
 
 [node name="0x80_Cannon" type="Node3D" parent="Objects" unique_id=974410996]
-transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -56.94, 1.28, 56)
+physics_interpolation_mode = 2
+transform = Transform3D(-0.7071067, -6.181724e-08, 0.7071067, 0, -1, -8.742277e-08, 0.7071067, -6.181724e-08, 0.7071067, -56.94, 1.28, 56)
+script = ExtResource("new_water_cannon")
+inactive_variant = true
+active_acts = 1
 
 [node name="0xC9_Cannon_(Closed)" type="Node3D" parent="Objects" unique_id=1995589264]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -56.94, 1.28, 56)
+script = ExtResource("new_cannon")
+active_acts = 62
 
 [node name="0x0_Koopa_Flag" type="Node3D" parent="Objects" unique_id=800728010]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.04, 42.42, -46.03)
 
 [node name="0x68_Koopa" type="Node3D" parent="Objects" unique_id=1686253682]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 7.7, 65)
+
+[node name="koopa" parent="Objects/0x68_Koopa" unique_id=1402922750 instance=ExtResource("39_noeb5")]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0)
 
 [node name="0x56_King_Bob-omb" type="Node3D" parent="Objects" unique_id=2087087270]
 transform = Transform3D(-0.6560958, 0, -0.75467765, 0, 1, 0, 0.75467765, 0, -0.6560958, 16.359999, 42.42, -55.67)
@@ -1135,38 +951,66 @@ transform = Transform3D(-0.707149, 0, -0.7070645, 0, 1, 0, 0.7070645, 0, -0.7071
 [node name="0x66_Chain_Chomp" type="Node3D" parent="Objects" unique_id=1901875122]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 7.35, 19.199999)
 
+[node name="ChainChomp3D" parent="Objects/0x66_Chain_Chomp" unique_id=507258311 node_paths=PackedStringArray("gate") instance=ExtResource("56_chomp")]
+gate = NodePath("../../../CCGate")
+
 [node name="0x81_Breakable_Box_(Big)" type="Node3D" parent="Objects" unique_id=1932050071]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.79, 0, 68.27)
 
 [node name="0xC0_Goomba" type="Node3D" parent="Objects" unique_id=825524276]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.13, 1.52, 57.78)
 
+[node name="GoombaSpawner3D" type="Node3D" parent="Objects/0xC0_Goomba" unique_id=1095611040]
+script = ExtResource("48_7n17i")
+formation = 0
+metadata/_custom_type_script = "uid://c05bdw2od4aow"
+
 [node name="0xC0_Goomba2" type="Node3D" parent="Objects" unique_id=819992669]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4199998, 4, 54.329998)
 
+[node name="GoombaSpawner3D" type="Node3D" parent="Objects/0xC0_Goomba2" unique_id=710355914]
+script = ExtResource("48_7n17i")
+formation = 0
+metadata/_custom_type_script = "uid://c05bdw2od4aow"
+
 [node name="0x0_Water_Bubble_Drop" type="Node3D" parent="Objects" unique_id=1007454011]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.2, 40, 48)
+script = ExtResource("new_water_spawner")
 
 [node name="0x0_Water_Bubble_Drop2" type="Node3D" parent="Objects" unique_id=1650756939]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.41, 37.64, -7.43)
+script = ExtResource("new_water_spawner")
+radius_parameter = 25
 
 [node name="0x0_Water_Bubble_Drop3" type="Node3D" parent="Objects" unique_id=1814105985]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.079998, 37.69, -20.359999)
+script = ExtResource("new_water_spawner")
+radius_parameter = 10
 
 [node name="0x80_Cannon2" type="Node3D" parent="Objects" unique_id=406149329]
+physics_interpolation_mode = 2
 transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 13.88, 29.179998, -23.83)
+script = ExtResource("new_water_cannon")
 
 [node name="0x6B_Poundable_Wooden_Log" type="Node3D" parent="Objects" unique_id=7965345]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65, 7.68, 18)
 
+[node name="PoundablePole3D" parent="Objects/0x6B_Poundable_Wooden_Log" unique_id=1495021752 instance=ExtResource("55_post")]
+
 [node name="0x6B_Poundable_Wooden_Log2" type="Node3D" parent="Objects" unique_id=1305348518]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, 7.68, 18)
+
+[node name="PoundablePole3D" parent="Objects/0x6B_Poundable_Wooden_Log2" unique_id=179330933 instance=ExtResource("55_post")]
 
 [node name="0x6B_Poundable_Wooden_Log3" type="Node3D" parent="Objects" unique_id=269005112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65, 7.68, 30)
 
+[node name="PoundablePole3D" parent="Objects/0x6B_Poundable_Wooden_Log3" unique_id=1204398367 instance=ExtResource("55_post")]
+
 [node name="0x6B_Poundable_Wooden_Log4" type="Node3D" parent="Objects" unique_id=681611593]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, 7.68, 30)
+
+[node name="PoundablePole3D" parent="Objects/0x6B_Poundable_Wooden_Log4" unique_id=1500713093 instance=ExtResource("55_post")]
 
 [node name="0x7C_Wooden_Signpost" type="Node3D" parent="Objects" unique_id=1381897370]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, -40, 0, 60.5)
@@ -1176,54 +1020,64 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 7.68, 32.579998)
 
 [node name="0xC9_Cannon_(Closed)2" type="Node3D" parent="Objects" unique_id=1376741116]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.18, 13.32, -35.329998)
+script = ExtResource("new_cannon")
 
 [node name="0xC9_Cannon_(Closed)3" type="Node3D" parent="Objects" unique_id=524774490]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.489998, 20.8, -70.659996)
+script = ExtResource("new_cannon")
+yaw_parameter = 192
 
 [node name="0xC9_Cannon_(Closed)4" type="Node3D" parent="Objects" unique_id=762997960]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.43, 30.71, -24.51)
+script = ExtResource("new_cannon")
+yaw_parameter = 192
 
 [node name="0xC9_Cannon_(Closed)5" type="Node3D" parent="Objects" unique_id=1829921565]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.52, 30.72, 12.29)
+script = ExtResource("new_cannon")
+yaw_parameter = 128
 
 [node name="0xC9_Cannon_(Closed)6" type="Node3D" parent="Objects" unique_id=738994100]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.76, 15.37, 46.1)
+script = ExtResource("new_cannon")
+yaw_parameter = 64
 
 [node name="0xBC_Bob-omb" type="Node3D" parent="Objects" unique_id=1804710905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.8, 0, -52)
 
-[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb" instance=ExtResource("47_bobomb") unique_id=1857960709]
+[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb" unique_id=1857960709 instance=ExtResource("47_bobomb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41285306, 0)
 
 [node name="0xBC_Bob-omb2" type="Node3D" parent="Objects" unique_id=401716442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.88, 8.849999, -38.129997)
 
-[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb2" instance=ExtResource("47_bobomb") unique_id=1736476886]
+[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb2" unique_id=1736476886 instance=ExtResource("47_bobomb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1407413, 0)
 
 [node name="0xBC_Bob-omb3" type="Node3D" parent="Objects" unique_id=1075286280]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.289997, 10.24, -17.72)
 
-[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb3" instance=ExtResource("47_bobomb") unique_id=759723850]
+[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb3" unique_id=759723850 instance=ExtResource("47_bobomb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1793509, 0)
 
 [node name="0xBC_Bob-omb4" type="Node3D" parent="Objects" unique_id=1305479986]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.8, 8.91, -21.199999)
 
-[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb4" instance=ExtResource("47_bobomb") unique_id=846429388]
+[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb4" unique_id=846429388 instance=ExtResource("47_bobomb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.500082, 0)
+model_yaw_offset = 90.0
 
 [node name="0xBC_Bob-omb5" type="Node3D" parent="Objects" unique_id=1612536210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 10.24, -4.6)
 
-[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb5" instance=ExtResource("47_bobomb") unique_id=1409015960]
+[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb5" unique_id=1409015960 instance=ExtResource("47_bobomb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0626945, 0)
 
 [node name="0xBC_Bob-omb6" type="Node3D" parent="Objects" unique_id=1114590486]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.88, 20.02, -56.079998)
 
-[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb6" instance=ExtResource("47_bobomb") unique_id=1200448486]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.197258, 0)
+[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb6" unique_id=1200448486 instance=ExtResource("47_bobomb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.005622864, 0)
 
 [node name="0x78_Recovery_Heart" type="Node3D" parent="Objects" unique_id=157680187]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.03, 36.59, -70.7)
@@ -1231,46 +1085,29 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.03, 36.59, -70.7)
 [node name="0x0_Coin_Formation" type="Node3D" parent="Objects" unique_id=1104276497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.6, 10.599999, -53.399998)
 
+[node name="CoinLineSpawner3D" type="Node3D" parent="Objects/0x0_Coin_Formation" unique_id=1570186188]
+process_physics_priority = -30
+script = ExtResource("48_2672o")
+formation = 2
+metadata/_custom_type_script = "uid://blw6gx0o2jxe1"
+
 [node name="0x0_Coin_Formation2" type="Node3D" parent="Objects" unique_id=1926618072]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.29, 0, 56.68)
 
-[node name="Coin3D" type="MeshInstance3D" parent="Objects/0x0_Coin_Formation2" unique_id=592537305 node_paths=PackedStringArray("meshwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.219, 1.168, -5.349)
-mesh = SubResource("BoxMesh_noeb5")
-script = ExtResource("39_2mypb")
-meshwc = NodePath(".")
-metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
-
-[node name="Coin3D2" type="MeshInstance3D" parent="Objects/0x0_Coin_Formation2" unique_id=1472492745 node_paths=PackedStringArray("meshwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.219, 1.168, -2.674)
-mesh = SubResource("BoxMesh_noeb5")
-script = ExtResource("39_2mypb")
-meshwc = NodePath(".")
-metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
-
-[node name="Coin3D3" type="MeshInstance3D" parent="Objects/0x0_Coin_Formation2" unique_id=2085850541 node_paths=PackedStringArray("meshwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.219, 1.168, 0)
-mesh = SubResource("BoxMesh_noeb5")
-script = ExtResource("39_2mypb")
-meshwc = NodePath(".")
-metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
-
-[node name="Coin3D4" type="MeshInstance3D" parent="Objects/0x0_Coin_Formation2" unique_id=1970415811 node_paths=PackedStringArray("meshwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.219, 1.168, 2.675)
-mesh = SubResource("BoxMesh_noeb5")
-script = ExtResource("39_2mypb")
-meshwc = NodePath(".")
-metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
-
-[node name="Coin3D5" type="MeshInstance3D" parent="Objects/0x0_Coin_Formation2" unique_id=1285224320 node_paths=PackedStringArray("meshwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21884155, 1.1678228, 5.3487544)
-mesh = SubResource("BoxMesh_noeb5")
-script = ExtResource("39_2mypb")
-meshwc = NodePath(".")
-metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
+[node name="CoinLineSpawner3D" type="Node3D" parent="Objects/0x0_Coin_Formation2" unique_id=285261032]
+process_physics_priority = -30
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+script = ExtResource("48_2672o")
+metadata/_custom_type_script = "uid://blw6gx0o2jxe1"
 
 [node name="0x0_Coin_Formation3" type="Node3D" parent="Objects" unique_id=1637830308]
 transform = Transform3D(0.29028463, 0, 0.95694035, 0, 1, 0, -0.95694035, 0, 0.29028463, 18.51, 29.17, -22.34)
+
+[node name="CoinLineSpawner3D" type="Node3D" parent="Objects/0x0_Coin_Formation3" unique_id=1031638687]
+process_physics_priority = -30
+transform = Transform3D(0.0348995, 0, 0.99939096, 0, 1, 0, -0.99939096, 0, 0.0348995, 0, 0, 0)
+script = ExtResource("48_2672o")
+metadata/_custom_type_script = "uid://blw6gx0o2jxe1"
 
 [node name="0xD7_Red_Coin" type="Node3D" parent="Objects" unique_id=1190855655]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, 7.68, 24)
@@ -1326,17 +1163,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.89, 33.399998, 18.18)
 [node name="0xBC_Bob-omb7" type="Node3D" parent="Objects" unique_id=634442469]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 7.5699997, 37)
 
+[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb7" unique_id=2049111003 instance=ExtResource("47_bobomb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.197258, 0)
+
 [node name="0xBC_Bob-omb8" type="Node3D" parent="Objects" unique_id=806554626]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, -28)
+
+[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb8" unique_id=1235088949 instance=ExtResource("47_bobomb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.197258, 0)
 
 [node name="0xBC_Bob-omb9" type="Node3D" parent="Objects" unique_id=2085082450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -9.5)
 
+[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb9" unique_id=1904716657 instance=ExtResource("47_bobomb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.197258, 0)
+
 [node name="0xBC_Bob-omb10" type="Node3D" parent="Objects" unique_id=973231005]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 0, 17.5)
 
+[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb10" unique_id=1959536900 instance=ExtResource("47_bobomb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.197258, 0)
+
 [node name="0xBC_Bob-omb11" type="Node3D" parent="Objects" unique_id=1904557073]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 34.5)
+
+[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb11" unique_id=7271507 instance=ExtResource("47_bobomb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.197258, 0)
 
 [node name="0xD4_1-up_Mushroom" type="Node3D" parent="Objects" unique_id=594870812]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.31, 0, -42.01)
@@ -1347,14 +1199,41 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.44, 14, 60.16)
 [node name="0x0_Three_Goombas" type="Node3D" parent="Objects" unique_id=1147127494]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.399998, 7.68, 62.8)
 
+[node name="GoombaSpawner3D" type="Node3D" parent="Objects/0x0_Three_Goombas" unique_id=1903497194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16759682, 0)
+script = ExtResource("48_7n17i")
+metadata/_custom_type_script = "uid://c05bdw2od4aow"
+
 [node name="0x0_Three_Goombas2" type="Node3D" parent="Objects" unique_id=1120160999]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.6, 8.7699995, 20)
+
+[node name="GoombaSpawner3D" type="Node3D" parent="Objects/0x0_Three_Goombas2" unique_id=1361956325]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16759682, 0)
+script = ExtResource("48_7n17i")
+metadata/_custom_type_script = "uid://c05bdw2od4aow"
 
 [node name="0x0_Three_Goombas3" type="Node3D" parent="Objects" unique_id=1569687405]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.5, 7.68, 12.5)
 
+[node name="GoombaSpawner3D" type="Node3D" parent="Objects/0x0_Three_Goombas3" unique_id=1691433039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16759682, 0)
+script = ExtResource("48_7n17i")
+metadata/_custom_type_script = "uid://c05bdw2od4aow"
+
 [node name="0x89_[!]_Box3" type="Node3D" parent="Objects" unique_id=407449800]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, 65)
+
+[node name="WCBox3D" type="MeshInstance3D" parent="Objects/0x89_[!]_Box3" unique_id=1986788146 node_paths=PackedStringArray("meshwc", "cap_block_visual") groups=["libsm64_static_objects"]]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+visible = false
+mesh = ExtResource("8_c1w8k")
+script = ExtResource("9_k6jwh")
+meshwc = NodePath(".")
+cap_block_visual = NodePath("../Empty")
+cap_kind = 0
+
+[node name="Empty" parent="Objects/0x89_[!]_Box3" unique_id=1766521823 instance=ExtResource("48_57smt")]
+transform = Transform3D(-8.523721e-08, 0, 1.95, 0, 1.95, 0, -1.95, 0, -8.523721e-08, 0, -0.5191765, 0.007789612)
 
 [node name="0x7C_Wooden_Signpost4" type="Node3D" parent="Objects" unique_id=1040096958]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 0.65999997, 0, 69.77)
@@ -1374,6 +1253,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.199997, 7.68, 29.57)
 [node name="0x0_Coin_Formation4" type="Node3D" parent="Objects" unique_id=1194472698]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.059999, 53.17, 12.5)
 
+[node name="CoinLineSpawner3D" type="Node3D" parent="Objects/0x0_Coin_Formation4" unique_id=2131073400]
+process_physics_priority = -30
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+script = ExtResource("48_2672o")
+formation = 3
+metadata/_custom_type_script = "uid://blw6gx0o2jxe1"
+
 [node name="0x0_Hidden_Star_Trigger_(Secrets)" type="Node3D" parent="Objects" unique_id=1927032857]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.059999, 55.17, 12.5)
 
@@ -1383,11 +1269,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.57, 20.27, -67.14)
 [node name="0x0_Coin_Formation5" type="Node3D" parent="Objects" unique_id=539631674]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10, 34, 12.5)
 
+[node name="CoinLineSpawner3D" type="Node3D" parent="Objects/0x0_Coin_Formation5" unique_id=1009235940]
+process_physics_priority = -30
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+script = ExtResource("48_2672o")
+formation = 3
+metadata/_custom_type_script = "uid://blw6gx0o2jxe1"
+
 [node name="0x0_Coin_Formation6" type="Node3D" parent="Objects" unique_id=51802648]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20, 34, 12.5)
 
+[node name="CoinLineSpawner3D" type="Node3D" parent="Objects/0x0_Coin_Formation6" unique_id=1117709495]
+process_physics_priority = -30
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+script = ExtResource("48_2672o")
+formation = 3
+metadata/_custom_type_script = "uid://blw6gx0o2jxe1"
+
 [node name="0x0_Coin_Formation7" type="Node3D" parent="Objects" unique_id=484146382]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 30, 34, 12.5)
+
+[node name="CoinLineSpawner3D" type="Node3D" parent="Objects/0x0_Coin_Formation7" unique_id=91570447]
+process_physics_priority = -30
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+script = ExtResource("48_2672o")
+formation = 3
+metadata/_custom_type_script = "uid://blw6gx0o2jxe1"
 
 [node name="0x0_Hidden_Star_Trigger_(Secrets)2" type="Node3D" parent="Objects" unique_id=1159452849]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 36, 12.5)
@@ -1401,8 +1308,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 36, 12.5)
 [node name="0xBC_Bob-omb12" type="Node3D" parent="Objects" unique_id=227180385]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2699995, 28.97, -24.949999)
 
+[node name="BobOmb3D" parent="Objects/0xBC_Bob-omb12" unique_id=1825052986 instance=ExtResource("47_bobomb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07541466, 0)
+stationary = true
+
 [node name="0x0_Coin_Formation8" type="Node3D" parent="Objects" unique_id=1296788758]
 transform = Transform3D(-0.47139663, 0, 0.8819213, 0, 1, 0, -0.8819213, 0, -0.47139663, 48.36, 30.789999, -27.07)
+
+[node name="CoinLineSpawner3D" type="Node3D" parent="Objects/0x0_Coin_Formation8" unique_id=897662818]
+process_physics_priority = -30
+transform = Transform3D(-0.017452354, 0, 0.9998478, 0, 1, 0, -0.9998478, 0, -0.017452354, 0, 0, 0)
+script = ExtResource("48_2672o")
+metadata/_custom_type_script = "uid://blw6gx0o2jxe1"
 
 [node name="0x7C_Wooden_Signpost9" type="Node3D" parent="Objects" unique_id=1355762515]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -35.3, 14.15, 4.2999997)
@@ -1442,6 +1359,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.399998, 33.5, 12)
 
 [node name="0x0_Coin_Formation9" type="Node3D" parent="Objects" unique_id=1692279033]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3, 40, 12.5)
+
+[node name="CoinLineSpawner3D" type="Node3D" parent="Objects/0x0_Coin_Formation9" unique_id=1154806328]
+process_physics_priority = -30
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+script = ExtResource("48_2672o")
+formation = 3
+metadata/_custom_type_script = "uid://blw6gx0o2jxe1"
 
 [node name="0x74_Yellow_Coin_(for_triggers?)5" type="Node3D" parent="Objects" unique_id=553970811]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 42, 12.5)
@@ -1499,51 +1423,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.109999, 7.68, 59.17)
 
 [node name="0x17_Bubbly_Tree17" type="Node3D" parent="Objects" unique_id=1517632826]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.079998, 9.2699995, 37.719997)
-
-[node name="Coin3D10" type="MeshInstance3D" parent="." unique_id=701909099 node_paths=PackedStringArray("meshwc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.110428, 11.706251, 16.952654)
-mesh = SubResource("BoxMesh_noeb5")
-script = ExtResource("39_2mypb")
-meshwc = NodePath(".")
-coin_amount = 2
-red_coin = true
-yellow_coin = false
-hitbox_size = Vector3(2.5, 2.327, 2.5)
-metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
-
-[node name="GroupOfRCPlayers" type="Node" parent="." unique_id=853938576]
-
-[node name="RedCoin1Player" type="AudioStreamPlayer" parent="GroupOfRCPlayers" unique_id=1984540589]
-unique_name_in_owner = true
-stream = ExtResource("47_xxi1y")
-
-[node name="RedCoin2Player" type="AudioStreamPlayer" parent="GroupOfRCPlayers" unique_id=1287991259]
-unique_name_in_owner = true
-stream = ExtResource("48_c4lhm")
-
-[node name="RedCoin3Player" type="AudioStreamPlayer" parent="GroupOfRCPlayers" unique_id=819339624]
-unique_name_in_owner = true
-stream = ExtResource("49_7n17i")
-
-[node name="RedCoin4Player" type="AudioStreamPlayer" parent="GroupOfRCPlayers" unique_id=735765935]
-unique_name_in_owner = true
-stream = ExtResource("50_y348f")
-
-[node name="RedCoin5Player" type="AudioStreamPlayer" parent="GroupOfRCPlayers" unique_id=462560894]
-unique_name_in_owner = true
-stream = ExtResource("51_n317h")
-
-[node name="RedCoin6Player" type="AudioStreamPlayer" parent="GroupOfRCPlayers" unique_id=669385727]
-unique_name_in_owner = true
-stream = ExtResource("52_3sy2g")
-
-[node name="RedCoin7Player" type="AudioStreamPlayer" parent="GroupOfRCPlayers" unique_id=2130735229]
-unique_name_in_owner = true
-stream = ExtResource("53_3fpqn")
-
-[node name="RedCoin8Player" type="AudioStreamPlayer" parent="GroupOfRCPlayers" unique_id=248823199]
-unique_name_in_owner = true
-stream = ExtResource("54_ae61o")
 
 [connection signal="tree_exiting" from="." to="." method="_on_tree_exiting"]
 [connection signal="pressed" from="Interface/CanvasLayer/PauseMenuPanel/Panel/Button" to="Interface/CanvasLayer" method="_on_button_pressed"]

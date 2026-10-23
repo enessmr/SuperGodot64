@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cb5k4flqaiias"
-path.s3tc="res://.godot/imported/JRB painting.png-76c2e6832ef27af97e608bbecc897455.s3tc.ctex"
+path="res://.godot/imported/JRB painting.png-76c2e6832ef27af97e608bbecc897455.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/JRB painting.png"
-dest_files=["res://.godot/imported/JRB painting.png-76c2e6832ef27af97e608bbecc897455.s3tc.ctex"]
+dest_files=["res://.godot/imported/JRB painting.png-76c2e6832ef27af97e608bbecc897455.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

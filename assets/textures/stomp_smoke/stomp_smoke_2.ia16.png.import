@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://da6ha13t2cl7x"
-path.s3tc="res://.godot/imported/stomp_smoke_2.ia16.png-524eea69a0f9596353143346e46697cb.s3tc.ctex"
+path="res://.godot/imported/stomp_smoke_2.ia16.png-524eea69a0f9596353143346e46697cb.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/stomp_smoke/stomp_smoke_2.ia16.png"
-dest_files=["res://.godot/imported/stomp_smoke_2.ia16.png-524eea69a0f9596353143346e46697cb.s3tc.ctex"]
+dest_files=["res://.godot/imported/stomp_smoke_2.ia16.png-524eea69a0f9596353143346e46697cb.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

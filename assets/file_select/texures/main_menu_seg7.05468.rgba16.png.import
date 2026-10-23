@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://clqn6kygxkscc"
-path.s3tc="res://.godot/imported/main_menu_seg7.05468.rgba16.png-77af01fad170543fca41f362296b2e4b.s3tc.ctex"
+path="res://.godot/imported/main_menu_seg7.05468.rgba16.png-77af01fad170543fca41f362296b2e4b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/file_select/texures/main_menu_seg7.05468.rgba16.png"
-dest_files=["res://.godot/imported/main_menu_seg7.05468.rgba16.png-77af01fad170543fca41f362296b2e4b.s3tc.ctex"]
+dest_files=["res://.godot/imported/main_menu_seg7.05468.rgba16.png-77af01fad170543fca41f362296b2e4b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

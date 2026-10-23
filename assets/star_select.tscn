@@ -1,579 +1,147 @@
 [gd_scene format=3 uid="uid://dtrxu2ntu4a4n"]
 
-[ext_resource type="Script" uid="uid://yh8lrx4lla7c" path="res://assets/star_select.gd" id="1_0grg1"]
-[ext_resource type="Texture2D" uid="uid://l1igoeh5j8n1" path="res://assets/course_select.png" id="1_tqb54"]
-[ext_resource type="FontFile" uid="uid://bbugorqp10c0d" path="res://assets/Mario64.ttf" id="2_mvpjh"]
-[ext_resource type="SpriteFrames" uid="uid://ddvtx2x06ts54" path="res://assets/spriteframes/spriteframes_HUD.tres" id="4_eyuvi"]
-[ext_resource type="Script" uid="uid://db7w8a8uq84jv" path="res://models/Nintendo 64 - Super Mario 64 - Objects - Power Star/Power Star/power_star.gd" id="5_wb1ly"]
-[ext_resource type="ArrayMesh" uid="uid://dmkjihlj26uct" path="res://models/star_not_collected_display.tres" id="6_8vncw"]
+[ext_resource type="Script" uid="uid://yh8lrx4lla7c" path="res://assets/star_select.gd" id="1"]
+[ext_resource type="FontFile" uid="uid://c2msk8im24sa4" path="res://assets/star_select/dialog.fnt" id="2"]
+[ext_resource type="FontFile" uid="uid://bnvi4go2faeu3" path="res://assets/star_select/menu.fnt" id="3"]
+[ext_resource type="FontFile" uid="uid://hws1kqnosubs" path="res://assets/star_select/hud.fnt" id="4"]
+[ext_resource type="Texture2D" uid="uid://beqdx1a2rkdxd" path="res://assets/star_select/course_upper.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://b1fxa4hnyjco4" path="res://assets/star_select/course_lower.png" id="6"]
+[ext_resource type="Script" uid="uid://drownbnkaxrbk" path="res://libsm64_godot_demo/shared/input_config/input_config.gd" id="7"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_pxfdq"]
-font = ExtResource("2_mvpjh")
-font_size = 32
-font_color = Color(0, 0, 0, 1)
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_wb1ly"]
-
-[sub_resource type="QuadMesh" id="QuadMesh_8vncw"]
-
-[sub_resource type="Environment" id="Environment_8vncw"]
+[sub_resource type="Environment" id="White"]
 background_mode = 1
 background_color = Color(1, 1, 1, 1)
-ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_source = 3
+reflected_light_source = 2
 
-[sub_resource type="Gradient" id="Gradient_v3hcc"]
-offsets = PackedFloat32Array(0.7074468, 0.99937665)
-colors = PackedColorArray(0.84313726, 0.7490196, 0, 1, 0.99607843, 0.9647059, 0.0627451, 1)
+[node name="Star Select" type="Node3D" unique_id=1370232690]
+script = ExtResource("1")
 
-[node name="Star Select" type="Node3D" unique_id=953751174]
-script = ExtResource("1_0grg1")
+[node name="InputConfig" type="Node" parent="." unique_id=1080925003]
+script = ExtResource("7")
 
-[node name="TextureRect" type="TextureRect" parent="." unique_id=1613406358]
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
+[node name="LibSM64AudioStreamPlayer" type="LibSM64AudioStreamPlayer" parent="." unique_id=2085250007]
+unique_name_in_owner = true
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=2016941463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+current = true
+fov = 45.0
+near = 1.0
+far = 250.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=994434845]
+environment = SubResource("White")
+
+[node name="Stars" type="Node3D" parent="." unique_id=787318728]
+unique_name_in_owner = true
+visible = false
+
+[node name="Presentation" type="CanvasLayer" parent="."]
+unique_name_in_owner = true
+layer = 1
+
+[node name="Overlay" type="Control" parent="Presentation" unique_id=400964051]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -79.0
-offset_top = -238.0
-offset_right = -39.0
-offset_bottom = -198.0
 grow_horizontal = 2
-grow_vertical = 0
-scale = Vector2(4, 4)
-texture = ExtResource("1_tqb54")
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CourseUpper" type="TextureRect" parent="Presentation/Overlay" unique_id=206769237]
+layout_mode = 0
+offset_left = 126.0
+offset_top = 127.0
+offset_right = 190.0
+offset_bottom = 159.0
+mouse_filter = 2
+texture = ExtResource("5")
 expand_mode = 1
 
-[node name="CourseLabel" type="Label" parent="." unique_id=1114110366]
+[node name="CourseLower" type="TextureRect" parent="Presentation/Overlay" unique_id=1260680890]
+layout_mode = 0
+offset_left = 126.0
+offset_top = 159.0
+offset_right = 190.0
+offset_bottom = 191.0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+
+[node name="CourseNumber" type="Label" parent="Presentation/Overlay" unique_id=1741520290]
 unique_name_in_owner = true
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
+layout_mode = 0
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 16
+
+[node name="CourseLabel" type="Label" parent="Presentation/Overlay" unique_id=1193801532]
+unique_name_in_owner = true
+layout_mode = 0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 16
+
+[node name="StarLabel" type="Label" parent="Presentation/Overlay" unique_id=1537535121]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 8
+
+[node name="StarNumbers" type="Control" parent="Presentation/Overlay" unique_id=1251456615]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="MyScore" type="Label" parent="Presentation/Overlay" unique_id=140082237]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 102.0
+offset_top = 106.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 16
+text = "MY SCORE"
+
+[node name="CoinIcon" type="Label" parent="Presentation/Overlay" unique_id=2106462537]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 155.0
+offset_top = 106.0
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 16
+text = "$"
+
+[node name="CoinMultiply" type="Label" parent="Presentation/Overlay" unique_id=60937024]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 171.0
+offset_top = 106.0
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 16
+text = "x"
+
+[node name="CoinScore" type="Label" parent="Presentation/Overlay" unique_id=1722016701]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 187.0
+offset_top = 106.0
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 16
+
+[node name="Transition" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Fade" type="ColorRect" parent="Transition"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -127.0
-offset_top = -56.0
-offset_right = 129.0
-offset_bottom = -18.0
 grow_horizontal = 2
-grow_vertical = 0
-label_settings = SubResource("LabelSettings_pxfdq")
-
-[node name="StarLabel" type="Label" parent="." unique_id=2086936596]
-unique_name_in_owner = true
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -127.0
-offset_top = 218.0
-offset_right = 129.0
-offset_bottom = 256.0
-grow_horizontal = 2
-label_settings = SubResource("LabelSettings_pxfdq")
-uppercase = true
-
-[node name="LibSM64AudioStreamPlayer" type="LibSM64AudioStreamPlayer" parent="." unique_id=1226540578]
-unique_name_in_owner = true
-
-[node name="Control" type="Control" parent="." unique_id=335310385]
-layout_mode = 3
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -18.0
-offset_top = -166.0
-offset_right = 22.0
-offset_bottom = -126.0
-grow_horizontal = 2
-grow_vertical = 0
-
-[node name="CourseNumberTens" type="AnimatedSprite2D" parent="Control" unique_id=1905941540]
-unique_name_in_owner = true
-visible = false
-position = Vector2(10.000061, 20.99997)
-scale = Vector2(0.06, 0.06)
-sprite_frames = ExtResource("4_eyuvi")
-animation = &"00200.rgba16"
-
-[node name="CourseNumberCenter" type="AnimatedSprite2D" parent="Control" unique_id=511039583]
-unique_name_in_owner = true
-visible = false
-position = Vector2(21, 21)
-scale = Vector2(0.06, 0.06)
-sprite_frames = ExtResource("4_eyuvi")
-animation = &"00200.rgba16"
-
-[node name="CourseNumberOnes" type="AnimatedSprite2D" parent="Control" unique_id=942463956]
-unique_name_in_owner = true
-visible = false
-position = Vector2(31, 21)
-scale = Vector2(0.06, 0.06)
-sprite_frames = ExtResource("4_eyuvi")
-animation = &"00000.rgba16"
-
-[node name="Sparkles" type="GPUParticles3D" parent="." unique_id=353875612]
-unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.7899735)
-emitting = false
-amount = 1
-amount_ratio = 0.0
-process_material = SubResource("ParticleProcessMaterial_wb1ly")
-draw_pass_1 = SubResource("QuadMesh_8vncw")
-
-[node name="Camera3D" type="Camera3D" parent="." unique_id=176263073]
-projection = 1
-current = true
-size = 2.453
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1553430255]
-environment = SubResource("Environment_8vncw")
-
-[node name="Stars" type="Node3D" parent="." unique_id=1264873924]
-unique_name_in_owner = true
-
-[node name="StarsAmount1" type="Node3D" parent="Stars" unique_id=1856695222]
-unique_name_in_owner = true
-visible = false
-
-[node name="PowerStar3D" type="Node3D" parent="Stars/StarsAmount1" unique_id=446961620 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0, 0.724, -2.467)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount1/PowerStar3D" unique_id=2088187299]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount1/PowerStar3D" unique_id=544593619]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount1/PowerStar3D/MeshInstance3D" unique_id=1107001545]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="StarsAmount2" type="Node3D" parent="Stars" unique_id=112653247]
-unique_name_in_owner = true
-visible = false
-
-[node name="PowerStar3D" type="Node3D" parent="Stars/StarsAmount2" unique_id=898023753 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -0.97982484, 0.72354305, -2.4666348)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount2/PowerStar3D" unique_id=1151009665]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount2/PowerStar3D" unique_id=358525536]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount2/PowerStar3D/MeshInstance3D" unique_id=1535850972]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D2" type="Node3D" parent="Stars/StarsAmount2" unique_id=2133614120 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0.98, 0.72354305, -2.466661)
-script = ExtResource("5_wb1ly")
-star_id = 7
-star_name = "Behind the Chain Chomp's Gate"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount2/PowerStar3D2" unique_id=668288549]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount2/PowerStar3D2" unique_id=1135042826]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount2/PowerStar3D2/MeshInstance3D" unique_id=1265227670]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="StarsAmount3" type="Node3D" parent="Stars" unique_id=1835069117]
-unique_name_in_owner = true
-visible = false
-
-[node name="PowerStar3D" type="Node3D" parent="Stars/StarsAmount3" unique_id=1424415962 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -0.97982484, 0.72354305, -2.4666348)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount3/PowerStar3D" unique_id=571273876]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount3/PowerStar3D" unique_id=1241347705]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount3/PowerStar3D/MeshInstance3D" unique_id=1570677784]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D2" type="Node3D" parent="Stars/StarsAmount3" unique_id=1851478668 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0.98, 0.72354305, -2.466661)
-script = ExtResource("5_wb1ly")
-star_id = 7
-star_name = "Behind the Chain Chomp's Gate"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount3/PowerStar3D2" unique_id=1636847935]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount3/PowerStar3D2" unique_id=1721472462]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount3/PowerStar3D2/MeshInstance3D" unique_id=205612221]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D3" type="Node3D" parent="Stars/StarsAmount3" unique_id=1319973569 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0, 0.724, -2.467)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount3/PowerStar3D3" unique_id=1179567656]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount3/PowerStar3D3" unique_id=1541137074]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount3/PowerStar3D3/MeshInstance3D" unique_id=2057905348]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="StarsAmount4" type="Node3D" parent="Stars" unique_id=251714771]
-unique_name_in_owner = true
-visible = false
-
-[node name="PowerStar3D" type="Node3D" parent="Stars/StarsAmount4" unique_id=1748195511 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -0.8083563, 0.72354305, -2.4666348)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount4/PowerStar3D" unique_id=657220480]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount4/PowerStar3D" unique_id=1656659217]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount4/PowerStar3D/MeshInstance3D" unique_id=712486781]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D3" type="Node3D" parent="Stars/StarsAmount4" unique_id=124172466 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -0.26642823, 0.724, -2.467)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount4/PowerStar3D3" unique_id=1849946234]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount4/PowerStar3D3" unique_id=936055347]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount4/PowerStar3D3/MeshInstance3D" unique_id=1851801739]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D4" type="Node3D" parent="Stars/StarsAmount4" unique_id=832692957 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0.282053, 0.724, -2.467)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount4/PowerStar3D4" unique_id=236722455]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount4/PowerStar3D4" unique_id=681690812]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount4/PowerStar3D4/MeshInstance3D" unique_id=1916877802]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D6" type="Node3D" parent="Stars/StarsAmount4" unique_id=378179656 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0.861866, 0.72354305, -2.466661)
-script = ExtResource("5_wb1ly")
-star_id = 7
-star_name = "Behind the Chain Chomp's Gate"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount4/PowerStar3D6" unique_id=792133221]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount4/PowerStar3D6" unique_id=1772096505]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount4/PowerStar3D6/MeshInstance3D" unique_id=801936422]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="StarsAmount5" type="Node3D" parent="Stars" unique_id=1337368837]
-unique_name_in_owner = true
-visible = false
-
-[node name="PowerStar3D" type="Node3D" parent="Stars/StarsAmount5" unique_id=478279990 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -1.1023636, 0.72354305, -2.4666348)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount5/PowerStar3D" unique_id=1638275981]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount5/PowerStar3D" unique_id=818718507]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount5/PowerStar3D/MeshInstance3D" unique_id=107572679]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D3" type="Node3D" parent="Stars/StarsAmount5" unique_id=1462560144 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -0.56043553, 0.724, -2.467)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount5/PowerStar3D3" unique_id=44543296]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount5/PowerStar3D3" unique_id=1028369313]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount5/PowerStar3D3/MeshInstance3D" unique_id=1098605144]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D4" type="Node3D" parent="Stars/StarsAmount5" unique_id=1219411065 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -0.01195433, 0.724, -2.467)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount5/PowerStar3D4" unique_id=792703534]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount5/PowerStar3D4" unique_id=719530855]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount5/PowerStar3D4/MeshInstance3D" unique_id=89123342]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D6" type="Node3D" parent="Stars/StarsAmount5" unique_id=498120670 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0.5678587, 0.72354305, -2.466661)
-script = ExtResource("5_wb1ly")
-star_id = 7
-star_name = "Behind the Chain Chomp's Gate"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount5/PowerStar3D6" unique_id=1182660314]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount5/PowerStar3D6" unique_id=96758914]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount5/PowerStar3D6/MeshInstance3D" unique_id=757280498]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D7" type="Node3D" parent="Stars/StarsAmount5" unique_id=1421117704 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 1.1117785, 0.72354305, -2.466661)
-script = ExtResource("5_wb1ly")
-star_id = 7
-star_name = "Behind the Chain Chomp's Gate"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount5/PowerStar3D7" unique_id=1332406139]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount5/PowerStar3D7" unique_id=683439930]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount5/PowerStar3D7/MeshInstance3D" unique_id=683405628]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="StarsAmount6" type="Node3D" parent="Stars" unique_id=409703684]
-unique_name_in_owner = true
-visible = false
-
-[node name="PowerStar3D" type="Node3D" parent="Stars/StarsAmount6" unique_id=1283764572 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -1.3984563, 0.72354305, -2.4666348)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount6/PowerStar3D" unique_id=1127798809]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount6/PowerStar3D" unique_id=1016423151]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount6/PowerStar3D/MeshInstance3D" unique_id=826524948]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D2" type="Node3D" parent="Stars/StarsAmount6" unique_id=968789323 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -0.818084, 0.72354305, -2.4666348)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount6/PowerStar3D2" unique_id=198934190]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount6/PowerStar3D2" unique_id=1866654040]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount6/PowerStar3D2/MeshInstance3D" unique_id=1533289235]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D3" type="Node3D" parent="Stars/StarsAmount6" unique_id=550749226 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -0.26642823, 0.724, -2.467)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount6/PowerStar3D3" unique_id=556446546]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount6/PowerStar3D3" unique_id=1825441470]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount6/PowerStar3D3/MeshInstance3D" unique_id=1959295001]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D4" type="Node3D" parent="Stars/StarsAmount6" unique_id=411925575 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0.282053, 0.724, -2.467)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount6/PowerStar3D4" unique_id=595893877]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount6/PowerStar3D4" unique_id=732943380]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount6/PowerStar3D4/MeshInstance3D" unique_id=396639365]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D5" type="Node3D" parent="Stars/StarsAmount6" unique_id=1087361375 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0.8248842, 0.724, -2.467)
-script = ExtResource("5_wb1ly")
-star_id = 4
-star_name = "Shoot into the Wild Blue"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount6/PowerStar3D5" unique_id=1086690261]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount6/PowerStar3D5" unique_id=450796758]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount6/PowerStar3D5/MeshInstance3D" unique_id=1520436134]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
-
-[node name="PowerStar3D6" type="Node3D" parent="Stars/StarsAmount6" unique_id=1390910775 node_paths=PackedStringArray("mesh")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 1.387322, 0.72354305, -2.466661)
-script = ExtResource("5_wb1ly")
-star_id = 7
-star_name = "Behind the Chain Chomp's Gate"
-display_star = true
-mesh = NodePath("MeshInstance3D")
-metadata/_custom_type_script = "uid://db7w8a8uq84jv"
-
-[node name="Area3D" type="Area3D" parent="Stars/StarsAmount6/PowerStar3D6" unique_id=233866419]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Stars/StarsAmount6/PowerStar3D6" unique_id=664310603]
-transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0)
-mesh = ExtResource("6_8vncw")
-
-[node name="Trail3D" type="Trail3D" parent="Stars/StarsAmount6/PowerStar3D6/MeshInstance3D" unique_id=1026574243]
-custom_aabb = AABB(-0.3, -0.3, -0.3, 0.6, 0.6, 0.6)
-color = Color(0.99215686, 0.9647059, 0.06666667, 1)
-color_gradient = SubResource("Gradient_v3hcc")
+grow_vertical = 2
+mouse_filter = 2

@@ -1,0 +1,15 @@
+--- a/src/gfx_adapter.c
++++ b/src/gfx_adapter.c
+@@ -160,6 +160,12 @@
+             {
+                 intptr_t i = *ptr++;
+ 
++                // The unused metal wings use the normal wing UV cells. Godot
++                // selects a separate atlas containing their original images.
++                if (i == mario_texture_metal_wings_half_1)
++                    i = mario_texture_wings_half_1;
++                else if (i == mario_texture_metal_wings_half_2)
++                    i = mario_texture_wings_half_2;
+                 s_textureIndex = (int)i;
+                 s_texWidth = mario_tex_widths[s_textureIndex];
+                 s_texHeight = mario_tex_heights[s_textureIndex];

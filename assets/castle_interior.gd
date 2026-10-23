@@ -6,14 +6,21 @@ extends Node3D
 
 var _libsm64_was_init := false
 var musik: int = 4
+var _mesh11: MeshInstance3D
 
 
 func _ready() -> void:
+	_mesh11 = find_child("Mesh11", true, false) as MeshInstance3D
+	if not lib_sm_64_mario.stars_changed.is_connected(_update_mesh11_visibility):
+		lib_sm_64_mario.stars_changed.connect(_update_mesh11_visibility)
+	if not SaveManager.cap_switch_changed.is_connected(_update_mesh11_visibility):
+		SaveManager.cap_switch_changed.connect(_update_mesh11_visibility)
+	_update_mesh11_visibility()
 	# DiscordRPC.app_id = 1544689931560026183
 	# DiscordRPC.large_image = "game"
 	# DiscordRPC.start_timestamp = int(Time.get_unix_time_from_system())
 	# DiscordRPC.refresh()
-	if %RomPickerDialog:
+	if %RomPickerDialog and not %RomPickerDialog.rom_loaded.is_connected(_on_rom_picker_dialog_rom_loaded):
 		%RomPickerDialog.rom_loaded.connect(_on_rom_picker_dialog_rom_loaded)
 	
 	if LibSM64Global.rom.is_empty() and not SaveManager.has_cached_rom():
@@ -21,6 +28,12 @@ func _ready() -> void:
 	else:
 		LibSM64Global.load_rom_file(SaveManager.get_rom_path())
 		_init_libsm64() 
+
+func _update_mesh11_visibility() -> void:
+	if not is_instance_valid(_mesh11):
+		return
+	var stars := lib_sm_64_mario.stars_collected if is_instance_valid(lib_sm_64_mario) else int(SaveManager.active_save.get("stars", 0))
+	_mesh11.visible = stars >= 1 and not SaveManager.cap_enabled(0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -55,45 +68,33 @@ func _init_libsm64() -> void:
 
 	# create Mario
 	lib_sm_64_mario.create()
+	SaveManager.apply_to_mario(lib_sm_64_mario)
 	print("LibSM64: Mario id=", lib_sm_64_mario.id, " action=", lib_sm_64_mario.action_name)
 	if lib_sm_64_mario.id < 0:
 		push_error("LibSM64: Mario failed to create (id < 0)")
 	elif lib_sm_64_mario.action == LibSM64.ActionFlags.ACT_UNINITIALIZED:
 		push_warning("LibSM64: Mario action uninitialized after create; waiting for first tick")
 
-	lib_sm_64_mario.interact_cap(start_cap)
 	%DebugHUD.mario = lib_sm_64_mario
 	%HUD._mario = lib_sm_64_mario
 
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 	%LevelGlobals.music_index = musik
-	%LevelGlobals.play_musik(start_cap)
-	lib_sm_64_mario.interact_cap(start_cap)
+	if CustomGlobals.castle_welcome_pending:
+		var welcome := preload("res://assets/castle_welcome.gd").new()
+		add_child(welcome)
+		welcome.completed.connect(%LevelGlobals.play_musik.bind(start_cap))
+		welcome.configure(lib_sm_64_mario)
+	else:
+		%LevelGlobals.play_musik(start_cap)
+	lib_sm_64_mario.set_starting_cap(start_cap)
 	%LibSM64AudioStreamPlayer.play()
-	var painting: Node = get_node_or_null(
-	"Area1_bake/Objects/P0x0_Bob-omb_Battlefield/Painting0/Node0_root/Node1_scale/Mesh2"
-	)
-
-	print("Painting node: ", painting)
-
-	if painting != null:
-		painting.set("painting_size", 6.0)
-	$"Area1_bake/Objects/P0x0_Bob-omb_Battlefield/Painting0/Node0_root/Node1_scale/Mesh3".painting_size = 6
-	$"Area1_bake/Objects/P0x0_Bob-omb_Battlefield/Painting0/Node0_root/Node1_scale/Mesh3".painting_width = 6
-	$"Area1_bake/Objects/P0x0_Bob-omb_Battlefield/Painting0/Node0_root/Node1_scale/Mesh3".painting_height = 6
-	$"Area1_bake/Objects/P0x1_Cool_Cool_Mountain/Painting1/Node0_root2/Node1_scale/Mesh3".painting_size = 6
-	$"Area1_bake/Objects/P0x1_Cool_Cool_Mountain/Painting1/Node0_root2/Node1_scale/Mesh3".painting_width = 6
-	$"Area1_bake/Objects/P0x1_Cool_Cool_Mountain/Painting1/Node0_root2/Node1_scale/Mesh3".painting_height = 6
-	$"Area1_bake/Objects/P0x2_Whomps_Fortress/Painting2/Node0_root2/Node1_scale/Mesh3".painting_size = 6
-	$"Area1_bake/Objects/P0x2_Whomps_Fortress/Painting2/Node0_root2/Node1_scale/Mesh3".painting_width = 6
-	$"Area1_bake/Objects/P0x2_Whomps_Fortress/Painting2/Node0_root2/Node1_scale/Mesh3".painting_height = 6
-	$"Area1_bake/Objects/P0x3_Jolly_Roger_Bay/Painting3/Node0_root2/Node1_scale/Mesh3".painting_size = 6
-	$"Area1_bake/Objects/P0x3_Jolly_Roger_Bay/Painting3/Node0_root2/Node1_scale/Mesh3".painting_width = 6
-	$"Area1_bake/Objects/P0x3_Jolly_Roger_Bay/Painting3/Node0_root2/Node1_scale/Mesh3".painting_height = 6
 	$"Area1_bake/Objects/0xDD_Toad/toad".player = lib_sm_64_mario
 	$"Area1_bake/Objects/0xDD_Toad2/toad".player = lib_sm_64_mario
 	$"Area1_bake/Objects/0xDD_Toad3/toad".player = lib_sm_64_mario
+
+	CustomGlobals.apply_course_exit(lib_sm_64_mario)
 
 
 func _on_rom_picker_dialog_rom_loaded() -> void:

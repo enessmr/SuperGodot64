@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bthmu3eslu3l2"
-path.s3tc="res://.godot/imported/vanish_cap_box_front.rgba16.png-09e888b82c843052baf2dccfa3b4cf4d.s3tc.ctex"
+path="res://.godot/imported/vanish_cap_box_front.rgba16.png-09e888b82c843052baf2dccfa3b4cf4d.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://models/vanish_cap_box_front.rgba16.png"
-dest_files=["res://.godot/imported/vanish_cap_box_front.rgba16.png-09e888b82c843052baf2dccfa3b4cf4d.s3tc.ctex"]
+dest_files=["res://.godot/imported/vanish_cap_box_front.rgba16.png-09e888b82c843052baf2dccfa3b4cf4d.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

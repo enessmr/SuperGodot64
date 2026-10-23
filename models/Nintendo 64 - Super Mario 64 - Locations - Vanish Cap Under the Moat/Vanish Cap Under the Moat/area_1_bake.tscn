@@ -9,8 +9,12 @@
 [ext_resource type="Texture2D" uid="uid://d4edya7qiej0m" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Vanish Cap Under the Moat/Vanish Cap Under the Moat/tex_9003000.png" id="6_py35u"]
 [ext_resource type="Texture2D" uid="uid://ufsvk13hfqq6" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Vanish Cap Under the Moat/Vanish Cap Under the Moat/tex_7000800.png" id="8_sg2fi"]
 [ext_resource type="Texture2D" uid="uid://dfqom3s41jepc" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Vanish Cap Under the Moat/Vanish Cap Under the Moat/tex_7000000.png" id="9_b1ehi"]
-[ext_resource type="Script" uid="uid://bl0pfpmowxtu1" path="res://addons/libsm64_godot/components/libsm64_surface_properties_component.gd" id="10_osbyd"]
-[ext_resource type="Script" uid="uid://crp1h2n6ujpg6" path="res://assets/death_plane.gd" id="10_py35u"]
+[ext_resource type="Script" uid="uid://snaocr6l3w1y" path="res://libsm64_godot_demo/demo_scenes/bob_omb_battlefield/tilt.gd" id="10_b1ehi"]
+[ext_resource type="Texture2D" uid="uid://m16085b7tj8r" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Bob-omb Battlefield/Bob-omb Battlefield/tex_9006000.png" id="11_c2451"]
+[ext_resource type="PackedScene" uid="uid://d4a47q8r4xips" path="res://models/elevators.tscn" id="12_c2451"]
+[ext_resource type="Script" uid="uid://c5ubuqwnjoo1b" path="res://assets/coin.gd" id="13_wi2de"]
+[ext_resource type="Script" uid="uid://blw6gx0o2jxe1" path="res://assets/coin_line_spawner_3d.gd" id="14_nr37m"]
+[ext_resource type="Texture2D" uid="uid://bv2f38ri28bkj" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Courtyard/Peach's Castle Courtyard/tex_0.png" id="15_kvqbj"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c2451"]
 resource_name = "Mat0"
@@ -397,18 +401,96 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_3iv1q")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pfipr"]
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_kvqbj"]
+points = PackedVector3Array(-2.036712, 0.1380881, -8.858811, 1.8388214, 0.9685595, 8.857911, 1.8388214, 0.1380881, 8.857911, 1.8388214, 0.9685595, -8.858811, -2.036712, 0.9685595, 8.857911, -2.036712, 0.1380881, 8.857911, 1.8388214, 0.1380881, -8.858811, -2.036712, 0.9685595, -8.858811)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_71cjq"]
+resource_name = "Material1"
 cull_mode = 2
-albedo_color = Color(0, 0, 0, 1)
-metallic_specular = 0.0
+albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
+albedo_texture = ExtResource("11_c2451")
+roughness = 0.8
 
-[sub_resource type="BoxMesh" id="BoxMesh_py35u"]
-material = SubResource("StandardMaterial3D_pfipr")
-size = Vector3(130.30722, 1, 135.79004)
+[sub_resource type="ArrayMesh" id="ArrayMesh_funi7"]
+_surfaces = [{
+"aabb": AABB(-1.8982702, 0.2765131, -8.720385, 3.4802606, 0.49167156, 17.439907),
+"format": 34896613377,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAwAAAAIAAgABAAQAAwAFAAAABQABAAAAAgAGAAMABgAFAAMABAAGAAIABwABAAUABAABAAcABwAFAAYABAAHAAYA"),
+"name": "Material1",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("AAD//wAAAAAAAP7///8AAAAAAAAAAAAA//8AAAAAAAAAAAAA//8AAP////8AAAAA//8AAP//AAD///7///8AAA==")
+}]
+blend_shape_mode = 0
 
-[sub_resource type="LibSM64SurfaceProperties" id="LibSM64SurfaceProperties_sg2fi"]
-surface_type = 10
-terrain_type = 7
+[sub_resource type="ArrayMesh" id="ArrayMesh_wi2de"]
+resource_name = "tiltfr_meshMesh0_1"
+_surfaces = [{
+"aabb": AABB(-1.8982702, 0.2765131, -8.720385, 3.4802606, 0.49167156, 17.439907),
+"attribute_data": PackedByteArray("D6f/f94A/397pRCSAABWk5QB/38Pp///lAH//w+n/38Pp///3gD/fw+n/3/eAP//AABWkw+n/397pRCS3gD/fw+n/38AAFaT/3/wiv9//385m/9/OZvwipKK//8PpwTzD6f//5KKBPM="),
+"format": 34896613399,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAgABAAMABAAFAAYABwAFAAQACAAJAAoACwAJAAgADAANAA4ADwAQABEAEgATABQAEgAUABUAFgAXABgAFgAZABcA"),
+"material": SubResource("StandardMaterial3D_71cjq"),
+"name": "Material1",
+"primitive": 3,
+"uv_scale": Vector4(6.3359375, 1.9648438, 0, 0),
+"vertex_count": 26,
+"vertex_data": PackedByteArray("AAD//wAAAAAAAP7///8MAAAAAAAAAAAAAAAAAP//DQAAAAAAAABU1f//AAD//1TV//8AAAAAVNUAAAAA//9U1f////8AAFTVAAD+////VNUAAP//AABU1f///v///1TV//8AAP///7//////AAD/v///AAAAAP+////+/////7//////AAD/v///AAD///+/AAAAAP//AIAAAP7///8AgP///v///wCA//8AAP//AID//wAAAAD//wAA//8AAP//AAAAAAAA////////AAD///8//38GQA2A/z//fwdADoCqKlTVqipU1aoqVNWqKlTVVNWqKlTVqipU1aoqVNWqKiCAQQAggEEAIIBBAP9/AAD/fwAA/38AAP9/////f////3////9/////f////3////9/////f///")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_funi7")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_evfve"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_color = Color(1, 1, 1, 0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wi2de"]
+material = SubResource("StandardMaterial3D_evfve")
+size = Vector3(1, 2.3270264, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4rq0n"]
+resource_name = "Mat12"
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("15_kvqbj")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ae6nq"]
+_surfaces = [{
+"aabb": AABB(-306, 512, -512, 613, 614, 512),
+"format": 34359742465,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAQADAAIAAQAEAAMAAAAEAAEAAAACAAUAAAAGAAQABgAAAAUABgAFAAcA"),
+"name": "Mat12",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("AICZQwDAjEQAAADEAACZwwDAjEQAAADEAACZwwDAjEQAAACAAACZwwAAAEQAAACAAACZwwAAAEQAAADEAICZQwDAjEQAAACAAICZQwAAAEQAAADEAICZQwAAAEQAAACA")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_a7x6n"]
+resource_name = "castle_courtyard_course_meshMesh12_1"
+_surfaces = [{
+"aabb": AABB(-306, 512, -512, 613, 614, 512),
+"attribute_data": PackedByteArray("AAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAA"),
+"format": 34359742495,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_4rq0n"),
+"name": "Mat12",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("AICZQwDAjEQAAADEAACZwwDAjEQAAADEAACZwwDAjEQAAACAAICZQwDAjEQAAACAAICZQwDAjEQAAADEAACZwwAAAEQAAADEAACZwwDAjEQAAADEAICZQwAAAEQAAADEAACZwwDAjEQAAADEAACZwwAAAEQAAACAAACZwwDAjEQAAACAAACZwwAAAEQAAADEAICZQwAAAEQAAADEAICZQwDAjEQAAADEAICZQwDAjEQAAACAAICZQwAAAEQAAACA/38AAP///z//fwAA////P/9/AAD///8//38AAP///z//f/9/////P/9//3////8//3//f////z//f/9/////P////3////8/////f////z////9/////P////3////8/AAD/f////z8AAP9/////PwAA/3////8/AAD/f////z8=")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_ae6nq")
 
 [node name="Area1_bake" unique_id=1305806884 instance=ExtResource("1_gj0mc")]
 
@@ -487,15 +569,167 @@ mesh = SubResource("ArrayMesh_xpd21")
 [node name="Mesh10_VC_shade" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node10_display" parent_id_path=PackedInt32Array(1261792268) index="1" unique_id=370414084]
 visible = false
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." index="3" unique_id=1584854019 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.004379, -45.908813, 1.3500977)
-visible = false
-mesh = SubResource("BoxMesh_py35u")
-script = ExtResource("10_py35u")
-secret_level_plane = true
-destination_scene = "uid://h4gj6gb26vd1"
+[node name="Tilting Platform" type="AnimatableBody3D" parent="Objects/0x36_Tilting_Platform" parent_id_path=PackedInt32Array(1108475145) index="0" unique_id=234036316]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42954254, -0.23448372, 0)
+sync_to_physics = false
+script = ExtResource("10_b1ehi")
+spring_strength = 200.0
+max_tilt = 360.0
+max_tilt_speed = 0.1
 
-[node name="LibSM64SurfacePropertiesComponent" type="Node" parent="MeshInstance3D" index="0" unique_id=959671975]
-script = ExtResource("10_osbyd")
-surface_properties = SubResource("LibSM64SurfaceProperties_sg2fi")
-metadata/_custom_type_script = "uid://bl0pfpmowxtu1"
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/0x36_Tilting_Platform/Tilting Platform" index="0" unique_id=1598772889]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5416627, 0)
+shape = SubResource("ConvexPolygonShape3D_kvqbj")
+
+[node name="meshMesh0_1" type="MeshInstance3D" parent="Objects/0x36_Tilting_Platform/Tilting Platform" index="1" unique_id=2125015994 groups=["libsm64_surface_objects"]]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5416627, 0)
+mesh = SubResource("ArrayMesh_wi2de")
+
+[node name="Tilting Platform" type="AnimatableBody3D" parent="Objects/0x36_Tilting_Platform2" parent_id_path=PackedInt32Array(1273543970) index="0" unique_id=1724724883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42954254, -0.23448372, 0)
+sync_to_physics = false
+script = ExtResource("10_b1ehi")
+spring_strength = 200.0
+max_tilt = 360.0
+max_tilt_speed = 0.1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/0x36_Tilting_Platform2/Tilting Platform" index="0" unique_id=940351462]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5416627, 0)
+shape = SubResource("ConvexPolygonShape3D_kvqbj")
+
+[node name="meshMesh0_1" type="MeshInstance3D" parent="Objects/0x36_Tilting_Platform2/Tilting Platform" index="1" unique_id=770136648 groups=["libsm64_surface_objects"]]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5416627, 0)
+mesh = SubResource("ArrayMesh_wi2de")
+
+[node name="Elevators" parent="Objects/0x37_Two_Checkerboard_Elevators" parent_id_path=PackedInt32Array(821527509) index="0" unique_id=1976644069 instance=ExtResource("12_c2451")]
+course = 2
+
+[node name="Elevators" parent="Objects/0x37_Two_Checkerboard_Elevators2" parent_id_path=PackedInt32Array(1627840577) index="0" unique_id=1830557353 instance=ExtResource("12_c2451")]
+course = 2
+
+[node name="Elevators" parent="Objects/0x37_Two_Checkerboard_Elevators3" parent_id_path=PackedInt32Array(1705503459) index="0" unique_id=1859651664 instance=ExtResource("12_c2451")]
+course = 2
+
+[node name="Elevators" parent="Objects/0x37_Two_Checkerboard_Elevators4" parent_id_path=PackedInt32Array(578490405) index="0" unique_id=1461338812 instance=ExtResource("12_c2451")]
+course = 2
+
+[node name="Coin3D9" type="MeshInstance3D" parent="Objects/0x74_Yellow_Coin" parent_id_path=PackedInt32Array(697876928) index="0" unique_id=1900129020 node_paths=PackedStringArray("meshwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1820418, 0)
+mesh = SubResource("BoxMesh_wi2de")
+script = ExtResource("13_wi2de")
+meshwc = NodePath(".")
+hitbox_size = Vector3(1.7, 2.327, 1.7)
+metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
+
+[node name="Coin3D9" type="MeshInstance3D" parent="Objects/0x74_Yellow_Coin2" parent_id_path=PackedInt32Array(1010157471) index="0" unique_id=912679151 node_paths=PackedStringArray("meshwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1820418, 0)
+mesh = SubResource("BoxMesh_wi2de")
+script = ExtResource("13_wi2de")
+meshwc = NodePath(".")
+hitbox_size = Vector3(1.7, 2.327, 1.7)
+metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
+
+[node name="Coin3D9" type="MeshInstance3D" parent="Objects/0x74_Yellow_Coin3" parent_id_path=PackedInt32Array(408642665) index="0" unique_id=1545135836 node_paths=PackedStringArray("meshwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1820418, 0)
+mesh = SubResource("BoxMesh_wi2de")
+script = ExtResource("13_wi2de")
+meshwc = NodePath(".")
+hitbox_size = Vector3(1.7, 2.327, 1.7)
+metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
+
+[node name="CoinLineSpawner3D" type="Node3D" parent="Objects/0x0_Coin_Formation" parent_id_path=PackedInt32Array(1899832211) index="0" unique_id=838398773]
+process_physics_priority = -30
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+script = ExtResource("14_nr37m")
+
+[node name="Coin3D9" type="MeshInstance3D" parent="Objects/0xD7_Red_Coin" parent_id_path=PackedInt32Array(1559834821) index="0" unique_id=583353465 node_paths=PackedStringArray("meshwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1820418, 0)
+mesh = SubResource("BoxMesh_wi2de")
+script = ExtResource("13_wi2de")
+meshwc = NodePath(".")
+coin_amount = 2
+red_coin = true
+yellow_coin = false
+hitbox_size = Vector3(1.7, 2.327, 1.7)
+metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
+
+[node name="Coin3D9" type="MeshInstance3D" parent="Objects/0xD7_Red_Coin2" parent_id_path=PackedInt32Array(313559672) index="0" unique_id=1467635787 node_paths=PackedStringArray("meshwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1820418, 0)
+mesh = SubResource("BoxMesh_wi2de")
+script = ExtResource("13_wi2de")
+meshwc = NodePath(".")
+coin_amount = 2
+red_coin = true
+yellow_coin = false
+hitbox_size = Vector3(1.7, 2.327, 1.7)
+metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
+
+[node name="Coin3D9" type="MeshInstance3D" parent="Objects/0xD7_Red_Coin3" parent_id_path=PackedInt32Array(207171545) index="0" unique_id=1591423247 node_paths=PackedStringArray("meshwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1820418, 0)
+mesh = SubResource("BoxMesh_wi2de")
+script = ExtResource("13_wi2de")
+meshwc = NodePath(".")
+coin_amount = 2
+red_coin = true
+yellow_coin = false
+hitbox_size = Vector3(1.7, 2.327, 1.7)
+metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
+
+[node name="Coin3D9" type="MeshInstance3D" parent="Objects/0xD7_Red_Coin4" parent_id_path=PackedInt32Array(2104056144) index="0" unique_id=590235047 node_paths=PackedStringArray("meshwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1820418, 0)
+mesh = SubResource("BoxMesh_wi2de")
+script = ExtResource("13_wi2de")
+meshwc = NodePath(".")
+coin_amount = 2
+red_coin = true
+yellow_coin = false
+hitbox_size = Vector3(1.7, 2.327, 1.7)
+metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
+
+[node name="Coin3D9" type="MeshInstance3D" parent="Objects/0xD7_Red_Coin5" parent_id_path=PackedInt32Array(1176050145) index="0" unique_id=371875984 node_paths=PackedStringArray("meshwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1820418, 0)
+mesh = SubResource("BoxMesh_wi2de")
+script = ExtResource("13_wi2de")
+meshwc = NodePath(".")
+coin_amount = 2
+red_coin = true
+yellow_coin = false
+hitbox_size = Vector3(1.7, 2.327, 1.7)
+metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
+
+[node name="Coin3D9" type="MeshInstance3D" parent="Objects/0xD7_Red_Coin6" parent_id_path=PackedInt32Array(1652071502) index="0" unique_id=1396005592 node_paths=PackedStringArray("meshwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1820418, 0)
+mesh = SubResource("BoxMesh_wi2de")
+script = ExtResource("13_wi2de")
+meshwc = NodePath(".")
+coin_amount = 2
+red_coin = true
+yellow_coin = false
+hitbox_size = Vector3(1.7, 2.327, 1.7)
+metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
+
+[node name="Coin3D9" type="MeshInstance3D" parent="Objects/0xD7_Red_Coin7" parent_id_path=PackedInt32Array(1820982357) index="0" unique_id=79963759 node_paths=PackedStringArray("meshwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1820418, 0)
+mesh = SubResource("BoxMesh_wi2de")
+script = ExtResource("13_wi2de")
+meshwc = NodePath(".")
+coin_amount = 2
+red_coin = true
+yellow_coin = false
+hitbox_size = Vector3(1.7, 2.327, 1.7)
+metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
+
+[node name="Coin3D9" type="MeshInstance3D" parent="Objects/0xD7_Red_Coin8" parent_id_path=PackedInt32Array(1149456764) index="0" unique_id=703850501 node_paths=PackedStringArray("meshwc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1820418, 0)
+mesh = SubResource("BoxMesh_wi2de")
+script = ExtResource("13_wi2de")
+meshwc = NodePath(".")
+coin_amount = 2
+red_coin = true
+yellow_coin = false
+hitbox_size = Vector3(1.7, 2.327, 1.7)
+metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
+
+[node name="Mesh12" type="MeshInstance3D" parent="." index="3" unique_id=92675687 groups=["libsm64_static_surfaces"]]
+transform = Transform3D(0.018, 0, 0, 0, 0.01, 0, 0, 0, 0.015669197, -59.840145, 60.422886, -55.41298)
+mesh = SubResource("ArrayMesh_a7x6n")

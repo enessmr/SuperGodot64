@@ -1,384 +1,242 @@
 extends Node3D
+## US SM64 act selector, drawn directly at the main viewport resolution.
+const StarModel = preload("res://assets/star_select/star_model.gd")
+const NATIVE_DATA = preload("res://assets/star_select/native_data.json")
+const MENU_FONT = preload("res://assets/star_select/menu.fnt")
+const STEP := 1.0 / 30.0
+const FADE_FRAMES := 16
+
+@export_file("*.tscn", "*.scn") var level_path := ""
+## Save ID for the 100-coin badge; zero disables it. Authored mission IDs take priority.
+@export var coin_star_id := 7
+@export_group("Menu Actions", "menu_actions_")
+@export var menu_actions_left := &"libsm64_mario_inputs_stick_left"
+@export var menu_actions_right := &"libsm64_mario_inputs_stick_right"
+@export var menu_actions_confirm: Array[StringName] = [&"libsm64_mario_inputs_button_a", &"libsm64_mario_inputs_button_b", &"ui_accept", &"libsm64_menu_actions_start"]
 
 var _libsm64_was_init := false
-var course_number: int = 1
-
-@onready var stars_amount_1 = %StarsAmount1
-@onready var stars_amount_2 = %StarsAmount2
-@onready var stars_amount_3 = %StarsAmount3
-@onready var stars_amount_4 = %StarsAmount4
-@onready var stars_amount_5 = %StarsAmount5
-@onready var stars_amount_6 = %StarsAmount6
-
-var _stars: Array[PowerStar3D] = []
-var _selected_index: int = 0
-var _loading: bool = false
-
-var _save_slot: String = "a"
-
-@export_file("*.tscn", "*.scn", "*.tres") var level_path: String = ""
-
-const COLLECTED_STAR_MESH: Mesh = preload("res://models/star.tres")
-
-const DIGIT_ANIMATIONS: Array[StringName] = [
-	&"segment2.00000.rgba16",
-	&"segment2.00200.rgba16",
-	&"segment2.00400.rgba16",
-	&"segment2.00600.rgba16",
-	&"segment2.00800.rgba16",
-	&"segment2.00A00.rgba16",
-	&"segment2.00C00.rgba16",
-	&"segment2.00E00.rgba16",
-	&"segment2.01000.rgba16",
-	&"segment2.01200.rgba16",
-]
-
-const MINUS_ANIMATION: StringName = &"segment2.02C00.rgba16"
-
+var course_number := 1
+var _save_slot := "a"
+var _stars: Array[Node3D] = []
+var _coin_star: Node3D
+var _star_ids: Array[int] = []
+var _star_names: Array[String] = []
+var _collected: Array[bool] = []
+var _selectable: Array[int] = []
+var _visible_count := 0
+var _initial_index := 0
+var _selected_index := 0
+var _loading := false
+var _ready_for_input := false
+var _accumulator := 0.0
+var _frame := 0
+var _exit_frame := 0
+var _hold_index := 0
+var _hold_timer := 0
+var _confirm_queued := false
+var _target_scene: PackedScene
 
 func _ready() -> void:
-	if %RomPickerDialog:
-		%RomPickerDialog.rom_loaded.connect(_on_rom_picker_dialog_rom_loaded)
-
-	if LibSM64Global.rom.is_empty() and not SaveManager.has_cached_rom():
-		%RomPickerDialog.pick_rom()
-	else:
-		LibSM64Global.load_rom_file(SaveManager.get_rom_path())
-		_init_libsm64()
-
-
-func _input(event: InputEvent) -> void:
-	if event is InputEventKey:
-		if not event.pressed or event.echo:
-			return
-
-		print("KEY PRESSED: ", event.keycode)
-
-		if event.keycode == KEY_A:
-			_move_selection(-1)
-		elif event.keycode == KEY_D:
-			_move_selection(1)
-		elif event.keycode == KEY_ENTER:
-			_enter_level()
-		elif event.keycode == KEY_SPACE:
-			_enter_level()
-		elif event.keycode == KEY_ESCAPE:
-			_toggle_mouse_lock()
-
-
-func _process(_delta: float) -> void:
-	if _stars.is_empty():
-		return
-
-	if Input.is_action_just_pressed(
-		&"libsm64_mario_inputs_stick_left"
-	):
-		_move_selection(-1)
-
-	if Input.is_action_just_pressed(
-		&"libsm64_mario_inputs_stick_right"
-	):
-		_move_selection(1)
-
-
-func _move_selection(direction: int) -> void:
-	var visible_stars: Array[PowerStar3D] = []
-
-	for star: PowerStar3D in _stars:
-		if star.is_visible_in_tree():
-			visible_stars.append(star)
-
-	print(
-		"MOVE SELECTION | direction=",
-		direction,
-		" | visible=",
-		visible_stars.size(),
-		" | current=",
-		_selected_index
-	)
-
-	if visible_stars.is_empty():
-		print("NO VISIBLE STARS")
-		return
-
-	var new_index: int = _selected_index + direction
-
-	if new_index < 0:
-		new_index = 0
-
-	if new_index >= visible_stars.size():
-		new_index = visible_stars.size() - 1
-
-	if new_index == _selected_index:
-		print("Already at selection boundary.")
-		return
-
-	_selected_index = new_index
-
-	print("NEW SELECTED INDEX: ", _selected_index)
-
-	_update_hover()
-
-	LibSM64.play_sound_global(
-		LibSM64.SOUND_MENU_CHANGE_SELECT
-	)
-
-
-func _enter_level() -> void:
-	if _loading:
-		return
-
-	if _stars.is_empty():
-		return
-
-	var visible_stars: Array[PowerStar3D] = []
-
-	for star: PowerStar3D in _stars:
-		if star.is_visible_in_tree():
-			visible_stars.append(star)
-
-	if visible_stars.is_empty():
-		return
-
-	_selected_index = clamp(
-		_selected_index,
-		0,
-		visible_stars.size() - 1
-	)
-
-	level_path = CustomGlobals.scene
-
-	if level_path.is_empty():
-		push_error("StarSelect: No level_path set!")
-		return
-
-	var scene: PackedScene = load(level_path)
-
-	if scene == null:
-		push_error("StarSelect: Failed to load level: " + level_path)
-		return
-
-	_loading = true
-
-	CustomGlobals.selected_star_id = visible_stars[_selected_index].star_id
-
-	get_tree().change_scene_to_packed(scene)
-
-
-func _on_tree_exiting() -> void:
-	if _libsm64_was_init:
-		LibSM64Global.terminate()
-
-
-func _init_libsm64() -> void:
-	_libsm64_was_init = LibSM64Global.init()
-
-	if not _libsm64_was_init:
-		push_error("Failed to initialize LibSM64Global")
-		return
-
-	_render_course_number()
-
-	course_number = CustomGlobals.course_number
-	%CourseLabel.text = CustomGlobals.course_name
-
-	%Stars.hide()
-
-	await get_tree().create_timer(0.4).timeout
-
-	%Stars.show()
-
-	print("STAR AMOUNT = ", CustomGlobals.star_amount)
-
-	update_star_amount_visibility()
-	_select_lowest_star()
-
-	%LibSM64AudioStreamPlayer.play()
-
-	LibSM64.play_music(
-		LibSM64.SEQ_PLAYER_LEVEL,
-		LibSM64.SEQ_MENU_STAR_SELECT
-	)
-
-
-func _collect_stars() -> void:
-	_stars.clear()
-
-	_find_power_stars(%Stars)
-
-	# Star Select is shared by every course. Apply the course's exported data
-	# to only the currently visible display stars, in their scene order.
-	var visible_stars: Array[PowerStar3D] = []
-	for star: PowerStar3D in _stars:
-		if star.is_visible_in_tree():
-			visible_stars.append(star)
-
-	var course_star_ids: Array[int] = []
-	var course_star_names: Array[String] = []
-	var raw_star_ids: Variant = CustomGlobals.get("star_ids")
-	var raw_star_names: Variant = CustomGlobals.get("star_names")
-	if raw_star_ids is Array:
-		for star_id: Variant in raw_star_ids:
-			course_star_ids.append(int(star_id))
-	if raw_star_names is Array:
-		for star_name: Variant in raw_star_names:
-			course_star_names.append(str(star_name))
-	for i: int in visible_stars.size():
-		var star: PowerStar3D = visible_stars[i]
-		if i < course_star_ids.size():
-			star.star_id = course_star_ids[i]
-		if i < course_star_names.size():
-			star.star_name = course_star_names[i]
+	_save_slot = SaveManager.active_slot
+	get_viewport().size_changed.connect(_update_layout)
+	_update_layout()
+	if LibSM64Global.rom.is_empty():
+		if not SaveManager.has_cached_rom() or not LibSM64Global.load_rom_file(SaveManager.get_rom_path()):
+			push_warning("Star select is running without LibSM64 audio/runtime initialization.")
 		else:
-			star.star_name = "Star %d" % (star.star_id)
+			_libsm64_was_init = LibSM64Global.init()
+	else:
+		_libsm64_was_init = LibSM64Global.init()
+	_configure_course()
+	if _libsm64_was_init:
+		%LibSM64AudioStreamPlayer.play()
 
-	_stars = visible_stars
-	_stars.sort_custom(func(a: PowerStar3D, b: PowerStar3D) -> bool:
-		return a.star_id < b.star_id
-	)
+# These are layout coordinates, never an offscreen rendering resolution.
+func _update_layout(viewport_size := Vector2.ZERO) -> void:
+	if viewport_size == Vector2.ZERO:
+		viewport_size = get_viewport().get_visible_rect().size
+	var layout_size := Vector2(320, 240)
+	var factor := minf(viewport_size.x / layout_size.x, viewport_size.y / layout_size.y)
+	var offset := (viewport_size - layout_size * factor) * 0.5
+	%Presentation.transform = Transform2D(0, Vector2.ONE * factor, 0, offset)
+	# Match the vertical projection to the UI even in a portrait window.
+	$Camera3D.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(45.0) * 0.5) * viewport_size.y / maxf(layout_size.y * factor, 1.0)))
 
-	print("FOUND ", _stars.size(), " VISIBLE POWER STARS")
-
-	for i in _stars.size():
-		var star: PowerStar3D = _stars[i]
-
-		star.hover = false
-
-		print(
-			"STAR ",
-			i,
-			" | ID=",
-			star.star_id,
-			" | visible_in_tree=",
-			star.is_visible_in_tree()
-		)
-
-		if SaveManager.is_star_collected(
-			_save_slot,
-			course_number,
-			star.star_id
-		):
-			if is_instance_valid(star.mesh):
-				star.mesh.mesh = COLLECTED_STAR_MESH
-
-
-func _find_power_stars(node: Node) -> void:
-	for child: Node in node.get_children():
-		if child is PowerStar3D:
-			_stars.append(child as PowerStar3D)
-
-		_find_power_stars(child)
-
-
-func _select_lowest_star() -> void:
-	_collect_stars()
-
-	var visible_stars: Array[PowerStar3D] = []
-
-	for star: PowerStar3D in _stars:
-		if star.is_visible_in_tree():
-			visible_stars.append(star)
-
-	if visible_stars.is_empty():
-		print("NO VISIBLE STARS")
-		return
-
-	_selected_index = 0
-
-	print(
-		"INITIAL SELECTED INDEX: ",
-		_selected_index,
-		" | VISIBLE STARS: ",
-		visible_stars.size()
-	)
-
+func _configure_course() -> void:
+	course_number = maxi(1, int(CustomGlobals.course_number))
+	var count := clampi(int(CustomGlobals.star_amount) if CustomGlobals.star_amount != null else 6, 1, 6)
+	var native: Dictionary = NATIVE_DATA.data.courses[clampi(course_number - 1, 0, 14)]
+	# BOB's demo entry may export only implemented gameplay missions, but the
+	# selector must still show all six native act IDs.
+	if course_number == 1:
+		count = 6
+	%CourseLabel.text = String(CustomGlobals.course_name).to_upper() if not String(CustomGlobals.course_name).is_empty() else native.name
+	_center_label(%CourseLabel, 160, 191)
+	%CourseNumber.text = str(course_number)
+	%CourseNumber.position = Vector2(152 if course_number < 10 else 143, 158)
+	_star_ids.clear()
+	_star_names.clear()
+	_collected.clear()
+	for index in count:
+		var id := index + 1 if course_number == 1 else (int(CustomGlobals.star_ids[index]) if CustomGlobals.star_ids is Array and index < CustomGlobals.star_ids.size() else index + 1)
+		_star_ids.append(id)
+		var title := String(CustomGlobals.star_names[index]) if CustomGlobals.star_names is Array and index < CustomGlobals.star_names.size() else String(native.acts[index])
+		_star_names.append(title.to_upper())
+		_collected.append(SaveManager.is_star_collected(_save_slot, course_number, id))
+	_compute_progress()
+	_build_stars()
 	_update_hover()
+	var score := SaveManager.get_course_coin_score(_save_slot, course_number)
+	%MyScore.visible = score > 0
+	%CoinScore.visible = score > 0
+	%CoinIcon.visible = score > 0
+	%CoinMultiply.visible = score > 0
+	%CoinScore.text = str(score)
 
+func _compute_progress() -> void:
+	_selectable.clear()
+	# Keep all six mission IDs visible in the demo selector. Native progress
+	# rules still control which stars can be selected below.
+	_visible_count = _collected.size()
+	_initial_index = _collected.find(false)
+	if _initial_index < 0:
+		_initial_index = _collected.size() - 1
+	for index in _visible_count:
+		if _collected[index] or index == _initial_index:
+			_selectable.append(index)
+	_selected_index = _initial_index
+
+func _build_stars() -> void:
+	for star in _stars:
+		star.free()
+	_stars.clear()
+	for child in %StarNumbers.get_children():
+		child.free()
+	if is_instance_valid(_coin_star):
+		_coin_star.free()
+	for index in _visible_count:
+		var star := StarModel.new()
+		star.collected = _collected[index]
+		star.star_id = _star_ids[index]
+		star.star_name = _star_names[index]
+		# spawn_object_abs_with_rot uses these exact coordinates in star_select.c.
+		star.position = Vector3((_visible_count - 1) * -75 + index * 152, 248, -300) * 0.01
+		%Stars.add_child(star)
+		_stars.append(star)
+		var number := Label.new()
+		number.add_theme_font_override("font", MENU_FONT)
+		number.add_theme_font_size_override("font_size", 8)
+		number.add_theme_color_override("font_color", Color.BLACK)
+		number.text = str(index + 1)
+		number.position = Vector2(122 - (_visible_count - 1) * 17 + (index + 1) * 34, 38)
+		%StarNumbers.add_child(number)
+	if coin_star_id > 0 and not _star_ids.has(coin_star_id) and SaveManager.is_star_collected(_save_slot, course_number, coin_star_id):
+		_coin_star = StarModel.new()
+		_coin_star.collected = true
+		_coin_star.coin_star = true
+		_coin_star.selector_size = 0.8
+		_coin_star.scale = Vector3.ONE * 0.8
+		_coin_star.position = Vector3(370, 24, -300) * 0.01
+		%Stars.add_child(_coin_star)
+
+func _center_label(label: Label, center: int, y: int) -> void:
+	# get_str_x_pos_from_center truncates the half-width before subtracting.
+	var width := 0
+	for character in label.text:
+		width += int(NATIVE_DATA.data.character_widths.get(character, 6))
+	label.position = Vector2(center - int(width / 2.0), y)
 
 func _update_hover() -> void:
-	var visible_stars: Array[PowerStar3D] = []
+	for index in _stars.size():
+		_stars[index].selected = index == _selected_index
+	%StarLabel.text = _star_names[_selected_index]
+	_center_label(%StarLabel, 163, 81)
 
-	for star: PowerStar3D in _stars:
-		if star.is_visible_in_tree():
-			visible_stars.append(star)
-
-	if visible_stars.is_empty():
+func _move_selection(direction: int) -> void:
+	if _loading or _selectable.is_empty():
 		return
+	var index := _selectable.find(_selected_index)
+	var next := clampi(index + direction, 0, _selectable.size() - 1)
+	if next == index:
+		return
+	_selected_index = _selectable[next]
+	_update_hover()
+	if _libsm64_was_init:
+		LibSM64.play_sound_global(LibSM64.SOUND_MENU_CHANGE_SELECT)
 
-	_selected_index = clamp(
-		_selected_index,
-		0,
-		visible_stars.size() - 1
-	)
+func _input(event: InputEvent) -> void:
+	if not _ready_for_input or _loading or event.is_echo():
+		return
+	for action in menu_actions_confirm:
+		if InputMap.has_action(action) and event.is_action_pressed(action):
+			_confirm_queued = true
 
-	print("UPDATING HOVER: ", _selected_index)
+func _process(delta: float) -> void:
+	if not _libsm64_was_init:
+		return
+	_accumulator += delta
+	while _accumulator + 0.0000001 >= STEP:
+		_accumulator -= STEP
+		_tick_menu()
 
-	for star: PowerStar3D in _stars:
-		star.hover = false
+func _tick_menu() -> void:
+	_frame += 1
+	if _loading:
+		_exit_frame += 1
+		%Fade.color.a = minf(1.0, float(_exit_frame) / FADE_FRAMES)
+		if _exit_frame == FADE_FRAMES:
+			CustomGlobals.pending_reveal = {"shape": "color", "ticks": 26, "color": Color.WHITE}
+			get_tree().change_scene_to_packed(_target_scene)
+		return
+	%Fade.color.a = maxf(0.0, 1.0 - float(_frame) / FADE_FRAMES)
+	if _frame < FADE_FRAMES:
+		_confirm_queued = false
+		return
+	if _frame == FADE_FRAMES:
+		%Stars.show()
+		%StarNumbers.show()
+		%StarLabel.show()
+		LibSM64.play_music(LibSM64.SEQ_PLAYER_LEVEL, LibSM64.SEQ_MENU_STAR_SELECT)
+	_ready_for_input = _frame > FADE_FRAMES + 10
+	if _ready_for_input and _confirm_queued:
+		_confirm_queued = false
+		_enter_level()
+		if _loading:
+			return
+	_confirm_queued = false
+	var axis := Input.get_action_raw_strength(menu_actions_right) - Input.get_action_raw_strength(menu_actions_left)
+	_tick_scroll(2 if axis > 60.0 / 80.0 else (1 if axis < -60.0 / 80.0 else 0))
+	for star in _stars:
+		star.tick()
+	if is_instance_valid(_coin_star):
+		_coin_star.tick()
 
-	for i in visible_stars.size():
-		var star: PowerStar3D = visible_stars[i]
-
-		star.hover = i == _selected_index
-
-		if is_instance_valid(star.mesh):
-			if i == _selected_index:
-				star.mesh.rotation_degrees = Vector3(
-					-90.0,
-					0.0,
-					0.0
-				)
-			else:
-				star.mesh.rotation_degrees = Vector3(
-					-90.0,
-					0.0,
-					20.0
-				)
-
-	%StarLabel.text = visible_stars[_selected_index].star_name
-
-
-func _toggle_mouse_lock() -> void:
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+func _tick_scroll(index: int) -> void:
+	# handle_menu_scrolling: first press, 10-frame delay, then every third frame.
+	var edges := (index ^ _hold_index) & index
+	if edges == 2:
+		_move_selection(1)
+	elif edges == 1:
+		_move_selection(-1)
+	if _hold_timer == 10:
+		_hold_timer = 8
+		_hold_index = 0
 	else:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		_hold_timer += 1
+		_hold_index = index
+	if index == 0:
+		_hold_timer = 0
 
-
-func _on_rom_picker_dialog_rom_loaded() -> void:
-	_init_libsm64()
-
-
-func _render_course_number() -> void:
-	var value: int = clamp(CustomGlobals.course_number, 1, 15)
-
-	var ones: int = value % 10
-	var tens: int = (value / 10) % 10
-
-	if value <= 10:
-		%CourseNumberCenter.animation = DIGIT_ANIMATIONS[ones]
-		%CourseNumberCenter.frame = 0
-		%CourseNumberCenter.show()
-
-	if value >= 10:
-		%CourseNumberCenter.hide()
-
-		%CourseNumberTens.animation = DIGIT_ANIMATIONS[tens]
-		%CourseNumberTens.frame = 0
-		%CourseNumberTens.show()
-
-		%CourseNumberOnes.animation = DIGIT_ANIMATIONS[ones]
-		%CourseNumberOnes.frame = 0
-		%CourseNumberOnes.show()
-	else:
-		%CourseNumberTens.hide()
-		%CourseNumberOnes.hide()
-
-
-func update_star_amount_visibility() -> void:
-	stars_amount_1.visible = CustomGlobals.star_amount == 1
-	stars_amount_2.visible = CustomGlobals.star_amount == 2
-	stars_amount_3.visible = CustomGlobals.star_amount == 3
-	stars_amount_4.visible = CustomGlobals.star_amount == 4
-	stars_amount_5.visible = CustomGlobals.star_amount == 5
-	stars_amount_6.visible = CustomGlobals.star_amount == 6
+func _enter_level() -> void:
+	if _loading or not _ready_for_input:
+		return
+	var path := level_path if not level_path.is_empty() else String(CustomGlobals.scene)
+	_target_scene = load(path) as PackedScene if not path.is_empty() else null
+	if _target_scene == null:
+		push_error("Star select: unable to load course " + path)
+		return
+	_loading = true
+	# Native sLoadedActNum is capped at the first uncompleted mission.
+	CustomGlobals.selected_star_id = _star_ids[_selected_index]
+	LibSM64.play_sound_global(LibSM64.SOUND_MENU_STAR_SOUND_LETS_A_GO)
+	LibSM64.fadeout_background_music(LibSM64.SEQ_MENU_STAR_SELECT, 190.0 / 60.0)

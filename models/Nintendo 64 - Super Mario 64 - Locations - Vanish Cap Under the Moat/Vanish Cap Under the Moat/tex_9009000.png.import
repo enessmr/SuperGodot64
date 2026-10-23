@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://of0cy7uk5k4x"
-path.s3tc="res://.godot/imported/tex_9009000.png-ec9f1ac9765ee54cbcb5d20eb77a1ed2.s3tc.ctex"
+path="res://.godot/imported/tex_9009000.png-ec9f1ac9765ee54cbcb5d20eb77a1ed2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://models/Nintendo 64 - Super Mario 64 - Locations - Vanish Cap Under the Moat/Vanish Cap Under the Moat/tex_9009000.png"
-dest_files=["res://.godot/imported/tex_9009000.png-ec9f1ac9765ee54cbcb5d20eb77a1ed2.s3tc.ctex"]
+dest_files=["res://.godot/imported/tex_9009000.png-ec9f1ac9765ee54cbcb5d20eb77a1ed2.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

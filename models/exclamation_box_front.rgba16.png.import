@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bh703thf12fws"
-path.s3tc="res://.godot/imported/exclamation_box_front.rgba16.png-dbe2a52a638d645ef7e2bb7e244ed409.s3tc.ctex"
+path="res://.godot/imported/exclamation_box_front.rgba16.png-dbe2a52a638d645ef7e2bb7e244ed409.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://models/exclamation_box_front.rgba16.png"
-dest_files=["res://.godot/imported/exclamation_box_front.rgba16.png-dbe2a52a638d645ef7e2bb7e244ed409.s3tc.ctex"]
+dest_files=["res://.godot/imported/exclamation_box_front.rgba16.png-dbe2a52a638d645ef7e2bb7e244ed409.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

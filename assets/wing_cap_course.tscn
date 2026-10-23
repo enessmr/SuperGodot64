@@ -1,0 +1,205 @@
+[gd_scene format=3 uid="uid://q5sx8ct0dl77"]
+
+[ext_resource type="Script" uid="uid://slxhy8d2aylx" path="res://assets/wing_cap_course.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://d0an3g8oi7abg" path="res://assets/Backgrounds/selected_sprites_10/sprite-1-2.png" id="2_50nbh"]
+[ext_resource type="Script" uid="uid://b4n6vr1utqly6" path="res://addons/libsm64_godot/libsm64_mario/libsm64_mario.gd" id="3_34t7a"]
+[ext_resource type="Texture2D" uid="uid://dwqqxrof1by6x" path="res://assets/sprite-7-4.png" id="4_fnn77"]
+[ext_resource type="PackedScene" uid="uid://yt8kbrfd41gi" path="res://libsm64_godot_demo/shared/camera_rig/camera_rig.tscn" id="5_3cgrc"]
+[ext_resource type="Script" uid="uid://bcya1lu4scue6" path="res://libsm64_godot_demo/workaround.gd" id="6_h1g8n"]
+[ext_resource type="Script" uid="uid://dp35slbbrbs08" path="res://libsm64_godot_demo/shared/hud/pausemenu.gd" id="7_ikp2g"]
+[ext_resource type="PackedScene" uid="uid://dprpekyttg0g6" path="res://libsm64_godot_demo/shared/hud/hud.tscn" id="8_3bnct"]
+[ext_resource type="PackedScene" uid="uid://bvp5wvcilkaoq" path="res://assets/power_meter/hud_healthbar.tscn" id="9_xtd7j"]
+[ext_resource type="PackedScene" uid="uid://b14covao5gpeh" path="res://libsm64_godot_demo/shared/rom_picker_dialog/rom_picker_dialog.tscn" id="10_ey024"]
+[ext_resource type="Script" uid="uid://drownbnkaxrbk" path="res://libsm64_godot_demo/shared/input_config/input_config.gd" id="11_xw2l1"]
+[ext_resource type="Script" uid="uid://bbq30kpxivduk" path="res://addons/libsm64_godot/handlers/libsm64_static_surfaces_handler.gd" id="12_klqqj"]
+[ext_resource type="Script" uid="uid://d0ak76u87aww3" path="res://addons/libsm64_godot/handlers/libsm64_surface_objects_handler.gd" id="13_n1w18"]
+[ext_resource type="Script" uid="uid://dw1eldpluvr31" path="res://libsm64_godot_demo/shared/globals/level_globals.gd" id="14_wy0vg"]
+[ext_resource type="PackedScene" uid="uid://cxoma54rrp1tl" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Tower of the Wing Cap/Wing Cap Tower/totwc_course.tscn" id="15_ctep4"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_43vo5"]
+panorama = ExtResource("2_50nbh")
+
+[sub_resource type="Sky" id="Sky_fjdmo"]
+sky_material = SubResource("PanoramaSkyMaterial_43vo5")
+
+[sub_resource type="Environment" id="Environment_y13vc"]
+background_mode = 2
+sky = SubResource("Sky_fjdmo")
+tonemap_mode = 2
+tonemap_exposure = 0.78
+ssr_enabled = true
+ssao_enabled = true
+ssil_enabled = true
+glow_enabled = true
+fog_mode = 1
+fog_light_energy = 0.62
+fog_density = 0.7209
+fog_sky_affect = 0.0
+fog_depth_curve = 41.423645
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_e5ia4"]
+emission_shape = 1
+emission_sphere_radius = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x8n0f"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("4_fnn77")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="QuadMesh_7yi8l"]
+material = SubResource("StandardMaterial3D_x8n0f")
+size = Vector2(0.5, 0.5)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_fey17"]
+height = 1.5
+
+[node name="TowerOfTheWingCap" type="Node3D" unique_id=1916058422]
+script = ExtResource("1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=738482086]
+transform = Transform3D(1.0000001, 0, 0, 0, 0.5, 0.86602545, 0, -0.86602557, 0.49999997, 0, 0, 0)
+shadow_enabled = true
+sky_mode = 1
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=608478047]
+environment = SubResource("Environment_y13vc")
+
+[node name="BattlefieldMesh" type="MeshInstance3D" parent="." unique_id=1140719405]
+unique_name_in_owner = true
+visible = false
+
+[node name="LibSM64Mario" type="Node3D" parent="." unique_id=332190100 node_paths=PackedStringArray("camera")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -40.95, 29.349998, 0)
+script = ExtResource("3_34t7a")
+camera = NodePath("CameraRig")
+
+[node name="Sparkles" type="GPUParticles3D" parent="LibSM64Mario" unique_id=414709264]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+emitting = false
+amount = 20
+lifetime = 0.2
+fixed_fps = 144
+process_material = SubResource("ParticleProcessMaterial_e5ia4")
+draw_pass_1 = SubResource("QuadMesh_7yi8l")
+
+[node name="CameraRig" parent="LibSM64Mario" unique_id=882969230 instance=ExtResource("5_3cgrc")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0.969872, -0.24361502, 0, 0.24361502, 0.969872, 0, 0, 0)
+native_level = 29
+
+[node name="Camera3D" parent="LibSM64Mario/CameraRig" index="0" unique_id=1496939384]
+transform = Transform3D(1, 0, 0, 0, 0.86602503, 0.4999998, 0, -0.4999998, 0.86602503, 0, 3.852, 5.571)
+
+[node name="MarioRB" type="RigidBody3D" parent="LibSM64Mario" unique_id=591096938 node_paths=PackedStringArray("mario")]
+script = ExtResource("6_h1g8n")
+mario = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LibSM64Mario/MarioRB" unique_id=113747887]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_fey17")
+
+[node name="Camera_StarGrab" type="Marker3D" parent="LibSM64Mario" unique_id=956428358]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8240013, 5.1871567)
+
+[node name="LibSM64AudioStreamPlayer" type="LibSM64AudioStreamPlayer" parent="." unique_id=69320744]
+unique_name_in_owner = true
+
+[node name="Interface" type="Control" parent="." unique_id=1594031558]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="CanvasLayer" type="CanvasLayer" parent="Interface" unique_id=1537354346 node_paths=PackedStringArray("current")]
+layer = 2
+script = ExtResource("7_ikp2g")
+current = NodePath(".")
+
+[node name="PauseMenuPanel" type="PanelContainer" parent="Interface/CanvasLayer" unique_id=441681764]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="Interface/CanvasLayer/PauseMenuPanel" unique_id=1848299632]
+z_index = 1022
+layout_mode = 2
+color = Color(0, 0, 0, 0.5058824)
+
+[node name="Panel" type="Panel" parent="Interface/CanvasLayer/PauseMenuPanel" unique_id=94209126]
+z_index = 1023
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Button" type="Button" parent="Interface/CanvasLayer/PauseMenuPanel/Panel" unique_id=1214836570]
+z_index = 1023
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -244.0
+offset_top = -33.5
+offset_right = 244.0
+offset_bottom = 33.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "Return To Main Menu"
+flat = true
+
+[node name="DebugHUD" parent="Interface" unique_id=1741846333 instance=ExtResource("8_3bnct")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 173.0
+offset_bottom = 136.0
+
+[node name="HUD" parent="Interface" unique_id=723167950 instance=ExtResource("9_xtd7j")]
+unique_name_in_owner = true
+
+[node name="RomPickerDialog" parent="Interface" unique_id=1849802481 instance=ExtResource("10_ey024")]
+unique_name_in_owner = true
+oversampling_override = 1.0
+position = Vector2i(0, 36)
+size = Vector2i(515, 180)
+visible = false
+always_on_top = true
+mode_overrides_title = true
+
+[node name="InputConfig" type="Node" parent="." unique_id=1372484759]
+script = ExtResource("11_xw2l1")
+
+[node name="LibSM64StaticSurfacesHandler" type="Node" parent="." unique_id=97321045]
+unique_name_in_owner = true
+script = ExtResource("12_klqqj")
+
+[node name="LibSM64SurfaceObjectsHandler" type="Node" parent="." unique_id=1219662888]
+unique_name_in_owner = true
+script = ExtResource("13_n1w18")
+
+[node name="FinalLibSM64MarioLoc" type="Marker3D" parent="." unique_id=1595247751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.830746, -10.360467, 69.338745)
+
+[node name="LevelGlobals" type="Node" parent="." unique_id=502542596]
+unique_name_in_owner = true
+script = ExtResource("14_wy0vg")
+music_index = 9
+
+[node name="Area1" parent="." unique_id=1179904454 instance=ExtResource("15_ctep4")]
+
+[node name="0x0_Warp_(Mario_Start_5)" type="Node3D" parent="." unique_id=424503269]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -18.824497, 17.535252, 17.574757)
+
+[node name="0x0_Warp_(Mario_Start_5)2" type="Node3D" parent="." unique_id=1422979468]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -40.95, 29.349998, 0)
+
+[connection signal="pressed" from="Interface/CanvasLayer/PauseMenuPanel/Panel/Button" to="Interface/CanvasLayer" method="_on_button_pressed"]
+
+[editable path="LibSM64Mario/CameraRig"]

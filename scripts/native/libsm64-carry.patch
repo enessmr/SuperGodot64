@@ -1,0 +1,35 @@
+diff --git a/src/decomp/game/mario_actions_airborne.c b/src/decomp/game/mario_actions_airborne.c
+index 804ac5a..8ee6284 100644
+--- a/src/decomp/game/mario_actions_airborne.c
++++ b/src/decomp/game/mario_actions_airborne.c
+@@ -555,7 +555,7 @@ s32 act_hold_jump(struct MarioState *m) {
+         return drop_and_set_mario_action(m, ACT_FREEFALL, 0);
+     }
+ 
+-    if ((m->input & INPUT_B_PRESSED) && !(m->heldObj->oInteractionSubtype & INT_SUBTYPE_HOLDABLE_NPC)) {
++    if ((m->input & INPUT_B_PRESSED) && (!m->heldObj || !(m->heldObj->oInteractionSubtype & INT_SUBTYPE_HOLDABLE_NPC))) {
+         return set_mario_action(m, ACT_AIR_THROW, 0);
+     }
+ 
+@@ -581,7 +581,7 @@ s32 act_hold_freefall(struct MarioState *m) {
+         return drop_and_set_mario_action(m, ACT_FREEFALL, 0);
+     }
+ 
+-    if ((m->input & INPUT_B_PRESSED) && !(m->heldObj->oInteractionSubtype & INT_SUBTYPE_HOLDABLE_NPC)) {
++    if ((m->input & INPUT_B_PRESSED) && (!m->heldObj || !(m->heldObj->oInteractionSubtype & INT_SUBTYPE_HOLDABLE_NPC))) {
+         return set_mario_action(m, ACT_AIR_THROW, 0);
+     }
+ 
+diff --git a/src/decomp/game/mario_actions_stationary.c b/src/decomp/game/mario_actions_stationary.c
+index f46cb04..c28f5fc 100644
+--- a/src/decomp/game/mario_actions_stationary.c
++++ b/src/decomp/game/mario_actions_stationary.c
+@@ -71,7 +71,7 @@ s32 check_common_hold_idle_cancels(struct MarioState *m) {
+         return mario_push_off_steep_floor(m, ACT_HOLD_FREEFALL, 0);
+     }
+ 
+-    if (m->heldObj->oInteractionSubtype & INT_SUBTYPE_DROP_IMMEDIATELY) {
++    if (m->heldObj && (m->heldObj->oInteractionSubtype & INT_SUBTYPE_DROP_IMMEDIATELY)) {
+         m->heldObj->oInteractionSubtype =
+             (s32)(m->heldObj->oInteractionSubtype & ~INT_SUBTYPE_DROP_IMMEDIATELY);
+         return set_mario_action(m, ACT_PLACING_DOWN, 0);

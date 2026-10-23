@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6llcyi5la6gc"
-path.s3tc="res://.godot/imported/koopa_koopa_eyes_open.png-7cd9d27e10d7763eb86208bfb1a53d4a.s3tc.ctex"
+path="res://.godot/imported/koopa_koopa_eyes_open.png-7cd9d27e10d7763eb86208bfb1a53d4a.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "7f6d5ec80f87e42c08d882c235967ba4"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://models/koopa_koopa_eyes_open.png"
-dest_files=["res://.godot/imported/koopa_koopa_eyes_open.png-7cd9d27e10d7763eb86208bfb1a53d4a.s3tc.ctex"]
+dest_files=["res://.godot/imported/koopa_koopa_eyes_open.png-7cd9d27e10d7763eb86208bfb1a53d4a.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

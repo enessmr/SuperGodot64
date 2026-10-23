@@ -10,8 +10,8 @@ void fragment() {
 	vec3 color_2 = vec3(1.0);                  // #FFFFFF
 
 	if (value < 0.909) {
-		ALBEDO = mix(color_0, color_1, value / 0.909);
+		ALBEDO = mix(color_0, color_1, value / 0.905);
 	} else {
-		ALBEDO = mix(color_1, color_2, (value - 0.909) / 0.091);
+		ALBEDO = mix(color_1, color_2, (value - 0.905) / 0.091);
 	}
 }

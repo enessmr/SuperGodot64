@@ -48,6 +48,18 @@ const ACT_READING_AUTOMATIC_DIALOG := 0x0C4003D7
 @export var model_faces_west := true            ## untick if the (West) bakes actually face east
 @export var credits_wave := false
 
+@export_group("Conversation")
+@export var interaction_enabled := true
+@export_range(0, 169) var dialog_id := 133
+@export_multiline var custom_message := ""
+@export_range(0.5, 10.0) var talk_distance := 2.5
+## Empty uses Mario's configured B action.
+@export var talk_action: StringName = &""
+signal conversation_started
+signal conversation_finished
+var _dialog: CanvasLayer
+var _talk_cooldown := 0.0
+
 var _action: ToadAction = ToadAction.STANDING
 var _facing_west := true
 var _target := Vector3.ZERO
@@ -94,6 +106,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_apply_interpolation_setting()
 	_timer -= delta
+	_talk_cooldown = maxf(0, _talk_cooldown - delta)
 	if _anim == null:
 		return
 
@@ -105,13 +118,13 @@ func _physics_process(delta: float) -> void:
 		dist = to_mario.length()
 
 	# Mario is reading our dialog -> freeze, like the decomp does.
-	if _mario_is_reading():
+	if is_instance_valid(_dialog):
 		if _action != ToadAction.TALKING:
 			_enter_talking()
 		_face_towards(to_mario)
 		_play_stand()
 		return
-	elif _action == ToadAction.TALKING:
+	elif _action == ToadAction.TALKING and _anim != null:
 		_enter_standing()
 
 	match _action:
@@ -262,6 +275,8 @@ func _get_mario() -> Node3D:
 	player = get_tree().get_first_node_in_group("mario") as Node3D
 	if player == null:
 		player = get_tree().get_first_node_in_group("player") as Node3D
+	if player == null and get_tree().current_scene != null:
+		player = get_tree().current_scene.find_child("LibSM64Mario", true, false) as Node3D
 	return player
 
 ## True while Mario's LibSM64 action is one of the "reading" actions.
@@ -298,8 +313,62 @@ func _find_visual() -> Node3D:
 
 # --- Public API for your dialog system ---------------------------------------
 func begin_dialog() -> void:
-	_enter_talking()
+	var mario := _get_mario() as LibSM64Mario
+	if not can_talk(mario):
+		return
+	var dialog := preload("res://assets/sm64_dialog.gd").new()
+	add_child(dialog)
+	var shown := dialog.show_dialog(mario, dialog_id) if custom_message.is_empty() else dialog.show_message(mario, custom_message)
+	if not shown:
+		if is_instance_valid(dialog):
+			dialog.queue_free()
+		return
+	_dialog = dialog
+	mario.forward_velocity = 0.0
+	mario.face_toward_global_position(global_position)
+	if _anim != null:
+		_enter_talking()
+		_face_towards(_flat(mario.global_position - global_position))
+		_play_stand()
+	dialog.closed.connect(_on_dialog_closed, CONNECT_ONE_SHOT)
+	conversation_started.emit()
+
+func _on_dialog_closed() -> void:
+	_dialog = null
+	_talk_cooldown = 0.4
+	end_dialog()
+	conversation_finished.emit()
+
+func can_talk(mario: LibSM64Mario) -> bool:
+	if not interaction_enabled or credits_wave or _talk_cooldown > 0 or is_instance_valid(_dialog):
+		return false
+	if not is_instance_valid(mario) or mario.id < 0 or mario.play_mode != LibSM64Mario.PlayMode.NORMAL or mario.is_collecting_star():
+		return false
+	if get_tree().get_first_node_in_group("sm64_dialog") != null:
+		return false
+	if mario.action not in [LibSM64.ACT_IDLE, LibSM64.ACT_WALKING, LibSM64.ACT_DECELERATING, LibSM64.ACT_BRAKING, LibSM64.ACT_BRAKING_STOP, LibSM64.ACT_PANTING, LibSM64.ACT_CROUCHING]:
+		return false
+	var delta := global_position - mario.global_position
+	if absf(delta.y) > 2.0 or Vector2(delta.x, delta.z).length() > talk_distance:
+		return false
+	var facing := Vector2(sin(mario.face_angle), cos(mario.face_angle))
+	return Vector2(delta.x, delta.z).length() < 0.25 or facing.dot(Vector2(delta.x, delta.z).normalized()) >= 0.3
+
+func _unhandled_input(event: InputEvent) -> void:
+	var mario := _get_mario() as LibSM64Mario
+	if not is_instance_valid(mario) or event.is_echo():
+		return
+	var action := talk_action if not talk_action.is_empty() else mario.mario_inputs_button_b
+	if not InputMap.has_action(action) or not event.is_action_pressed(action) or not can_talk(mario):
+		return
+	# Only the closest eligible Toad may claim this input event.
+	for toad in get_tree().get_nodes_in_group("toads"):
+		if toad != self and toad.can_talk(mario) and toad.global_position.distance_squared_to(mario.global_position) < global_position.distance_squared_to(mario.global_position):
+			return
+	begin_dialog()
+	if is_instance_valid(_dialog):
+		get_viewport().set_input_as_handled()
 
 func end_dialog() -> void:
-	if _action == ToadAction.TALKING:
+	if _action == ToadAction.TALKING and _anim != null:
 		_enter_standing()

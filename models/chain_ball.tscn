@@ -1,0 +1,45 @@
+[gd_scene format=4 uid="uid://d4a6oe08prwme"]
+
+[ext_resource type="PackedScene" uid="uid://8iy6pm6q3luf" path="res://models/chain_ball.glb" id="1_wckyj"]
+[ext_resource type="Texture2D" uid="uid://dvyguoj20q30m" path="res://models/chain_ball_chain_ball.png" id="2_4v84l"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_148sf"]
+resource_name = "f3dlite_material.001"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_4v84l")
+roughness = 0.5
+texture_filter = 5
+billboard_mode = 1
+billboard_keep_scale = true
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_4pjk5"]
+resource_name = "chain_ball_skinnned-mesh_001"
+_surfaces = [{
+"aabb": AABB(-1.04, -1.04, -4.5459842e-08, 2.08, 2.08, 1e-05),
+"attribute_data": PackedByteArray("/////wAAAAAAAHg/AAAAAAAAeD//////AAB4PwAAAAAAAHg/AAAAAP////8AAHg/AAB4PwAAeD8AAHg//////wAAAAAAAAAAAAAAAAAAAAA="),
+"bone_aabbs": [AABB(0, 0, 0, -1, -1, -1), AABB(-1.04, -1.04, -4.5459842e-08, 2.08, 2.08, 1e-05)],
+"format": 34359745599,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"material": SubResource("StandardMaterial3D_148sf"),
+"name": "f3dlite_material.001",
+"primitive": 3,
+"skin_data": PackedByteArray("AQAAAAAAAAD//wAAAAAAAAEAAAAAAAAA//8AAAAAAAABAAAAAAAAAP//AAAAAAAAAQAAAAAAAAD//wAAAAAAAA=="),
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("uB6Fv7gehb+gP0OzuB6FP7gehT+gP0MzuB6FP7gehb+gP0OzuB6Fv7gehT+gP0Mz/3//f////7//f/9/////v/9//3////+//3//f////78=")
+}]
+blend_shape_mode = 0
+
+[node name="chain_ball" unique_id=1731032750 instance=ExtResource("1_wckyj")]
+
+[node name="ArmatureObj" parent="." index="0" unique_id=135141240]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
+
+[node name="skinned" parent="ArmatureObj/Skeleton3D" parent_id_path=PackedInt32Array(161369254) index="0" unique_id=1578725293]
+mesh = SubResource("ArrayMesh_4pjk5")

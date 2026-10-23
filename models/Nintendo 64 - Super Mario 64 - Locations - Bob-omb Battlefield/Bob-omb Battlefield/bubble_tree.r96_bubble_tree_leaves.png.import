@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://juiyhf1nblgt"
-path.s3tc="res://.godot/imported/bubble_tree.r96_bubble_tree_leaves.png-10a7369244b0ad4f707eebe24506ade6.s3tc.ctex"
+path="res://.godot/imported/bubble_tree.r96_bubble_tree_leaves.png-10a7369244b0ad4f707eebe24506ade6.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "0469fb70b2c0fa8e1735a06e6c174ed0"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://models/Nintendo 64 - Super Mario 64 - Locations - Bob-omb Battlefield/Bob-omb Battlefield/bubble_tree.r96_bubble_tree_leaves.png"
-dest_files=["res://.godot/imported/bubble_tree.r96_bubble_tree_leaves.png-10a7369244b0ad4f707eebe24506ade6.s3tc.ctex"]
+dest_files=["res://.godot/imported/bubble_tree.r96_bubble_tree_leaves.png-10a7369244b0ad4f707eebe24506ade6.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

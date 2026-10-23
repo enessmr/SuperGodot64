@@ -2172,6 +2172,7 @@ albedo_texture = ExtResource("6_shqno")
 emission_enabled = true
 emission = Color(1, 1, 1, 1)
 emission_energy_multiplier = 0.0
+texture_repeat = false
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uo6me"]
 resource_name = "f3dlite_material.003"
@@ -5916,7 +5917,7 @@ _data = {
 
 [node name="koopa" type="CharacterBody3D" unique_id=106940073]
 script = ExtResource("1_shqno")
-race_mode = true
+race_mode = false
 
 [node name="Shelless" type="Node3D" parent="." unique_id=1697613257]
 

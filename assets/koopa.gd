@@ -21,6 +21,7 @@ enum State {
 }
 
 const FPS := 30.0
+const VisualHistory = preload("res://assets/sm64_visual_interpolator.gd")
 const WORLD_MASK: int = 1 | LibSM64SurfaceHandlerBase.OBJECT_COLLISION_LAYER
 const BOB_KOOPA_PATH := [
 	Vector3(-2220, 204, 5520),
@@ -120,6 +121,7 @@ var _turn_countdown := 0.0
 var _intangible_frames := 0.0
 var _mario_contact_cooldown := 0.0
 var _grounded := false
+var _floor_initialized := false
 var _hit_wall := false
 var _hit_edge := false
 var _wall_normal := Vector3.ZERO
@@ -128,6 +130,9 @@ var _shell_target: KoopaShell3D
 var _players: Array[AnimationPlayer] = []
 var _animation := ""
 var _animation_frames := 30.0
+var _native_accumulator := 0.0
+var _animation_previous: Dictionary = {}
+var _animation_current: Dictionary = {}
 var _footstep_frames := 0.0
 var _waypoint := 1
 var _race_jump := false
@@ -138,10 +143,15 @@ var _race_ended := false
 var _race_cheated := false
 var _race_prompted := false
 var _race_reported := false
+var _visual_interpolator := VisualHistory.new()
 
 
 func _ready() -> void:
-	PhysicsInterpolationSetting.apply_to(self, interpolate)
+	PhysicsInterpolationSetting.apply_to(self, false)
+	for child_name in ["Shelled", "Shelless", "Shellless"]:
+		var visual := get_node_or_null(child_name) as Node3D
+		if visual != null:
+			_visual_interpolator.add_visual(visual)
 	collision_layer = 0
 	collision_mask = world_mask
 	floor_snap_length = 0.3
@@ -161,6 +171,7 @@ func _ready() -> void:
 	for path in ["Shelled/ShelledPlayer", "Shelless/ShellessPlayer", "Shellless/ShelllessPlayer"]:
 		var player := get_node_or_null(path) as AnimationPlayer
 		if player != null:
+			player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 			_players.append(player)
 	_apply_shell_state()
 	_home = global_position
@@ -168,8 +179,6 @@ func _ready() -> void:
 	if race_path.is_empty():
 		for point: Vector3 in (BOB_KOOPA_PATH if race_index == 0 else THI_KOOPA_PATH):
 			race_path.append(sm64_to_world(point))
-	# Wait for level surfaces to be installed before DROP_TO_FLOOR / SET_HOME.
-	_drop_to_floor.call_deferred()
 
 
 static func sm64_to_world(point: Vector3) -> Vector3:
@@ -178,21 +187,74 @@ static func sm64_to_world(point: Vector3) -> Vector3:
 
 
 func _drop_to_floor() -> void:
-	var hit := _ray(global_position + Vector3.UP, global_position + Vector3.DOWN * 200.0)
+	if not is_inside_tree():
+		return
+	var hit: Dictionary = _ray(global_position + Vector3.UP, global_position + Vector3.DOWN * 200.0)
 	if not hit.is_empty():
 		global_position.y = hit.position.y
 		_grounded = true
 	_home = global_position
 	reset_physics_interpolation()
+	_visual_interpolator.reset()
+	_floor_initialized = true
+
+
+func _process(_delta: float) -> void:
+	if state != State.SQUISHED:
+		var alpha := VisualHistory.fraction(_native_accumulator, interpolate)
+		if is_instance_valid(_mario) and _mario.play_mode != LibSM64Mario.PlayMode.NORMAL:
+			alpha = 1.0
+		_visual_interpolator.render(alpha)
+		for player in _animation_current:
+			var current: Dictionary = _animation_current[player]
+			var previous: Dictionary = _animation_previous.get(player, current)
+			var time: float = current.time
+			if previous.clip == current.clip and not String(current.clip).is_empty():
+				var clip := player.get_animation(current.clip) as Animation
+				var interval: float = current.time - previous.time
+				if interval < 0.0 and clip.loop_mode != Animation.LOOP_NONE:
+					interval += clip.length
+				time = previous.time + interval * alpha
+			player.seek(time, true)
 
 
 func _physics_process(delta: float) -> void:
+	if not _floor_initialized:
+		var physics_space: PhysicsDirectSpaceState3D = PhysicsSpaceQuery3D.state_for(self)
+		if physics_space == null:
+			return
+		_drop_to_floor()
+	if state == State.SQUISHED:
+		return
+	if is_instance_valid(_mario) and _mario.play_mode != LibSM64Mario.PlayMode.NORMAL:
+		return
+	_native_accumulator += delta
+	while _native_accumulator + 0.0000001 >= 1.0 / FPS and state != State.SQUISHED:
+		_native_accumulator -= 1.0 / FPS
+		_visual_interpolator.begin_tick()
+		for player in _animation_current:
+			player.seek(_animation_current[player].time, true)
+		_animation_previous = _animation_current.duplicate(true)
+		_step_physics(1.0 / FPS)
+		for player in _players:
+			var clip := player.current_animation
+			if String(clip).is_empty():
+				continue
+			if _animation_previous.has(player) and _animation_previous[player].clip == clip:
+				player.advance(1.0 / FPS)
+			_animation_current[player] = {"clip": clip, "time": player.current_animation_position}
+		_visual_interpolator.end_tick()
+
+
+func _step_physics(delta: float) -> void:
 	if state == State.SQUISHED:
 		return
 	if global_position.y < despawn_below_y:
 		queue_free()
 		return
 	_find_mario()
+	if is_instance_valid(_mario) and _mario.play_mode != LibSM64Mario.PlayMode.NORMAL:
+		return
 	var frames := delta * FPS
 	_state_frames += frames
 	_intangible_frames = maxf(0.0, _intangible_frames - frames)
@@ -377,7 +439,12 @@ func _move(delta: float) -> void:
 	_vertical_speed = maxf(-78.0, _vertical_speed - gravity_per_frame * delta * FPS)
 	velocity = motion + Vector3.UP * _vertical_speed * units_per_second
 	var previous := global_position
+	# move_and_slide integrates using Godot's physics delta, not the native
+	# step passed here. Preserve the 30 Hz displacement at any physics rate.
+	var native_velocity := velocity
+	velocity *= delta / get_physics_process_delta_time()
 	move_and_slide()
+	velocity = native_velocity
 	_grounded = is_on_floor()
 	_hit_wall = is_on_wall()
 	if _hit_wall:
@@ -398,11 +465,13 @@ func _floor_ahead(direction: Vector3, distance: float) -> bool:
 
 
 func _ray(from: Vector3, to: Vector3, extra: Array[RID] = []) -> Dictionary:
+	if not is_inside_tree():
+		return {}
 	var query := PhysicsRayQueryParameters3D.create(from, to, world_mask)
 	var excluded: Array[RID] = [get_rid()]
 	excluded.append_array(extra)
 	query.exclude = excluded
-	return get_world_3d().direct_space_state.intersect_ray(query)
+	return PhysicsSpaceQuery3D.intersect_ray(self, query)
 
 
 func _nearest_shell() -> KoopaShell3D:
@@ -581,7 +650,6 @@ func _squish_die() -> void:
 		var instance := coin_scene.instantiate()
 		var coin := instance as Coin3D
 		if coin != null:
-			coin.hitbox_size = Vector3(2.0, 2.327, 2.0)
 			coin.moving_coin = true
 			coin.blue_coin = true
 			coin.yellow_coin = false
@@ -773,7 +841,8 @@ func _animate(base: String, looped := true) -> void:
 				animation.loop_mode = Animation.LOOP_LINEAR if looped else Animation.LOOP_NONE
 				_animation_frames = maxf(1.0, animation.length * FPS)
 				player.speed_scale = 1.0
-				player.play(anim_name, 0.1)
+				player.play(anim_name, 0.0)
+				player.advance(0.0)
 				break
 
 
@@ -788,7 +857,7 @@ func _footsteps(frames: float) -> void:
 
 func _sound(sound: int) -> void:
 	if not LibSM64Global.rom.is_empty():
-		LibSM64.play_sound(sound, global_position)
+		LibSM64.play_sound(sound, global_position, 1.0, get_instance_id())
 
 
 func _approach_speed(target: float, step: float, frames: float) -> void:

@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bia0ekwel0hqm"
-path.s3tc="res://.godot/imported/tex_302EE28.png-f28a8c12a940bd85e8bc5d6b8dc5ca64.s3tc.ctex"
+path="res://.godot/imported/tex_302EE28.png-f28a8c12a940bd85e8bc5d6b8dc5ca64.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://models/Nintendo 64 - Super Mario 64 - Locations - Bob-omb Battlefield/Bob-omb Battlefield/tex_302EE28.png"
-dest_files=["res://.godot/imported/tex_302EE28.png-f28a8c12a940bd85e8bc5d6b8dc5ca64.s3tc.ctex"]
+dest_files=["res://.godot/imported/tex_302EE28.png-f28a8c12a940bd85e8bc5d6b8dc5ca64.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

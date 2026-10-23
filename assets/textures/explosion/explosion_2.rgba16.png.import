@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpkg2n70jqxci"
-path.s3tc="res://.godot/imported/explosion_2.rgba16.png-d73b8447ee89396d28a9be5aa5db6124.s3tc.ctex"
+path="res://.godot/imported/explosion_2.rgba16.png-d73b8447ee89396d28a9be5aa5db6124.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/explosion/explosion_2.rgba16.png"
-dest_files=["res://.godot/imported/explosion_2.rgba16.png-d73b8447ee89396d28a9be5aa5db6124.s3tc.ctex"]
+dest_files=["res://.godot/imported/explosion_2.rgba16.png-d73b8447ee89396d28a9be5aa5db6124.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

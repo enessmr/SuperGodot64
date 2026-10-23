@@ -1,0 +1,23 @@
+--- a/extension/src/libsm64.hpp
++++ b/extension/src/libsm64.hpp
+@@ -1508,3 +1508,3 @@
+ 	void camera_disable(int32_t mario_id);
+-	void play_sound(godot::BitField<SoundBits> p_sound_bits, const godot::Vector3 &p_position, double p_pitch = 1.0);
++	void play_sound(godot::BitField<SoundBits> p_sound_bits, const godot::Vector3 &p_position, double p_pitch = 1.0, int64_t p_source_id = 0);
+ 	// extern SM64_LIB_FN void sm64_play_sound_global(int32_t soundBits);
+--- a/extension/src/libsm64.cpp
++++ b/extension/src/libsm64.cpp
+@@ -562,2 +562,2 @@
+-void LibSM64::play_sound(godot::BitField<SoundBits> p_sound_bits, const godot::Vector3 &p_position, double p_pitch) {
++void LibSM64::play_sound(godot::BitField<SoundBits> p_sound_bits, const godot::Vector3 &p_position, double p_pitch, int64_t p_source_id) {
+ 	float pos[3];
+@@ -576,3 +576,3 @@
+ 	}
+-	sm64_play_sound_with_pitch(static_cast<uint32_t>(p_sound_bits), pos, p_pitch);
++	sm64_play_sound_from_source_with_pitch(static_cast<uint32_t>(p_sound_bits), pos, p_pitch, static_cast<uint64_t>(p_source_id));
+ }
+@@ -663,3 +663,3 @@
+ 	godot::ClassDB::bind_method(godot::D_METHOD("camera_disable", "mario_id"), &LibSM64::camera_disable);
+-	godot::ClassDB::bind_method(godot::D_METHOD("play_sound", "sound_bits", "position", "pitch"), &LibSM64::play_sound, DEFVAL(1.0));
++	godot::ClassDB::bind_method(godot::D_METHOD("play_sound", "sound_bits", "position", "pitch", "source_id"), &LibSM64::play_sound, DEFVAL(1.0), DEFVAL(0));
+ 	godot::ClassDB::bind_method(godot::D_METHOD("play_sound_global", "sound_bits", "pitch"), &LibSM64::play_sound_global, DEFVAL(1.0));

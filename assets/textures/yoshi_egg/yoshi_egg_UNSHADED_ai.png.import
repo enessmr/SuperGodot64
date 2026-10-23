@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxrn6d04g1af3"
-path.s3tc="res://.godot/imported/yoshi_egg_UNSHADED_ai.png-429b254821680e7ade56b8836e0fe414.s3tc.ctex"
+path="res://.godot/imported/yoshi_egg_UNSHADED_ai.png-429b254821680e7ade56b8836e0fe414.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/yoshi_egg/yoshi_egg_UNSHADED_ai.png"
-dest_files=["res://.godot/imported/yoshi_egg_UNSHADED_ai.png-429b254821680e7ade56b8836e0fe414.s3tc.ctex"]
+dest_files=["res://.godot/imported/yoshi_egg_UNSHADED_ai.png-429b254821680e7ade56b8836e0fe414.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

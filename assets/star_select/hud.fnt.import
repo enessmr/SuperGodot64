@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://hws1kqnosubs"
+path="res://.godot/imported/hud.fnt-e0516e9ad1f50e31e23b7f38ec7cb323.fontdata"
+
+[deps]
+
+source_file="res://assets/star_select/hud.fnt"
+dest_files=["res://.godot/imported/hud.fnt-e0516e9ad1f50e31e23b7f38ec7cb323.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

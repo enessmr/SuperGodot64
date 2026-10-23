@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cb8xqtjlkxatq"]
+
+[ext_resource type="Shader" uid="uid://dgrfcq4tjlwue" path="res://assets/castle_course_hill.gdshader" id="1_tkhld"]
+[ext_resource type="Texture2D" uid="uid://c81ctp7645ni8" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Exterior/Peach's Castle Exterior/tex_9004800.png" id="2_nhtgy"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_tkhld")
+shader_parameter/texture_albedo = ExtResource("2_nhtgy")

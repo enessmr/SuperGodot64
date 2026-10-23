@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://do7n607ja8psh"
-path.s3tc="res://.godot/imported/sprite-4-4.png-bcfb41d0759ddd093e92da451df74ade.s3tc.ctex"
+path="res://.godot/imported/sprite-4-4.png-bcfb41d0759ddd093e92da451df74ade.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprite-4-4.png"
-dest_files=["res://.godot/imported/sprite-4-4.png-bcfb41d0759ddd093e92da451df74ade.s3tc.ctex"]
+dest_files=["res://.godot/imported/sprite-4-4.png-bcfb41d0759ddd093e92da451df74ade.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

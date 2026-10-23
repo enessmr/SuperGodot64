@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+    <asset>
+        <contributor>
+            <authoring_tool>Supear Mardian SixDaeFour</authoring_tool>
+        </contributor>
+        <created>2026-03-30T20:37:38.842Z</created>
+        <modified>2026-03-30T20:37:38.842Z</modified>
+		<unit meter="0.01" name="centimeter" />
+        <up_axis>Y_UP</up_axis>
+    </asset>
+    <library_images>
+        <image id="tex_vertexColors">
+            <init_from>vertexColors_reticle.png</init_from>
+        </image>
+    </library_images>
+    <library_effects>
+        <effect id="effect1">
+            <profile_COMMON>
+                <newparam sid="surface1">
+                    <surface type="2D">
+                        <init_from>tex_vertexColors</init_from>
+                    </surface>
+                </newparam>
+                <newparam sid="sampler1">
+                    <sampler2D>
+                        <source>surface1</source>
+                    </sampler2D>
+                </newparam>
+                <technique sid="COMMON">
+                    <blinn>
+                        <diffuse>
+                            <texture texture="sampler1" texcoord="UVSET0"></texture>
+                        </diffuse>
+                    </blinn>
+                </technique>
+            </profile_COMMON>
+        </effect>
+    </library_effects>
+    <library_materials>
+        <material id="mat1" name="vertexColors">
+            <instance_effect url="#effect1"/>
+        </material>
+    </library_materials>
+    <library_geometries>
+        <geometry id="meshMesh5_VC1">
+            <mesh>
+                <source id="pointsMesh5_VC1">
+                    <float_array id="pointarrayMesh5_VC1" count="36">-20 -8 0 -12 0 0 -20 8 0 20 8 0 12 0 0 20 -8 0 8 -20 0 0 -12 0 -8 -20 0 -8 20 0 0 12 0 8 20 0</float_array>
+                    <technique_common>
+                        <accessor count="12" source="#pointarrayMesh5_VC1" stride="3">
+                            <param name="X" type="float"/>
+                            <param name="Y" type="float"/>
+                            <param name="Z" type="float"/>
+                        </accessor>
+                    </technique_common>
+                </source>
+                <source id="uvsMesh5_VC1">
+                    <float_array id="uvarrayMesh5_VC1" count="2">0.125 0.75</float_array>
+                    <technique_common>
+                        <accessor count="1" source="#uvarrayMesh5_VC1" stride="2">
+                            <param name="S" type="float"/>
+                            <param name="T" type="float"/>
+                        </accessor>
+                    </technique_common>
+                </source>
+                <vertices id="verticesMesh5_VC1">
+                    <input semantic="POSITION" source="#pointsMesh5_VC1"/>
+                </vertices>
+                <polylist count="4" material="Material1">
+                    <input offset="0" semantic="VERTEX" source="#verticesMesh5_VC1"/>
+                    <input offset="1" semantic="TEXCOORD" source="#uvsMesh5_VC1" set="0"/>
+                    <vcount>3 3 3 3</vcount>
+                    <p>0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0</p>
+                </polylist>
+            </mesh>
+        </geometry>
+    </library_geometries>
+    <library_visual_scenes>
+        <visual_scene id="VisualSceneNode">
+            <node id="node_Mesh5_VC1" name="Mesh0_VC">
+                <instance_geometry url="#meshMesh5_VC1">
+                    <bind_material>
+                        <technique_common>
+                            <instance_material symbol="Material1" target="#mat1">
+                                <bind_vertex_input semantic="UVSET0" input_semantic="TEXCOORD" input_set="0"/>
+                            </instance_material>
+                        </technique_common>
+                    </bind_material>
+                </instance_geometry>
+			</node>
+        </visual_scene>
+    </library_visual_scenes>
+    <scene>
+        <instance_visual_scene url="#VisualSceneNode"/>
+    </scene>
+</COLLADA>

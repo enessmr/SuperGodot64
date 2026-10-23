@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://touch_control_overlay_ui"]
+
+[node name="ControlOverlay" type="CanvasLayer" layer=5]
+	# Joystick (already defined above)
+	[name="Joystick" extends="res://assets/touch_joystick.tscn"]
+
+	# Buttons (already defined above)
+	[name="Buttons" extends="res://assets/touch_buttons.tscn"]

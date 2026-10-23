@@ -1,4 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://assets/bob_omb_explosion.gd" id="1_script"]
 
 [sub_resource type="StandardMaterial3D" id="ExplosionMaterial"]
 shading_mode = 0
@@ -13,5 +15,8 @@ material = SubResource("ExplosionMaterial")
 radius = 0.5
 height = 1.0
 
-[node name="BobOmbExplosion" type="MeshInstance3D"]
+[node name="BobOmbExplosion" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Visual" type="MeshInstance3D" parent="."]
 mesh = SubResource("ExplosionMesh")

@@ -7,6 +7,8 @@ extends MeshInstance3D
 @export var scene_warp: bool = false
 @export var destination_teleporter: Teleporter
 @export var warp_radius := 2.0
+@export var scene_warp_radius := 6.0
+@export var scene_warp_origin_offset := Vector3.ZERO
 @export var fade_duration := 0.5
 @export var fade_wait := 0.2
 @export var duration_to_white_screen_effect := 0.3
@@ -19,7 +21,7 @@ var _left_idle_after_teleport := false
 var _previous_action: int = -1
 
 @onready var _mario: LibSM64Mario = null
-@onready var ws: ColorRect = $TeleporterCVLayer/ColorRect
+@onready var ws: ColorRect = get_node_or_null("TeleporterCVLayer/ColorRect")
 
 
 func _apply_interpolation_setting() -> void:
@@ -40,6 +42,8 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if _used:
+		return
 	_apply_interpolation_setting()
 	if not _mario or not is_instance_valid(_mario):
 		_mario = _find_mario()
@@ -48,6 +52,13 @@ func _physics_process(_delta: float) -> void:
 			return
 
 		_previous_action = _mario.action
+	if _mario.id < 0:
+		return
+	if scene_warp:
+		var pose := _mario._mario_interpolator.mario_state_current
+		if pose != null and not _mario.is_collecting_star() and can_enter_scene_warp(pose.position + _mario.collision_position_offset, int(pose.action), _mario.health):
+			_teleport()
+		return
 
 	if _teleport_lock:
 		var current_action: int = _mario.action
@@ -102,9 +113,26 @@ func _physics_process(_delta: float) -> void:
 	_previous_action = _mario.action
 
 
+func scene_warp_origin() -> Vector3:
+	var origin := scene_warp_origin_offset
+	if mesh != null:
+		origin.y += mesh.get_aabb().end.y
+	return to_global(origin)
+
+
+func can_enter_scene_warp(position: Vector3, action: int, health: int) -> bool:
+	if health < 0x100 or action == LibSM64.ACT_UNINITIALIZED or action == LibSM64.ACT_EMERGE_FROM_PIPE or (action & LibSM64.ACT_FLAG_INTANGIBLE) != 0:
+		return false
+	var offset := position - scene_warp_origin()
+	var radius := scene_warp_radius + 37.0 / LibSM64.scale_factor
+	return Vector2(offset.x, offset.z).length_squared() < radius * radius and offset.y <= 50.0 / LibSM64.scale_factor and offset.y + 160.0 / LibSM64.scale_factor >= 0.0
+
+
 func _teleport() -> void:
 	if _used:
 		return
+	if scene_warp and WARP_NODE_B == null:
+		WARP_NODE_B = load("res://assets/vcutm.tscn") as PackedScene
 
 	if not WARP_NODE_B:
 		push_warning("Teleporter: WARP_NODE_B is not assigned.")
@@ -120,65 +148,11 @@ func _teleport() -> void:
 	# ============================================================
 
 	if scene_warp:
+		CustomGlobals.remember_course_return(get_tree().current_scene.scene_file_path, _mario.global_transform)
+		LibSM64.play_sound_global(LibSM64.SOUND_MENU_ENTER_HOLE)
 		_mario.velocity = Vector3.ZERO
-		_mario.action = LibSM64.ACT_TELEPORT_FADE_OUT
-
-		await _fade_out()
-
-		await get_tree().create_timer(
-			duration_to_white_screen_effect
-		).timeout
-
-		await _fade_in_ws()
-
-		await get_tree().create_timer(
-			duration_to_stay_in_white_screen
-		).timeout
-
-		# WARP_NODE_B is the destination scene.
-		var result := get_tree().change_scene_to_packed(WARP_NODE_B)
-
-		if result != OK:
-			push_warning(
-				"Teleporter: Could not change to destination scene."
-			)
-
-			await _fade_out_ws()
-			_used = false
-			_teleport_lock = false
-			return
-
-		# Wait for the new scene to actually exist.
-		await get_tree().process_frame
-		await get_tree().process_frame
-
-		var new_mario: LibSM64Mario = _find_mario()
-
-		if not new_mario:
-			push_warning(
-				"Teleporter: Destination scene loaded, but LibSM64Mario could not be found."
-			)
-
-			await _fade_out_ws()
-			return
-
-		_mario = new_mario
-
-		_mario.velocity = Vector3.ZERO
-		_mario.action = LibSM64.ACT_TELEPORT_FADE_IN
-
-		await _fade_out_ws()
-
-		await _fade_in()
-
-		_mario.alpha_set(1.0)
-		_mario.alpha_reset()
-
-		await get_tree().create_timer(
-			fade_wait + 0.3
-		).timeout
-
-		_used = false
+		_mario.action = LibSM64.ACT_DISAPPEARED
+		CustomGlobals.change_scene_with_transition(WARP_NODE_B.resource_path, "star", 20, Color.BLACK)
 		return
 
 	# ============================================================

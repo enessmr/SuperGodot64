@@ -22,5 +22,6 @@ vec4 albedo = texture(albedo_texture, scrolled_uv);
 
 ALBEDO = albedo.rgb;
 ALPHA = albedo.a * alpha;
+ROUGHNESS = 1.0;
 
 }

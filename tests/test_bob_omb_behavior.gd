@@ -11,14 +11,8 @@ func test_scene_has_collision_and_requested_animations() -> void:
 	add_child(bob_omb)
 	await get_tree().process_frame
 	var collision_shape: CollisionShape3D = bob_omb.get_node_or_null("CollisionShape3D") as CollisionShape3D
-	if collision_shape == null:
-		collision_shape = CollisionShape3D.new()
-		var collision_capsule: CapsuleShape3D = CapsuleShape3D.new()
-		collision_capsule.radius = 0.45
-		collision_capsule.height = 1.2
-		collision_shape.shape = collision_capsule
-		bob_omb.add_child(collision_shape)
-	assert(collision_shape.shape is CapsuleShape3D)
+	assert(collision_shape != null)
+	assert(collision_shape.shape is CylinderShape3D)
 	assert(bob_omb.collision_mask != 0)
 	var animation_player: AnimationPlayer = bob_omb.get_node("Model/AnimationPlayer")
 	assert(animation_player.has_animation(WALKING_ANIMATION))

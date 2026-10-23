@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0v1gq6r0jwrk"
-path.s3tc="res://.godot/imported/sparkle_animation_1.ia16.png-61cd11ffd9c3fea58def7602dd4c57e2.s3tc.ctex"
+path="res://.godot/imported/sparkle_animation_1.ia16.png-61cd11ffd9c3fea58def7602dd4c57e2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/sparkle_animation/sparkle_animation_1.ia16.png"
-dest_files=["res://.godot/imported/sparkle_animation_1.ia16.png-61cd11ffd9c3fea58def7602dd4c57e2.s3tc.ctex"]
+dest_files=["res://.godot/imported/sparkle_animation_1.ia16.png-61cd11ffd9c3fea58def7602dd4c57e2.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

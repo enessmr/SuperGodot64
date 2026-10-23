@@ -1,0 +1,179 @@
+--- a/src/decomp/game/mario_actions_cutscene.c
++++ b/src/decomp/game/mario_actions_cutscene.c
+@@ -29,7 +29,7 @@
+ //#include "object_list_processor.h"
+ #include "save_file.h"
+ #include "../include/seq_ids.h"
+-//#include "sound_init.h"
++#include "sound_init.h"
+ //#include "thread6.h"
+ #include "../include/PR/os_cont.h"
+ #include "../include/mario_animation_ids.h"
+@@ -620,58 +620,32 @@
+     return FALSE;
+ }
+ 
++// Object spawning, saves and scene warps are owned by Godot. Keep Mario's
++// dance clock, sound cues, hand pose and return animation on the native tick.
+ void general_star_dance_handler(struct MarioState *m, s32 isInWater) {
+-//  s32 dialogID;
+-//  if (m->actionState == 0) {
+-//      switch (++m->actionTimer) {
+-//          case 1:
+-//              spawn_object(m->marioObj, MODEL_STAR, bhvCelebrationStar);
+-//              disable_background_sound();
+-//              if (m->actionArg & 1) {
+-//                  play_course_clear();
+-//              } else {
+-//                  if (gCurrLevelNum == LEVEL_BOWSER_1 || gCurrLevelNum == LEVEL_BOWSER_2) {
+-//                      play_music(SEQ_PLAYER_ENV, SEQUENCE_ARGS(15, SEQ_EVENT_CUTSCENE_COLLECT_KEY), 0);
+-//                  } else {
+-//                      play_music(SEQ_PLAYER_ENV, SEQUENCE_ARGS(15, SEQ_EVENT_CUTSCENE_COLLECT_STAR), 0);
+-//                  }
+-//              }
+-//              break;
+-
+-//          case 42:
+-//              play_sound(SOUND_MARIO_HERE_WE_GO, m->marioObj->header.gfx.cameraToObject);
+-//              break;
+-
+-//          case 80:
+-//              if ((m->actionArg & 1) == 0) {
+-//                  level_trigger_warp(m, WARP_OP_STAR_EXIT);
+-//              } else {
+-//                  enable_time_stop();
+-//                  create_dialog_box_with_response(gLastCompletedStarNum == 7 ? DIALOG_013 : DIALOG_014);
+-//                  m->actionState = 1;
+-//              }
+-//              break;
+-//      }
+-//  } else if (m->actionState == 1 && gDialogResponse) {
+-//      if (gDialogResponse == 1) {
+-//          save_file_do_save(gCurrSaveFileNum - 1);
+-//      }
+-//      m->actionState = 2;
+-//  } else if (m->actionState == 2 && is_anim_at_end(m)) {
+-//      disable_time_stop();
+-//      enable_background_sound();
+-//      dialogID = get_star_collection_dialog(m);
+-//      if (dialogID != 0) {
+-//          // look up for dialog
+-//          set_mario_action(m, ACT_READING_AUTOMATIC_DIALOG, dialogID);
+-//      } else {
+-//          set_mario_action(m, isInWater ? ACT_WATER_IDLE : ACT_IDLE, 0);
+-//      }
+-//  }
++    if (m->actionState == 0) {
++        switch (++m->actionTimer) {
++            case 1:
++                disable_background_sound();
++                play_music(SEQ_PLAYER_ENV, SEQUENCE_ARGS(15, SEQ_EVENT_CUTSCENE_COLLECT_STAR), 0);
++                break;
++            case 42:
++                play_sound(SOUND_MARIO_HERE_WE_GO, m->marioObj->header.gfx.cameraToObject);
++                break;
++            case 80:
++                // This project saves at pickup. No-exit stars can return directly.
++                if (m->actionArg & 1) m->actionState = 2;
++                break;
++        }
++    } else if (m->actionState == 2 && is_anim_at_end(m)) {
++        enable_background_sound(); set_mario_action(m, isInWater ? ACT_WATER_IDLE : ACT_IDLE, 0);
++    }
+ }
+ 
+ s32 act_star_dance(struct MarioState *m) {
+-    m->faceAngle[1] = m->area->camera->yaw;
++    // Camera yaw describes its viewing direction; face its position instead.
++    m->faceAngle[1] = atan2s(m->area->camera->pos[2] - m->pos[2],
++                            m->area->camera->pos[0] - m->pos[0]);
+     set_mario_animation(m, m->actionState == 2 ? MARIO_ANIM_RETURN_FROM_STAR_DANCE
+                                                : MARIO_ANIM_STAR_DANCE);
+     general_star_dance_handler(m, 0);
+@@ -683,7 +657,9 @@
+ }
+ 
+ s32 act_star_dance_water(struct MarioState *m) {
+-    m->faceAngle[1] = m->area->camera->yaw;
++    // Camera yaw describes its viewing direction; face its position instead.
++    m->faceAngle[1] = atan2s(m->area->camera->pos[2] - m->pos[2],
++                            m->area->camera->pos[0] - m->pos[0]);
+     set_mario_animation(m, m->actionState == 2 ? MARIO_ANIM_RETURN_FROM_WATER_STAR_DANCE
+                                                : MARIO_ANIM_WATER_STAR_DANCE);
+     vec3f_copy(m->marioObj->header.gfx.pos, m->pos);
+--- a/src/decomp/game/camera.c
++++ b/src/decomp/game/camera.c
+@@ -11517,3 +11517,9 @@
+ 
+ #define o gCurrentObject
+ 
++
++// The host owns course progression; the original dance camera table needs it.
++void sm64_camera_set_star_context(int course, int star) {
++    gCurrCourseNum = course;
++    gLastCompletedStarNum = star;
++}
+--- a/src/libsm64.c
++++ b/src/libsm64.c
+@@ -20,6 +20,7 @@
+ #include "decomp/memory.h"
+ #include "decomp/global_state.h"
+ #include "decomp/game/mario.h"
++#include "decomp/game/interaction.h"
+ #include "decomp/game/object_stuff.h"
+ #include "decomp/engine/surface_collision.h"
+ #include "decomp/engine/graph_node.h"
+@@ -892,3 +893,41 @@
+ SM64_LIB_FN void sm64_camera_set_r_mode(int mode) {
+     if (mode == CAM_SELECTION_MARIO || mode == CAM_SELECTION_FIXED) cam_select_alt_mode(mode);
+ }
++
++// Begin the same actions as interact_star_or_key, without a native star object.
++extern void sm64_camera_set_star_context(int course, int star);
++SM64_LIB_FN uint8_t sm64_mario_collect_star(int32_t marioId, uint8_t noExit, int course, int star) {
++    if (marioId < 0 || marioId >= s_mario_instance_pool.size ||
++        s_mario_instance_pool.objects[marioId] == NULL) return 0;
++    struct MarioInstance *instance = s_mario_instance_pool.objects[marioId];
++    global_state_bind(instance->globalState);
++    struct MarioState *m = gMarioState;
++    if (m->health < 0x100) return 0;
++    mario_stop_riding_and_holding(m);
++    instance->handStateOverride = -1;
++    if (!noExit) {
++        m->hurtCounter = 0;
++        m->healCounter = 0;
++        if (m->capTimer > 1) m->capTimer = 1;
++        fadeout_level_music(126);
++    }
++    u32 action = noExit ? ACT_STAR_DANCE_NO_EXIT : ACT_STAR_DANCE_EXIT;
++    if (m->action & (ACT_FLAG_SWIMMING | ACT_FLAG_METAL_WATER)) action = ACT_STAR_DANCE_WATER;
++    if (m->action & ACT_FLAG_AIR) action = ACT_FALL_AFTER_STAR_GRAB;
++    sm64_camera_set_star_context(course, star);
++    play_sound(SOUND_MENU_STAR_SOUND, m->marioObj->header.gfx.cameraToObject);
++    update_mario_sound_and_camera(m);
++    set_mario_action(m, action, noExit != 0);
++    return 1;
++}
++
++SM64_LIB_FN int sm64_mario_get_star_dance_frame(int32_t marioId) {
++    if (marioId < 0 || marioId >= s_mario_instance_pool.size ||
++        s_mario_instance_pool.objects[marioId] == NULL) return -1;
++    global_state_bind(((struct MarioInstance *)s_mario_instance_pool.objects[marioId])->globalState);
++    switch (gMarioState->action) {
++        case ACT_STAR_DANCE_EXIT: case ACT_STAR_DANCE_NO_EXIT: case ACT_STAR_DANCE_WATER:
++            return gMarioState->actionTimer;
++        default: return -1;
++    }
++}
+--- a/src/libsm64.h
++++ b/src/libsm64.h
+@@ -220,6 +220,9 @@
+ extern SM64_LIB_FN void sm64_camera_set_r_mode(int mode);
+ extern SM64_LIB_FN void sm64_mario_set_starting_cap(int32_t marioId, uint32_t capFlag, uint16_t capTime, uint8_t playMusic);
+ 
++extern SM64_LIB_FN uint8_t sm64_mario_collect_star(int32_t marioId, uint8_t noExit, int course, int star);
++extern SM64_LIB_FN int sm64_mario_get_star_dance_frame(int32_t marioId);
++
+ #ifdef __cplusplus
+ }
+ #endif

@@ -1,0 +1,75 @@
+diff --git a/src/libsm64.c b/src/libsm64.c
+index b7db0b1..2552c2c 100644
+--- a/src/libsm64.c
++++ b/src/libsm64.c
+@@ -47,6 +47,7 @@ static bool s_init_one_mario = false;
+ struct MarioInstance
+ {
+     struct GlobalState *globalState;
++    int32_t handStateOverride;
+ };
+ struct ObjPool s_mario_instance_pool = { 0, 0 };
+ 
+@@ -174,6 +175,7 @@ SM64_LIB_FN int32_t sm64_mario_create( float x, float y, float z )
+     int32_t marioIndex = obj_pool_alloc_index( &s_mario_instance_pool, sizeof( struct MarioInstance ));
+     struct MarioInstance *newInstance = s_mario_instance_pool.objects[marioIndex];
+ 
++    newInstance->handStateOverride = -1;
+     newInstance->globalState = global_state_create();
+     global_state_bind( newInstance->globalState );
+ 
+@@ -244,6 +246,9 @@ SM64_LIB_FN void sm64_mario_tick( int32_t marioId, const struct SM64MarioInputs
+ 
+     apply_mario_platform_displacement();
+     bhv_mario_update();
++    struct MarioInstance *instance = s_mario_instance_pool.objects[marioId];
++    if (instance->handStateOverride >= 0)
++        gMarioState->marioBodyState->handState = instance->handStateOverride;
+     update_mario_platform(); // TODO platform grabbed here and used next tick could be a use-after-free
+ 
+     gfx_adapter_bind_output_buffers( outBuffers );
+@@ -318,6 +323,29 @@ SM64_LIB_FN void sm64_set_mario_action_arg(int32_t marioId, uint32_t action, uin
+     set_mario_action(gMarioState, action, actionArg);
+ }
+ 
++// -1 restores the action-controlled hand pose. Other values are geo switch IDs.
++SM64_LIB_FN void sm64_set_mario_hand_state(int32_t marioId, int32_t handState)
++{
++    if (marioId < 0 || marioId >= s_mario_instance_pool.size ||
++        s_mario_instance_pool.objects[marioId] == NULL || handState < -1 || handState > 5)
++        return;
++    struct MarioInstance *instance = s_mario_instance_pool.objects[marioId];
++    instance->handStateOverride = handState;
++    global_state_bind(instance->globalState);
++    if (handState >= 0)
++        gMarioState->marioBodyState->handState = handState;
++}
++
++SM64_LIB_FN int32_t sm64_get_mario_hand_state(int32_t marioId)
++{
++    if (marioId < 0 || marioId >= s_mario_instance_pool.size ||
++        s_mario_instance_pool.objects[marioId] == NULL)
++        return -1;
++    struct MarioInstance *instance = s_mario_instance_pool.objects[marioId];
++    global_state_bind(instance->globalState);
++    return gMarioState->marioBodyState->handState;
++}
++
+ SM64_LIB_FN void sm64_set_mario_animation(int32_t marioId, int32_t animID)
+ {
+     if( marioId >= s_mario_instance_pool.size || s_mario_instance_pool.objects[marioId] == NULL )
+diff --git a/src/libsm64.h b/src/libsm64.h
+index 1f6c5e4..47d2a25 100644
+--- a/src/libsm64.h
++++ b/src/libsm64.h
+@@ -161,6 +161,10 @@ extern SM64_LIB_FN void sm64_mario_delete( int32_t marioId );
+ 
+ extern SM64_LIB_FN void sm64_set_mario_action(int32_t marioId, uint32_t action);
+ extern SM64_LIB_FN void sm64_set_mario_action_arg(int32_t marioId, uint32_t action, uint32_t actionArg);
++// Persistent hand geometry override: -1 automatic, 0 fists, 1 open, 2 peace,
++// 3 holding cap, 4 holding wing cap, 5 right open.
++extern SM64_LIB_FN void sm64_set_mario_hand_state(int32_t marioId, int32_t handState);
++extern SM64_LIB_FN int32_t sm64_get_mario_hand_state(int32_t marioId);
+ extern SM64_LIB_FN void sm64_set_mario_animation(int32_t marioId, int32_t animID);
+ extern SM64_LIB_FN void sm64_set_mario_anim_frame(int32_t marioId, int16_t animFrame);
+ extern SM64_LIB_FN void sm64_set_mario_state(int32_t marioId, uint32_t flags);

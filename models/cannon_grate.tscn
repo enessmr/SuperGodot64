@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://108b5nogkxbj"]
+
+[ext_resource type="PackedScene" uid="uid://crbsf5k7xk7pl" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Exterior/Peach's Castle Exterior/CannonGrate.dae" id="1_nw2u5"]
+[ext_resource type="Texture2D" uid="uid://bl0usiufk75ja" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Exterior/Peach's Castle Exterior/tex_9005800.png" id="2_vx1ne"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s11tn"]
+resource_name = "Mat0"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+cull_mode = 2
+albedo_texture = ExtResource("2_vx1ne")
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_t1j4x"]
+_surfaces = [{
+"aabb": AABB(22.83, 0.65, 18.49, 2.0200005, 1e-05, 2.2299995),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 0, 0, 3, 0, 1, 0),
+"name": "Mat0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 0, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_wt3d3"]
+resource_name = "Mesh"
+_surfaces = [{
+"aabb": AABB(22.83, 0.65, 18.49, 2.0200005, 1e-05, 2.2299995),
+"attribute_data": PackedByteArray(0, 0, 0, 0, 127, 247, 127, 247, 0, 0, 127, 247, 127, 247, 0, 0),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 0, 0, 3, 0, 1, 0),
+"material": SubResource("StandardMaterial3D_s11tn"),
+"name": "Mat0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 0, 0, 255, 255, 84, 213, 255, 255, 0, 0, 0, 0, 84, 213, 255, 255, 0, 0, 255, 255, 84, 213, 0, 0, 0, 0, 0, 0, 84, 213, 84, 213, 170, 42, 84, 213, 170, 42, 84, 213, 170, 42, 84, 213, 170, 42)
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_t1j4x")
+
+[node name="CannonGrate" unique_id=37982176 instance=ExtResource("1_nw2u5")]
+
+[node name="Mesh0" parent="Node0_culling/Node1_display/Node2_display" parent_id_path=PackedInt32Array(715836273) index="0" unique_id=1883664523 groups=["libsm64_static_surfaces"]]
+mesh = SubResource("ArrayMesh_wt3d3")

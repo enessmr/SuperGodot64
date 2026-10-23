@@ -15,7 +15,7 @@ metallic = 0.5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_sxtjq"]
 _surfaces = [{
-"aabb": AABB(-1, -1, -1, 2, 2, 2),
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
 "format": 34896613377,
 "index_count": 24,
 "index_data": PackedByteArray("AAABAAIAAgABAAMAAAAEAAEAAgADAAUABgAEAAAABQADAAcABgAHAAQABQAHAAYA"),
@@ -25,7 +25,7 @@ _surfaces = [{
 "vertex_count": 8,
 "vertex_data": PackedByteArray("////////AAD//wAA//8AAAAA/////wAAAAAAAP//AAD//wAAAAAAAAAA//8AAAAA/////wAAAAAAAAAAAAAAAA==")
 }, {
-"aabb": AABB(-1, -1, -1, 2, 2, 2),
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
 "format": 34896613377,
 "index_count": 12,
 "index_data": PackedByteArray("AAABAAIAAgABAAMABAAFAAYABgAFAAcA"),
@@ -39,7 +39,7 @@ blend_shape_mode = 0
 
 [resource]
 _surfaces = [{
-"aabb": AABB(-1, -1, -1, 2, 2, 2),
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
 "attribute_data": PackedByteArray("//8fgL7/+P/ffx+A33/4/6T/dIDX////RoB0gBSA///e//9/3v/Y//9//38/gNj/x39NgC2A1/+L/xqA8f/X/w=="),
 "format": 34896613399,
 "index_count": 24,
@@ -49,9 +49,9 @@ _surfaces = [{
 "primitive": 3,
 "uv_scale": Vector4(1.998046, 1.99845, 0, 0),
 "vertex_count": 16,
-"vertex_data": PackedByteArray("////////AID//wAA//8AgAAA/////wCAAAAAAP//AIAAAP//////vwAAAAD///+/AAD//wAA/78AAAAAAAD/v/////8AAP+///8AAAAA/7//////////v///AAD///+/AAD//wAAAAAAAAAAAAAAAP////8AAAAA//8AAAAAAAD/f////3////9/////f////3////9/////f////3////9/AAD/fwAA/38AAP9/AADl/+Z/8v/yf/L/8n////9/")
+"vertex_data": PackedByteArray("////////AID//wAA//8AgAAA/////wCAAAAAAP//AIAAAP//////vwAAAAD///+/AAD//wAA/78AAAAAAAD/v/////8AAP+///8AAAAA/7//////////v///AAD///+/AAD//wAAAAAAAAAAAAAAAP////8AAAAA//8AAAAAAAAAgP//AID//wCA//8AgP//AID//wCA//8AgP//AID//wCAAAAAgAAAAIAAAACAAADl/+Z/8v/yf/L/8n///wCA")
 }, {
-"aabb": AABB(-1, -1, -1, 2, 2, 2),
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
 "attribute_data": PackedByteArray("m/+///J/v/+b//9/8n//f///v/8WgP//v/+/f9Z//38="),
 "format": 34896613399,
 "index_count": 12,
@@ -61,7 +61,7 @@ _surfaces = [{
 "primitive": 3,
 "uv_scale": Vector4(2.001376, 2, 0, 0),
 "vertex_count": 8,
-"vertex_data": PackedByteArray("AAD//wAA////////AAD//wAA/////////////////////wAAAAD/vwAAAAAAAP+///8AAP///78AAAAA////v/9//7//f/+//3//v/9//78/AN9/PwDffz8A338/AN9/")
+"vertex_data": PackedByteArray("AAD//wAA////////AAD//wAA/////////////////////wAAAAD/vwAAAAAAAP+///8AAP///78AAAAA////v/9//7//f/+//3//v/9//78+AN9/PgDffz4A338+AN9/")
 }]
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_sxtjq")

@@ -1,0 +1,56 @@
+--- a/src/libsm64.c
++++ b/src/libsm64.c
+@@ -724,6 +724,11 @@
+     play_music(player,seqArgs,fadeTimer);
+ }
+ 
++SM64_LIB_FN void sm64_stop_all_music(void)
++{
++    stop_all_music();
++}
++
+ SM64_LIB_FN void sm64_stop_background_music(uint16_t seqId)
+ {
+     stop_background_music(seqId);
+--- a/src/libsm64.h
++++ b/src/libsm64.h
+@@ -199,6 +199,7 @@
+ 
+ extern SM64_LIB_FN void sm64_seq_player_play_sequence(uint8_t player, uint8_t seqId, uint16_t arg2);
+ extern SM64_LIB_FN void sm64_play_music(uint8_t player, uint16_t seqArgs, uint16_t fadeTimer);
++extern SM64_LIB_FN void sm64_stop_all_music(void);
+ extern SM64_LIB_FN void sm64_stop_background_music(uint16_t seqId);
+ extern SM64_LIB_FN void sm64_fadeout_background_music(uint16_t arg0, uint16_t fadeOut);
+ extern SM64_LIB_FN uint16_t sm64_get_current_background_music();
+--- a/src/decomp/audio/external.c
++++ b/src/decomp/audio/external.c
+@@ -2405,6 +2405,19 @@
+ /**
+  * Called from threads: thread5_game_loop
+  */
++// Scene changes must discard the queue before disabling the players.
++void stop_all_music(void) {
++    sBackgroundMusicQueueSize = 0;
++    sCurrentBackgroundMusicSeqId = SEQUENCE_NONE;
++    sBackgroundMusicForDynamics = SEQUENCE_NONE;
++    sBackgroundMusicTargetVolume = TARGET_VOLUME_UNSET;
++    sBackgroundMusicMaxTargetVolume = TARGET_VOLUME_UNSET;
++    D_80332120 = 0;
++    D_80332124 = 0;
++    sequence_player_disable(&gSequencePlayers[SEQ_PLAYER_LEVEL]);
++    sequence_player_disable(&gSequencePlayers[SEQ_PLAYER_ENV]);
++}
++
+ void drop_queued_background_music(void) {
+     if (sBackgroundMusicQueueSize != 0) {
+         sBackgroundMusicQueueSize = 1;
+--- a/src/decomp/audio/external.h
++++ b/src/decomp/audio/external.h
+@@ -54,6 +54,7 @@
+ void play_dialog_sound(u8 dialogID);
+ void play_music(u8 player, u16 seqArgs, u16 fadeTimer);
+ void stop_background_music(u16 seqId);
++void stop_all_music(void);
+ void fadeout_background_music(u16 arg0, u16 fadeOut);
+ void drop_queued_background_music(void);
+ u16 get_current_background_music(void);

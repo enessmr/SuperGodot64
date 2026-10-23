@@ -17,29 +17,25 @@ enum PaintingState {
 @export var mario: Node3D
 
 @export_category("Painting")
-@export var painting_size: float = 6.11
-@export var painting_width: float = 6.11
-@export var painting_height: float = 6.11
-
-@export_category("Mesh")
-@export_range(2, 128, 1) var subdivisions_x: int = 16
-@export_range(2, 128, 1) var subdivisions_y: int = 16
+@export var painting_size: float = 6.14
+@export var painting_width: float = 6.14
+@export var painting_height: float = 6.14
 
 @export_category("Ripple")
 @export var ripple_trigger: RippleTrigger = RippleTrigger.PROXIMITY
 
-@export var passive_ripple_magnitude: float = 8.0
-@export var passive_ripple_decay: float = 0.96
-@export var passive_ripple_rate: float = 0.08
-@export var passive_dispersion_factor: float = 12.0
+@export var passive_ripple_magnitude: float = 0.2
+@export var passive_ripple_decay: float = 0.9608
+@export var passive_ripple_rate: float = 0.24
+@export var passive_dispersion_factor: float = 0.4
 
-@export var entry_ripple_magnitude: float = 25.0
-@export var entry_ripple_decay: float = 0.96
-@export var entry_ripple_rate: float = 0.08
-@export var entry_dispersion_factor: float = 12.0
+@export var entry_ripple_magnitude: float = 0.8
+@export var entry_ripple_decay: float = 0.9524
+@export var entry_ripple_rate: float = 0.14
+@export var entry_dispersion_factor: float = 0.3
 
 @export_category("Behavior")
-@export var trigger_distance: float = 100.0
+@export var trigger_distance: float = 1.0
 @export var entry_distance: float = 0.01
 @export var auto_enter: bool = true
 
@@ -61,10 +57,14 @@ var anim: AnimationPlayer
 @export var _star_ids: Array[int] = []
 @export var _star_names: Array[String] = []
 @export var scene_to_warp := "res://libsm64_godot_demo/demo_scenes/bob_omb_battlefield/bob_omb_battlefield.tscn"
-var scene_tree: SceneTree = get_tree()
 
+const MESH_DATA = preload("res://assets/painting_mesh_data.gd")
+# Project scale is 100 N64 units per Godot unit. Rates/decay are per SM64 tick.
+const SM64_TICK_RATE: float = 30.0
 const TWO_PI: float = TAU
 const EDGE_TOLERANCE: float = 0.01
+const MARIO_RADIUS: float = 0.37
+const MARIO_HEIGHT: float = 1.6
 
 var state: PaintingState = PaintingState.IDLE
 
@@ -80,6 +80,8 @@ var ripple_y: float = 0.0
 var mario_local_x: float = 0.0
 var mario_local_y: float = 0.0
 var mario_local_z: float = 0.0
+var _previous_body_position := Vector3.ZERO
+var _has_previous_body_position := false
 
 var was_inside: bool = false
 var is_inside: bool = false
@@ -111,21 +113,7 @@ var _material: Material
 
 func _ready() -> void:
 	anim = get_node_or_null(anim_path) as AnimationPlayer
-
-	if anim == null:
-		push_error(
-			"SM64PaintingRipple: Could not find AnimationPlayer at "
-			+ str(anim_path)
-		)
-	else:
-		print(
-			"SM64PaintingRipple: Found AnimationPlayer: ",
-			anim.get_path()
-		)
-
-	if material != null:
-		_material = material
-
+	_material = material if material != null else get_active_material(0)
 	_build_base_mesh()
 
 	if ripple_trigger == RippleTrigger.CONTINUOUS and continuous_start_immediately:
@@ -135,20 +123,20 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 
-	entry_distance = 0.01
-
-	if mario == null:
+	if not is_visible_in_tree():
 		return
-
-	_update_mario_position()
-	_update_painting_state()
+	if not is_instance_valid(mario) and get_tree().current_scene != null:
+		mario = get_tree().current_scene.find_child("LibSM64Mario", true, false) as Node3D
+	if is_instance_valid(mario) and not mario_stopped:
+		_update_mario_position()
+		_update_painting_state()
 
 	if state != PaintingState.IDLE:
 		_update_ripple(delta)
-		_rebuild_ripple_mesh()
-	else:
-		if generated_mesh == null:
-			_build_base_mesh()
+		if state == PaintingState.IDLE:
+			_rebuild_static_mesh()
+		else:
+			_rebuild_ripple_mesh()
 
 
 func _update_mario_position() -> void:
@@ -156,6 +144,9 @@ func _update_mario_position() -> void:
 		return
 
 	var mario_world_position: Vector3 = mario.global_position
+	# Use collision state rather than Mario's interpolated visual position.
+	if mario is LibSM64Mario and mario._mario_interpolator.mario_state_current != null:
+		mario_world_position = mario._mario_interpolator.mario_state_current.position + mario.collision_position_offset
 
 	var inverse_transform: Transform3D = global_transform.affine_inverse()
 	var local_position: Vector3 = inverse_transform * mario_world_position
@@ -166,6 +157,9 @@ func _update_mario_position() -> void:
 
 
 func _update_painting_state() -> void:
+	# Entry owns the ripple until the scene changes; proximity cannot restart it.
+	if mario_stopped:
+		return
 	was_inside = is_inside
 	was_in_entry_zone = is_in_entry_zone
 
@@ -180,7 +174,7 @@ func _update_painting_state() -> void:
 	)
 
 	var close_to_painting: bool = (
-		absf(mario_local_z) <= trigger_distance
+		mario_local_z >= -EDGE_TOLERANCE and mario_local_z <= trigger_distance
 		and x_inside
 		and y_inside
 	)
@@ -192,22 +186,21 @@ func _update_painting_state() -> void:
 		and not was_inside
 	)
 
-	var within_entry_distance: bool = (
-		absf(mario_local_z) <= entry_distance
-	)
-
-	is_in_entry_zone = (
-		x_inside
-		and y_inside
-		and within_entry_distance
-	)
+	# Mario's center intersects the visible rectangle; sweep against its front
+	# contact plane so a full native tick cannot skip the trigger.
+	var body_position := Vector3(mario_local_x, mario_local_y, mario_local_z)
+	body_position += global_basis.inverse() * (Vector3.UP * MARIO_HEIGHT * 0.5)
+	is_in_entry_zone = _body_enters_painting(body_position, _previous_body_position, _has_previous_body_position)
+	_previous_body_position = body_position
+	_has_previous_body_position = true
 
 	just_entered_entry_zone = (
 		is_in_entry_zone
 		and not was_in_entry_zone
 	)
 
-	if is_in_entry_zone:
+	if auto_enter and just_entered_entry_zone and not mario_stopped:
+		_start_entry_ripple()
 		_stop_and_hide_mario_on_entry()
 		return
 
@@ -217,17 +210,27 @@ func _update_painting_state() -> void:
 		_update_proximity_state()
 
 
-func _update_proximity_state() -> void:
-	if state == PaintingState.IDLE:
-		if close_enough_for_ripple():
-			if just_entered:
-				_start_entry_ripple()
-			else:
-				_start_passive_ripple()
+func _body_enters_painting(current: Vector3, previous: Vector3, has_previous: bool) -> bool:
+	var contact_z := MARIO_RADIUS / maxf(global_basis.z.length(), 0.0001) + entry_distance
+	var contact := current
+	if has_previous:
+		# Only movement toward the front face enters; backside/receding contact does not.
+		if previous.z < 0.0 or current.z >= previous.z - 0.000001 or current.z > contact_z:
+			return false
+		if previous.z > contact_z:
+			var fraction := (previous.z - contact_z) / (previous.z - current.z)
+			contact = previous.lerp(current, fraction)
+	else:
+		if current.z < 0.0 or current.z > contact_z:
+			return false
+	return contact.x >= 0.0 and contact.x <= painting_width and contact.y >= 0.0 and contact.y <= painting_height
 
-	elif state == PaintingState.RIPPLE:
-		if auto_enter and should_enter_painting():
-			_start_entry_ripple()
+
+func _update_proximity_state() -> void:
+	# Approximate the decomp's special floor entry with a nearby painting zone.
+	# Trigger on approach only; standing nearby must not restart the ripple forever.
+	if just_entered:
+		_start_passive_ripple()
 
 
 func _update_continuous_state() -> void:
@@ -246,7 +249,7 @@ func _update_continuous_state() -> void:
 
 func close_enough_for_ripple() -> bool:
 	return (
-		absf(mario_local_z) <= trigger_distance
+		mario_local_z >= -EDGE_TOLERANCE and mario_local_z <= trigger_distance
 		and mario_local_x >= -EDGE_TOLERANCE
 		and mario_local_x <= painting_width + EDGE_TOLERANCE
 		and mario_local_y >= -EDGE_TOLERANCE
@@ -258,10 +261,7 @@ func should_enter_painting() -> bool:
 	if not auto_enter:
 		return false
 
-	return (
-		is_in_entry_zone
-		and absf(mario_local_z) <= entry_distance
-	)
+	return is_in_entry_zone
 
 
 func _start_passive_ripple() -> void:
@@ -316,22 +316,22 @@ func _nearest_quarter_x() -> float:
 
 func _mario_painting_y() -> float:
 	return clampf(
-		mario_local_y,
+		mario_local_y + 0.5,
 		0.0,
 		painting_height
 	)
 
 
 func _update_ripple(delta: float) -> void:
-	ripple_timer += delta * 60.0
+	ripple_timer += delta * SM64_TICK_RATE
 
 	curr_ripple_mag *= pow(
 		ripple_decay,
-		delta * 60.0
+		delta * SM64_TICK_RATE
 	)
 
 	if ripple_trigger == RippleTrigger.PROXIMITY:
-		if curr_ripple_mag <= 1.0:
+		if curr_ripple_mag <= 0.01:
 			state = PaintingState.IDLE
 			curr_ripple_mag = 0.0
 
@@ -381,75 +381,19 @@ func _build_base_mesh() -> void:
 	base_uvs.clear()
 	base_indices.clear()
 	vertex_movable.clear()
-
-	var width: int = max(2, subdivisions_x)
-	var height: int = max(2, subdivisions_y)
-
-	var vertex_rows: int = height + 1
-	var vertex_columns: int = width + 1
-
-	vertex_count = vertex_rows * vertex_columns
-	triangle_count = width * height * 2
-
-	for y in range(vertex_rows):
-		var fy: float = float(y) / float(height)
-		var local_y: float = fy * painting_height
-
-		for x in range(vertex_columns):
-			var fx: float = float(x) / float(width)
-			var local_x: float = fx * painting_width
-
-			base_vertices.append(
-				Vector3(
-					local_x,
-					local_y,
-					0.0
-				)
-			)
-
-			base_normals.append(
-				Vector3(
-					0.0,
-					0.0,
-					1.0
-				)
-			)
-
-			base_uvs.append(
-				Vector2(
-					fx,
-					1.0 - fy
-				)
-			)
-
-			vertex_movable.append(1)
-
-	for y in range(height):
-		for x in range(width):
-			var top_left: int = (
-				y * vertex_columns + x
-			)
-
-			var top_right: int = (
-				top_left + 1
-			)
-
-			var bottom_left: int = (
-				(y + 1) * vertex_columns + x
-			)
-
-			var bottom_right: int = (
-				bottom_left + 1
-			)
-
-			base_indices.append(top_left)
-			base_indices.append(bottom_left)
-			base_indices.append(top_right)
-
-			base_indices.append(top_right)
-			base_indices.append(bottom_left)
-			base_indices.append(bottom_right)
-
+	for point: Vector3 in MESH_DATA.VERTICES:
+		var uv := Vector2(point.x, point.y) / 614.0
+		base_vertices.append(Vector3(uv.x * painting_width, uv.y * painting_height, 0.0))
+		base_normals.append(Vector3.BACK)
+		base_uvs.append(Vector2(uv.x, 1.0 - uv.y))
+		vertex_movable.append(int(point.z))
+	# Godot front faces are clockwise, unlike the source mesh.
+	for i in range(0, MESH_DATA.INDICES.size(), 3):
+		base_indices.append(MESH_DATA.INDICES[i])
+		base_indices.append(MESH_DATA.INDICES[i + 2])
+		base_indices.append(MESH_DATA.INDICES[i + 1])
+	vertex_count = base_vertices.size()
+	triangle_count = base_indices.size() / 3
 	_rebuild_static_mesh()
 
 
@@ -533,7 +477,8 @@ func _rebuild_ripple_mesh() -> void:
 			_material
 		)
 
-	mesh = new_mesh
+	generated_mesh = new_mesh
+	mesh = generated_mesh
 
 
 func _calculate_vertex_normals(
@@ -552,7 +497,7 @@ func _calculate_vertex_normals(
 		var edge_a: Vector3 = v1 - v0
 		var edge_b: Vector3 = v2 - v0
 
-		var normal: Vector3 = edge_a.cross(edge_b)
+		var normal: Vector3 = edge_b.cross(edge_a).normalized()
 
 		if normal.length_squared() > 0.000001:
 			normals[i0] += normal
@@ -584,6 +529,7 @@ func reset_painting() -> void:
 	ripple_x = painting_width * 0.5
 	ripple_y = painting_height * 0.5
 
+	_has_previous_body_position = false
 	was_inside = false
 	is_inside = false
 	just_entered = false
@@ -641,7 +587,7 @@ func _stop_and_hide_mario_on_entry() -> void:
 	if mario_stopped:
 		return
 
-	var scene_tree: SceneTree = get_tree()
+	var scene_tree := get_tree()
 
 	if scene_tree == null:
 		push_error("SM64PaintingRipple: SceneTree is NULL.")
@@ -667,13 +613,11 @@ func _stop_and_hide_mario_on_entry() -> void:
 		LibSM64.SOUND_MENU_STAR_SOUND
 	)
 
-	await scene_tree.create_timer(0.2).timeout
+	await CustomGlobals.transition.wait_ticks(45)
+	CustomGlobals.transition.start("color", 30, Color.WHITE)
+	await CustomGlobals.transition.completed
 
-	if anim != null:
-		anim.play("fade_in")
-
-	await scene_tree.create_timer(1.8).timeout
-
+	CustomGlobals.remember_course_return(scene_tree.current_scene.scene_file_path, mario.global_transform)
 	CustomGlobals.course_id = _course_id
 	CustomGlobals.course_name = _course_name
 	CustomGlobals.course_number = _course_number
@@ -702,6 +646,7 @@ func _stop_and_hide_mario_on_entry() -> void:
 		)
 		return
 
+	CustomGlobals.transition.rect.hide()
 	scene_tree.change_scene_to_packed(star_select_scene)
 
 func _save_child_visibility(node: Node) -> void:

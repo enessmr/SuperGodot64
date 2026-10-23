@@ -1,0 +1,50 @@
+[gd_scene format=4 uid="uid://cdu0w7ct7p533"]
+
+[ext_resource type="PackedScene" uid="uid://b4vrutv44ves2" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Exterior/Peach's Castle Exterior/MoatGrates.dae" id="1_87dt5"]
+[ext_resource type="Texture2D" uid="uid://bl0usiufk75ja" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Exterior/Peach's Castle Exterior/tex_9005800.png" id="2_gjyxp"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0mvnp"]
+resource_name = "Mat0"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_gjyxp")
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_faafe"]
+_surfaces = [{
+"aabb": AABB(-40.44, -13.299999, -60.69, 8.189999, 7.6799994, 41.98),
+"format": 34896613377,
+"index_count": 12,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABgAFAAcA"),
+"name": "Mat0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("CaAAAAAAAAAJoAAAOB8AAAAAAAA4HwAAAAAAAAAAAAD/////Ru0AAP///////wAACaD//0btAAAJoP////8AAA==")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_523fs"]
+resource_name = "Mesh"
+_surfaces = [{
+"aabb": AABB(-40.44, -13.299999, -60.69, 8.189999, 7.6799994, 41.98),
+"attribute_data": PackedByteArray("f/d/9wAAf/cAAAAAf/cAAH/3f/cAAH/3f/cAAAAAAAA="),
+"format": 34896613399,
+"index_count": 12,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABgAFAAcA"),
+"material": SubResource("StandardMaterial3D_0mvnp"),
+"name": "Mat0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("CaAAAAAAVNUJoAAAOB9U1QAAAAA4H1TVAAAAAAAAVNX/////Ru1U1f///////1TVCaD//0btVNUJoP////9U1VTVqipU1aoqVNWqKlTVqipU1aoqVNWqKlTVqipU1aoq")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_faafe")
+
+[node name="MoatGrates" unique_id=842450271 instance=ExtResource("1_87dt5")]
+
+[node name="Mesh0" parent="Node0_culling/Node1_display/Node2_display" parent_id_path=PackedInt32Array(2006225332) index="0" unique_id=352985571 groups=["libsm64_static_surfaces"]]
+mesh = SubResource("ArrayMesh_523fs")

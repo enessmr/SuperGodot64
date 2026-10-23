@@ -1,0 +1,56 @@
+--- a/src/libsm64.c
++++ b/src/libsm64.c
+@@ -568,7 +568,7 @@
+     gMarioState->health = 0xff;
+ }
+ 
+-SM64_LIB_FN void sm64_mario_interact_cap(int32_t marioId, uint32_t capFlag, uint16_t capTime, uint8_t playMusic)
++static void mario_interact_cap_impl(int32_t marioId, uint32_t capFlag, uint16_t capTime, uint8_t playMusic, bool starting)
+ {
+     if( marioId >= s_mario_instance_pool.size || s_mario_instance_pool.objects[marioId] == NULL )
+     {
+@@ -605,19 +605,32 @@
+             gMarioState->capTimer = capTime;
+         }
+ 
+-        if ((gMarioState->action & ACT_FLAG_IDLE) || gMarioState->action == ACT_WALKING) {
++        if (!starting && ((gMarioState->action & ACT_FLAG_IDLE) || gMarioState->action == ACT_WALKING)) {
+             gMarioState->flags |= MARIO_CAP_IN_HAND;
+             set_mario_action(gMarioState, ACT_PUTTING_ON_CAP, 0);
+         } else {
+             gMarioState->flags |= MARIO_CAP_ON_HEAD;
+         }
+ 
+-        play_sound(SOUND_MENU_STAR_SOUND, gMarioState->marioObj->header.gfx.cameraToObject);
++        if (!starting) {
++            play_sound(SOUND_MENU_STAR_SOUND, gMarioState->marioObj->header.gfx.cameraToObject);
++            play_sound(SOUND_MARIO_HERE_WE_GO, gMarioState->marioObj->header.gfx.cameraToObject);
++        }
+ 
+         if (playMusic != 0 && capMusic != 0) {
+             play_cap_music(capMusic);
+         }
+     }
++}
++
++SM64_LIB_FN void sm64_mario_interact_cap(int32_t marioId, uint32_t capFlag, uint16_t capTime, uint8_t playMusic)
++{
++    mario_interact_cap_impl(marioId, capFlag, capTime, playMusic, false);
++}
++
++SM64_LIB_FN void sm64_mario_set_starting_cap(int32_t marioId, uint32_t capFlag, uint16_t capTime, uint8_t playMusic)
++{
++    mario_interact_cap_impl(marioId, capFlag, capTime, playMusic, true);
+ }
+ 
+ SM64_LIB_FN void sm64_mario_extend_cap(int32_t marioId, uint16_t capTime)
+--- a/src/libsm64.h
++++ b/src/libsm64.h
+@@ -218,6 +218,7 @@
+ extern SM64_LIB_FN void sm64_play_sound_global_with_pitch(int32_t soundBits, float pitch);
+ extern SM64_LIB_FN void sm64_set_sound_volume(float vol);
+ extern SM64_LIB_FN void sm64_camera_set_r_mode(int mode);
++extern SM64_LIB_FN void sm64_mario_set_starting_cap(int32_t marioId, uint32_t capFlag, uint16_t capTime, uint8_t playMusic);
+ 
+ #ifdef __cplusplus
+ }

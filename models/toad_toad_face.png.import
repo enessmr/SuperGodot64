@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2a5oeol4auqy"
-path.s3tc="res://.godot/imported/toad_toad_face.png-b4559d441cb856aa485059b8fc3f9be2.s3tc.ctex"
+path="res://.godot/imported/toad_toad_face.png-b4559d441cb856aa485059b8fc3f9be2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "19d0c624ec9aab08c15a1c087069c316"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://models/toad_toad_face.png"
-dest_files=["res://.godot/imported/toad_toad_face.png-b4559d441cb856aa485059b8fc3f9be2.s3tc.ctex"]
+dest_files=["res://.godot/imported/toad_toad_face.png-b4559d441cb856aa485059b8fc3f9be2.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

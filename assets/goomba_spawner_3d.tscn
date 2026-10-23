@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://assets/goomba_spawner_3d.gd" id="1"]
+[node name="GoombaSpawner3D" type="Node3D"]
+script = ExtResource("1")

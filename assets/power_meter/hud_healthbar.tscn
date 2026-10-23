@@ -143,202 +143,129 @@ _data = {
 script = ExtResource("1_tdx4m")
 anim = NodePath("AnimationPlayer")
 power_meter = NodePath("Control")
+power_meter_scale = 0.7
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1759231445]
 libraries/ = SubResource("AnimationLibrary_4eqju")
 
 [node name="Control" type="Control" parent="." unique_id=1874264802]
 layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
 grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
 
 [node name="TextureRect" type="TextureRect" parent="Control" unique_id=559381722]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.47395834
-anchor_top = 0.0015432099
-anchor_right = 0.509838
-anchor_bottom = 0.13117307
-offset_left = -29.0
-offset_top = -285.5
-offset_right = -28.999084
-offset_bottom = -285.5
-grow_horizontal = 2
+layout_mode = 0
+offset_left = 517.0
+offset_top = -284.5
+offset_right = 549.0
+offset_bottom = -220.5
 texture = ExtResource("2_d0tvq")
-expand_mode = 5
-metadata/_edit_use_anchors_ = true
+expand_mode = 1
 
 [node name="TextureRect2" type="TextureRect" parent="Control" unique_id=1403375504]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.48400003
-anchor_right = 0.518
-anchor_bottom = 0.13000001
-offset_left = -0.5680542
+layout_mode = 0
+offset_left = 557.0
 offset_top = -284.5
-offset_right = 0.26397705
-offset_bottom = -284.73996
-grow_horizontal = 2
+offset_right = 589.0
+offset_bottom = -220.5
 texture = ExtResource("3_ge6jt")
-expand_mode = 5
+expand_mode = 1
 
 [node name="Control" type="Control" parent="Control" unique_id=1449481768]
-layout_mode = 1
-anchor_left = 0.48400003
-anchor_top = 0.20500001
-anchor_right = 0.48900002
-anchor_bottom = 0.20500001
-offset_left = -17.568054
-offset_top = -303.84003
-offset_right = 16.671997
-offset_bottom = -263.8401
-grow_horizontal = 2
+anchors_preset = 0
+offset_left = 540.0
+offset_top = -171.0
+offset_right = 540.0
+offset_bottom = -171.0
 mouse_filter = 2
 
 [node name="bar_full" type="TextureRect" parent="Control/Control" unique_id=1346254669]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.528
-anchor_top = 0.53000003
-anchor_right = 0.528
-anchor_bottom = 0.53000003
-offset_left = -25.119995
-offset_top = -115.2
-offset_right = 16.880005
-offset_bottom = -70.19997
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
 texture = ExtResource("4_6en80")
 expand_mode = 1
 
 [node name="bar_7" type="TextureRect" parent="Control/Control" unique_id=826509262]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.528
-anchor_top = 0.53000003
-anchor_right = 0.528
-anchor_bottom = 0.53000003
-offset_left = -25.119995
-offset_top = -115.2
-offset_right = 16.880005
-offset_bottom = -70.19997
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
 texture = ExtResource("5_6qbuc")
 expand_mode = 1
 
 [node name="bar_6" type="TextureRect" parent="Control/Control" unique_id=339221727]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.528
-anchor_top = 0.53000003
-anchor_right = 0.528
-anchor_bottom = 0.53000003
-offset_left = -25.119995
-offset_top = -115.19997
-offset_right = 16.880005
-offset_bottom = -70.19997
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
 texture = ExtResource("6_wo2et")
 expand_mode = 1
 
 [node name="bar_5" type="TextureRect" parent="Control/Control" unique_id=1430512561]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.528
-anchor_top = 0.53000003
-anchor_right = 0.528
-anchor_bottom = 0.53000003
-offset_left = -25.119995
-offset_top = -115.19997
-offset_right = 16.880005
-offset_bottom = -70.19997
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
 texture = ExtResource("7_4io5l")
 expand_mode = 1
 
 [node name="bar_4" type="TextureRect" parent="Control/Control" unique_id=581591111]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.528
-anchor_top = 0.53000003
-anchor_right = 0.528
-anchor_bottom = 0.53000003
-offset_left = -25.119995
-offset_top = -115.19997
-offset_right = 16.880005
-offset_bottom = -70.19997
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
 texture = ExtResource("8_4eqju")
 expand_mode = 1
 
 [node name="bar_3" type="TextureRect" parent="Control/Control" unique_id=1246209196]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.528
-anchor_top = 0.53000003
-anchor_right = 0.528
-anchor_bottom = 0.53000003
-offset_left = -25.119995
-offset_top = -115.19997
-offset_right = 16.880005
-offset_bottom = -70.19997
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
 texture = ExtResource("9_bk0pk")
 expand_mode = 1
 
 [node name="bar_2" type="TextureRect" parent="Control/Control" unique_id=695775778]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.528
-anchor_top = 0.53000003
-anchor_right = 0.528
-anchor_bottom = 0.53000003
-offset_left = -25.119995
-offset_top = -115.19997
-offset_right = 16.880005
-offset_bottom = -70.19997
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
 texture = ExtResource("10_vqxpt")
 expand_mode = 1
 
 [node name="bar_1" type="TextureRect" parent="Control/Control" unique_id=30242812]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.528
-anchor_top = 0.53000003
-anchor_right = 0.528
-anchor_bottom = 0.53000003
-offset_left = -25.119995
-offset_top = -115.19997
-offset_right = 16.880005
-offset_bottom = -70.19997
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
 texture = ExtResource("11_txep6")
 expand_mode = 1
 

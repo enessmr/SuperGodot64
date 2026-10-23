@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://brafbf52rqyqx"
-path.s3tc="res://.godot/imported/vertexColors_empty.png-8cef0358613c5a1d23034abed9330fbd.s3tc.ctex"
+path="res://.godot/imported/vertexColors_empty.png-8cef0358613c5a1d23034abed9330fbd.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://models/Nintendo 64 - Super Mario 64 - Objects - Power Star/Power Star/vertexColors_empty.png"
-dest_files=["res://.godot/imported/vertexColors_empty.png-8cef0358613c5a1d23034abed9330fbd.s3tc.ctex"]
+dest_files=["res://.godot/imported/vertexColors_empty.png-8cef0358613c5a1d23034abed9330fbd.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

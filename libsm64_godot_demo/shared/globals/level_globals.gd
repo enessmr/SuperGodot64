@@ -45,8 +45,14 @@ var music: int = 3
 @export var no_music: bool = false
 
 const VANISH_CAP_DURATION := 20.0
+# mario.c triggers the fade at 60 cap ticks; sound_init.c uses 600 audio updates.
+const CAP_MUSIC_FADE_UPDATES := 600
+const SHELL_MUSIC_SEQUENCE := (4 << 8) | LibSM64.SEQ_EVENT_POWERUP | LibSM64.SEQ_VARIATION
 
 var _cap_timer: Timer
+var shell_riding_music_active := false
+var _starting_cap_music := -1
+var _cap_music_fading := false
 
 
 func _ready() -> void:
@@ -61,10 +67,15 @@ func _ready() -> void:
 func play_musik(
 	start_cap: LibSM64.MarioFlags = LibSM64.MarioFlags.MARIO_NORMAL_CAP
 ) -> void:
-	if no_music:
+	if no_music or shell_riding_music_active:
 		return
 
+	_cap_music_fading = false
+	_starting_cap_music = -1
+	_cap_timer.stop()
+
 	if (start_cap & LibSM64.MarioFlags.MARIO_METAL_CAP) != 0:
+		_starting_cap_music = LibSM64.SEQ_EVENT_METAL_CAP
 		LibSM64.play_music(
 			LibSM64.SEQ_PLAYER_LEVEL,
 			LibSM64.SEQ_EVENT_METAL_CAP
@@ -72,6 +83,7 @@ func play_musik(
 		_cap_timer.stop()
 
 	elif (start_cap & LibSM64.MarioFlags.MARIO_WING_CAP) != 0:
+		_starting_cap_music = LibSM64.SEQ_EVENT_POWERUP
 		LibSM64.play_music(
 			LibSM64.SEQ_PLAYER_LEVEL,
 			LibSM64.SEQ_EVENT_POWERUP
@@ -79,33 +91,47 @@ func play_musik(
 		_cap_timer.stop()
 
 	elif (start_cap & LibSM64.MarioFlags.MARIO_VANISH_CAP) != 0:
+		_starting_cap_music = LibSM64.SEQ_EVENT_POWERUP
 		LibSM64.play_music(
 			LibSM64.SEQ_PLAYER_LEVEL,
 			LibSM64.SEQ_EVENT_POWERUP
 		)
-		_cap_timer.start(VANISH_CAP_DURATION)
+		# Expiry follows Mario ticks, including pauses during dialogue.
 
 	else:
 		play_level_music()
 
 
 func play_shell_riding_music() -> void:
+	if shell_riding_music_active:
+		return
+	shell_riding_music_active = true
+	_starting_cap_music = -1
+	_cap_music_fading = false
+	_cap_timer.stop()
 	if no_music:
 		return
-	var shell_music_sequence: int = LibSM64.SEQ_EVENT_POWERUP | LibSM64.SEQ_VARIATION
-	LibSM64.play_music(LibSM64.SEQ_PLAYER_LEVEL, shell_music_sequence)
+	# Remove both cap tracks, including native priority-4 cap requests. Their
+	# later fade/stop callbacks then have no queued cap music to act on.
+	LibSM64.stop_background_music(LibSM64.SEQ_EVENT_POWERUP)
+	LibSM64.stop_background_music(LibSM64.SEQ_EVENT_METAL_CAP)
+	LibSM64.play_music(LibSM64.SEQ_PLAYER_LEVEL, SHELL_MUSIC_SEQUENCE)
 
 
 func stop_shell_riding_music() -> void:
-	var shell_music_sequence: int = LibSM64.SEQ_EVENT_POWERUP | LibSM64.SEQ_VARIATION
-	LibSM64.stop_background_music(shell_music_sequence)
+	if not shell_riding_music_active:
+		return
+	shell_riding_music_active = false
+	LibSM64.stop_background_music(SHELL_MUSIC_SEQUENCE)
 	play_level_music()
 
 
 func play_level_music() -> void:
-	if no_music:
+	if no_music or shell_riding_music_active:
 		return
 	_cap_timer.stop()
+	_starting_cap_music = -1
+	_cap_music_fading = false
 
 	var sequences: Array[int] = [
 		LibSM64.SEQ_SOUND_PLAYER,
@@ -152,6 +178,27 @@ func play_level_music() -> void:
 		LibSM64.SEQ_PLAYER_LEVEL,
 		sequences[selected_music_index]
 	)
+
+
+func update_cap_music(remaining_ticks: int, cap_flags: int) -> void:
+	if no_music or shell_riding_music_active:
+		return
+	if remaining_ticks <= 0 or (cap_flags & LibSM64.MARIO_SPECIAL_CAPS) == 0:
+		_cap_music_fading = false
+		if _starting_cap_music >= 0:
+			LibSM64.stop_background_music(_starting_cap_music)
+			play_level_music()
+		return
+	if remaining_ticks > 60:
+		_cap_music_fading = false
+		return
+	var sequence := LibSM64.get_current_background_music() & 0xFF
+	if sequence not in [LibSM64.SEQ_EVENT_POWERUP, LibSM64.SEQ_EVENT_METAL_CAP]:
+		return
+	if not _cap_music_fading:
+		# The wrapper divides by tick_delta_time before calling the audio API.
+		LibSM64.fadeout_background_music(sequence, CAP_MUSIC_FADE_UPDATES * LibSM64.tick_delta_time)
+		_cap_music_fading = true
 
 
 func _on_cap_timer_timeout() -> void:

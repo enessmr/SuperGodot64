@@ -13,15 +13,20 @@
 [ext_resource type="PackedScene" uid="uid://bvp5wvcilkaoq" path="res://assets/power_meter/hud_healthbar.tscn" id="11_pulmn"]
 [ext_resource type="PackedScene" uid="uid://b14covao5gpeh" path="res://libsm64_godot_demo/shared/rom_picker_dialog/rom_picker_dialog.tscn" id="12_tx7pf"]
 [ext_resource type="Script" uid="uid://drownbnkaxrbk" path="res://libsm64_godot_demo/shared/input_config/input_config.gd" id="13_nntst"]
+[ext_resource type="Script" uid="uid://bcpiuj1imli70" path="res://assets/tree.gd" id="16_5mev5"]
 [ext_resource type="Texture2D" uid="uid://b4fnu2ogo6h7j" path="res://models/tree/bubble_tree_bubble_tree_trunk.png" id="19_o0pxt"]
 [ext_resource type="Texture2D" uid="uid://pg4sn36yqtpi" path="res://models/tree/bubble_tree_bubble_tree_leaves.png" id="20_0mg8a"]
 [ext_resource type="Script" uid="uid://bl0pfpmowxtu1" path="res://addons/libsm64_godot/components/libsm64_surface_properties_component.gd" id="20_woacw"]
 [ext_resource type="Script" uid="uid://bnm7hpomtdwvg" path="res://assets/VCUTMWarper.gd" id="20_x1kpf"]
 [ext_resource type="Script" uid="uid://bbq30kpxivduk" path="res://addons/libsm64_godot/handlers/libsm64_static_surfaces_handler.gd" id="21_8ye7s"]
+[ext_resource type="PackedScene" uid="uid://da07nygw3fa26" path="res://assets/vcutm.tscn" id="21_c33au"]
 [ext_resource type="PackedScene" uid="uid://b0itmstncdh3o" path="res://models/Nintendo 64 - Super Mario 64 - Map Objects - Doors/Doors/door.tscn" id="21_kl2pj"]
 [ext_resource type="Script" uid="uid://d0ak76u87aww3" path="res://addons/libsm64_godot/handlers/libsm64_surface_objects_handler.gd" id="22_qnc5p"]
 [ext_resource type="PackedScene" uid="uid://dslerdaxajnnx" path="res://assets/castle_course.tscn" id="23_rd3vv"]
 [ext_resource type="PackedScene" uid="uid://phmmbt5nprlo" path="res://models/yoshi_egg.tscn" id="23_wmw5l"]
+[ext_resource type="Texture2D" uid="uid://bv2f38ri28bkj" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Courtyard/Peach's Castle Courtyard/tex_0.png" id="26_bpq0s"]
+[ext_resource type="PackedScene" uid="uid://cdu0w7ct7p533" path="res://models/moat_grates.tscn" id="26_edl7e"]
+[ext_resource type="PackedScene" uid="uid://108b5nogkxbj" path="res://models/cannon_grate.tscn" id="27_edl7e"]
 [ext_resource type="Script" uid="uid://dw1eldpluvr31" path="res://libsm64_godot_demo/shared/globals/level_globals.gd" id="37_fedet"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_qo70i"]
@@ -34,6 +39,7 @@ sky_material = SubResource("PanoramaSkyMaterial_qo70i")
 background_mode = 2
 sky = SubResource("Sky_fjdmo")
 tonemap_mode = 2
+tonemap_exposure = 0.78
 ssr_enabled = true
 ssao_enabled = true
 ssil_enabled = true
@@ -54,9 +60,6 @@ alpha_scissor_threshold = 0.5
 alpha_antialiasing_mode = 0
 albedo_texture = ExtResource("6_4ggh5")
 billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_b1gkn"]
 material = SubResource("StandardMaterial3D_x8n0f")
@@ -139,7 +142,11 @@ blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_ofmd5")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pxfdq"]
-albedo_color = Color(1, 1, 1, 0)
+shading_mode = 0
+diffuse_mode = 3
+specular_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(0, 0, 0, 0)
 
 [sub_resource type="BoxMesh" id="BoxMesh_jov5m"]
 material = SubResource("StandardMaterial3D_pxfdq")
@@ -147,6 +154,10 @@ size = Vector3(4.1865845, 1, 3.8428955)
 
 [sub_resource type="LibSM64SurfaceProperties" id="LibSM64SurfaceProperties_pxfdq"]
 surface_type = 27
+
+[sub_resource type="BoxMesh" id="BoxMesh_bpq0s"]
+material = SubResource("StandardMaterial3D_pxfdq")
+size = Vector3(5.9980774, 1, 5.5869446)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ph4o0"]
 cull_mode = 2
@@ -168,12 +179,22 @@ vertex_color_use_as_albedo = true
 vertex_color_is_srgb = true
 albedo_color = Color(0, 0, 0, 1)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rd3vv"]
+shading_mode = 0
+specular_mode = 2
+disable_ambient_light = true
+disable_fog = true
+disable_specular_occlusion = true
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(0, 0, 0, 1)
+
 [sub_resource type="ArrayMesh" id="ArrayMesh_x1kpf"]
 _surfaces = [{
 "aabb": AABB(-19.132217, -7.5729675, -13.5427685, 38.264435, 15.145935, 27.085537),
 "attribute_data": PackedByteArray("AACAPwAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAAAAAAAAAAAAAAAAAIA/"),
 "format": 34359738391,
-"material": SubResource("StandardMaterial3D_ph4o0"),
+"material": SubResource("StandardMaterial3D_rd3vv"),
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 36,
@@ -189,11 +210,50 @@ _surfaces = [{
 "vertex_data": PackedByteArray("AD6zwKgb8MAWwfJAAD6zwKgb8MCP6ElBAD6zwFD7J8AWwfJAAD6zwKgb8MCP6ElBAD6zwFD7J8CP6ElBAD6zwFD7J8AWwfJAAD6zwKgb8MAWwfJAAKC0QKgb8MAWwfJAAD6zwKgb8MCP6ElBAD6zwKgb8MAWwfJAAD6zwFD7J8AWwfJAAKC0QKgb8MAWwfJAAD6zwKgb8MCP6ElBAKC0QFD7J8CP6ElBAD6zwFD7J8CP6ElBAD6zwFD7J8AWwfJAAD6zwFD7J8CP6ElBAKC0QFD7J8CP6ElBAD6zwKgb8MCP6ElBAKC0QKgb8MAWwfJAAKC0QKgb8MCP6ElBAD6zwKgb8MCP6ElBAKC0QKgb8MCP6ElBAKC0QFD7J8CP6ElBAD6zwFD7J8AWwfJAAKC0QFD7J8AWwfJAAKC0QKgb8MAWwfJAAKC0QKgb8MAWwfJAAKC0QFD7J8CP6ElBAKC0QKgb8MCP6ElBAKC0QKgb8MAWwfJAAKC0QFD7J8AWwfJAAKC0QFD7J8CP6ElBAD6zwFD7J8AWwfJAAKC0QFD7J8CP6ElBAKC0QFD7J8AWwfJA////f/9/AID///9//38AgP///3//fwCA////f/9/AID///9//38AgP///3//fwCA/3//////////f/////////9//////////3//fwAA/7//f/9/AAD/v/9//38AAP+//////wAA/7//////AAD/v/////8AAP+//38AAP//////fwAA//////9/AAD//////3//////////f/////////9//////////////wAA/7//////AAD/v/////8AAP+//3//fwAA/7//f/9/AAD/v/9//38AAP+/AAD/f/9/AIAAAP9//38AgAAA/3//fwCAAAD/f/9/AIAAAP9//38AgAAA/3//fwCA/38AAP//////fwAA//////9/AAD/////")
 }]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4rq0n"]
+resource_name = "Mat12"
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("26_bpq0s")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_c33au"]
+_surfaces = [{
+"aabb": AABB(-306, 512, -512, 613, 614, 512),
+"format": 34359742465,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAQADAAIAAQAEAAMAAAAEAAEAAAACAAUAAAAGAAQABgAAAAUABgAFAAcA"),
+"name": "Mat12",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("AICZQwDAjEQAAADEAACZwwDAjEQAAADEAACZwwDAjEQAAACAAACZwwAAAEQAAACAAACZwwAAAEQAAADEAICZQwDAjEQAAACAAICZQwAAAEQAAADEAICZQwAAAEQAAACA")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_edl7e"]
+resource_name = "castle_courtyard_course_meshMesh12_1"
+_surfaces = [{
+"aabb": AABB(-306, 512, -512, 613, 614, 512),
+"attribute_data": PackedByteArray("AAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAAAAAA/wAAAAAAAAAA"),
+"format": 34359742495,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAOAA8A"),
+"material": SubResource("StandardMaterial3D_4rq0n"),
+"name": "Mat12",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("AICZQwDAjEQAAADEAACZwwDAjEQAAADEAACZwwDAjEQAAACAAICZQwDAjEQAAACAAICZQwDAjEQAAADEAACZwwAAAEQAAADEAACZwwDAjEQAAADEAICZQwAAAEQAAADEAACZwwDAjEQAAADEAACZwwAAAEQAAACAAACZwwDAjEQAAACAAACZwwAAAEQAAADEAICZQwAAAEQAAADEAICZQwDAjEQAAADEAICZQwDAjEQAAACAAICZQwAAAEQAAACA/38AAP///z//fwAA////P/9/AAD///8//38AAP///z//f/9/////P/9//3////8//3//f////z//f/9/////P////3////8/////f////z////9/////P////3////8/AAD/f////z8AAP9/////PwAA/3////8/AAD/f////z8=")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_c33au")
+
 [node name="Peach\'s Castle Grounds" type="Node3D" unique_id=394103755]
 script = ExtResource("1_i7ph2")
 
 [node name="WCBox3D" type="MeshInstance3D" parent="." unique_id=1986788146 node_paths=PackedStringArray("meshwc") groups=["libsm64_static_objects"]]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.64058876, 22.920351, -35.94684)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.64058876, 22.920351, -35.94684)
 mesh = ExtResource("2_vd4n6")
 script = ExtResource("3_ivhab")
 meshwc = NodePath(".")
@@ -214,14 +274,6 @@ visible = false
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -11.830746, -10.412609, 69.338745)
 script = ExtResource("5_03wp6")
 camera = NodePath("CameraRig")
-interpolate = null
-mario_inputs_stick_left = null
-mario_inputs_stick_right = null
-mario_inputs_stick_up = null
-mario_inputs_stick_down = null
-mario_inputs_button_a = null
-mario_inputs_button_b = null
-mario_inputs_button_z = null
 
 [node name="Sparkles" type="GPUParticles3D" parent="LibSM64Mario" unique_id=1476477493]
 unique_name_in_owner = true
@@ -237,7 +289,7 @@ draw_pass_1 = SubResource("QuadMesh_b1gkn")
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 0.969872, -0.24361502, 0, 0.24361502, 0.969872, 0, 0, 0)
 
-[node name="Camera3D" parent="LibSM64Mario/CameraRig" index="0"]
+[node name="Camera3D" parent="LibSM64Mario/CameraRig" index="0" unique_id=1496939384]
 transform = Transform3D(1, 0, 0, 0, 0.86602503, 0.4999998, 0, -0.4999998, 0.86602503, 0, 3.852, 5.571)
 
 [node name="MarioRB" type="RigidBody3D" parent="LibSM64Mario" unique_id=1028747598 node_paths=PackedStringArray("mario")]
@@ -318,87 +370,107 @@ position = Vector2i(0, 36)
 size = Vector2i(515, 180)
 visible = false
 always_on_top = true
+mode_overrides_title = true
 
 [node name="InputConfig" type="Node" parent="." unique_id=2075111149]
 script = ExtResource("13_nntst")
 
 [node name="Trees" type="Node3D" parent="." unique_id=2124911520]
 
-[node name="bubble_tree_mdl_mesh_!1" type="MeshInstance3D" parent="Trees" unique_id=2126105557 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!1" type="MeshInstance3D" parent="Trees" unique_id=2126105557]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.502213, -7.9512243, -12.825338)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!2" type="MeshInstance3D" parent="Trees" unique_id=330876690 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!2" type="MeshInstance3D" parent="Trees" unique_id=330876690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.11248, -8.590604, -5.2085457)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!3" type="MeshInstance3D" parent="Trees" unique_id=1750038930 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!3" type="MeshInstance3D" parent="Trees" unique_id=1750038930]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.18886, -10.295331, 35.737743)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!4" type="MeshInstance3D" parent="Trees" unique_id=1653322264 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!4" type="MeshInstance3D" parent="Trees" unique_id=1653322264]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.94873, -10.955177, 26.27764)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!5" type="MeshInstance3D" parent="Trees" unique_id=1314249479 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!5" type="MeshInstance3D" parent="Trees" unique_id=1314249479]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.035683, -10.655669, 33.330288)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!6" type="MeshInstance3D" parent="Trees" unique_id=2008140272 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!6" type="MeshInstance3D" parent="Trees" unique_id=2008140272]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5894886, -6.8089986, 51.039383)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!7" type="MeshInstance3D" parent="Trees" unique_id=433785614 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!7" type="MeshInstance3D" parent="Trees" unique_id=433785614]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.43177, -10.083925, 29.728413)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!8" type="MeshInstance3D" parent="Trees" unique_id=1859273136 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!8" type="MeshInstance3D" parent="Trees" unique_id=1859273136]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.440845, -9.58408, 41.05353)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!17" type="MeshInstance3D" parent="Trees" unique_id=1111769883 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!17" type="MeshInstance3D" parent="Trees" unique_id=1111769883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.464117, -6.8084927, 35.53763)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!18" type="MeshInstance3D" parent="Trees" unique_id=287128161 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!18" type="MeshInstance3D" parent="Trees" unique_id=287128161]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.673758, -8.357098, 47.433937)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!19" type="MeshInstance3D" parent="Trees" unique_id=1977599294 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!19" type="MeshInstance3D" parent="Trees" unique_id=1977599294]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.738731, -8.912545, 50.313522)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!9" type="MeshInstance3D" parent="Trees" unique_id=1953189951 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!9" type="MeshInstance3D" parent="Trees" unique_id=1953189951]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.24895, -5.99654, -23.039963)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!10" type="MeshInstance3D" parent="Trees" unique_id=422775528 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!10" type="MeshInstance3D" parent="Trees" unique_id=422775528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.828064, -4.2686872, -31.80552)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!11" type="MeshInstance3D" parent="Trees" unique_id=1311242633 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!11" type="MeshInstance3D" parent="Trees" unique_id=1311242633]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.1578, -9.387412, 15.545994)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!12" type="MeshInstance3D" parent="Trees" unique_id=1369432746 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!12" type="MeshInstance3D" parent="Trees" unique_id=1369432746]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.523823, -9.429625, 54.540882)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!13" type="MeshInstance3D" parent="Trees" unique_id=1405596892 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!13" type="MeshInstance3D" parent="Trees" unique_id=1405596892]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.392242, -8.703389, 0.020560503)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!14" type="MeshInstance3D" parent="Trees" unique_id=1797763314 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!14" type="MeshInstance3D" parent="Trees" unique_id=1797763314]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.450839, -6.0341697, 40.95482)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!15" type="MeshInstance3D" parent="Trees" unique_id=2032232833 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!15" type="MeshInstance3D" parent="Trees" unique_id=2032232833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.90776, -7.768705, -7.1488748)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
-[node name="bubble_tree_mdl_mesh_!16" type="MeshInstance3D" parent="Trees" unique_id=2056032280 groups=["libsm64_static_surfaces", "libsm64_surface_objects"]]
+[node name="bubble_tree_mdl_mesh_!16" type="MeshInstance3D" parent="Trees" unique_id=2056032280]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.224224, -7.6861997, -11.240167)
 mesh = SubResource("ArrayMesh_ow1a7")
+script = ExtResource("16_5mev5")
 
 [node name="LibSM64StaticSurfacesHandler" type="Node" parent="." unique_id=1787201020]
 unique_name_in_owner = true
@@ -409,20 +481,21 @@ unique_name_in_owner = true
 script = ExtResource("22_qnc5p")
 
 [node name="FinalLibSM64MarioLoc" type="Marker3D" parent="." unique_id=1408477677]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.830746, -10.360467, 69.338745)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -11.830746, -10.360467, 69.338745)
+
+[node name="DeathLibSM64MarioLoc" type="Marker3D" parent="." unique_id=386056381]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 4.729, 10.120104)
 
 [node name="LevelGlobals" type="Node" parent="." unique_id=676943002]
 unique_name_in_owner = true
 script = ExtResource("37_fedet")
 no_music = true
 
-[node name="castleSCALEVERTEX" parent="." unique_id=1251985261 instance=ExtResource("23_rd3vv")]
-
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=103853270 groups=["libsm64_surface_objects"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.855957, -20.105824, 1.1669208)
-visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.855957, -18.65, 1.1669208)
 mesh = SubResource("BoxMesh_jov5m")
 script = ExtResource("20_x1kpf")
+WARP_NODE_B = ExtResource("21_c33au")
 scene_warp = true
 
 [node name="LibSM64SurfacePropertiesComponent" type="Node" parent="MeshInstance3D" unique_id=533899980]
@@ -430,10 +503,19 @@ script = ExtResource("20_woacw")
 surface_properties = SubResource("LibSM64SurfaceProperties_pxfdq")
 metadata/_custom_type_script = "uid://bl0pfpmowxtu1"
 
+[node name="NoOOB" type="MeshInstance3D" parent="." unique_id=1938114767 groups=["libsm64_surface_objects"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.040195, -28.881992, -36.72917)
+mesh = SubResource("BoxMesh_bpq0s")
+
 [node name="Node3D" parent="." unique_id=1414896338 instance=ExtResource("21_kl2pj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77071714, -4.8932304, -9.681407)
-castle_door = false
-double_star_door = true
+full_game_required = false
+destination_scene = "uid://brlfx5hwbggvr"
+
+[node name="Node3D2" parent="." unique_id=1054641365 instance=ExtResource("21_kl2pj")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.77071714, -4.8932304, -9.691443)
+full_game_required = false
+destination_scene = "uid://brlfx5hwbggvr"
 
 [node name="MeshInstance3D2" type="CSGBox3D" parent="." unique_id=1275047006]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.61409, 2.5715027, -23.274693)
@@ -449,10 +531,331 @@ material = SubResource("StandardMaterial3D_x1kpf")
 
 [node name="CSGBakedMeshInstance3D" type="MeshInstance3D" parent="." unique_id=1260558988]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.61409, 2.5715027, -23.274693)
+visible = false
 mesh = SubResource("ArrayMesh_x1kpf")
 
 [node name="yoshi_egg" parent="." unique_id=2119096712 instance=ExtResource("23_wmw5l")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.580475, -6.5761843, -16.697245)
+visible = false
+
+[node name="Objects" type="Node3D" parent="." unique_id=1195591119]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -21.459988, 0)
+
+[node name="0x0_Warp_(Level_Exit,_Restore_Life)" type="Node3D" parent="Objects" unique_id=1403014096]
+transform = Transform3D(-1, -8.742278e-08, 0, 8.742278e-08, -1, 0, 0, 0, 1, 0, -17.1, -9)
+
+[node name="0x0_Warp_(Mario_Start_3)" type="Node3D" parent="Objects" unique_id=371139161]
+transform = Transform3D(-1, -8.742278e-08, 0, 8.742278e-08, -1, 0, 0, 0, 1, -13.28, 46.64, -2.6)
+
+[node name="0x0_Warp_Hole" type="Node3D" parent="Objects" unique_id=1233278468]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.79, -20.25, 8.15)
+
+[node name="0x0_Warp_(Level_Exit,_From_Hole)" type="Node3D" parent="Objects" unique_id=952957262]
+transform = Transform3D(-1, -8.742278e-08, 0, 8.742278e-08, -1, 0, 0, 0, 1, -33.79, -20.25, 5)
+
+[node name="0x0_Warp_(Mario_Start_in_water)" type="Node3D" parent="Objects" unique_id=196816623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.989998, -58.16, 11.99)
+
+[node name="0x0_Warp_(Level_Exit)" type="Node3D" parent="Objects" unique_id=1746861037]
+transform = Transform3D(-1, -8.742278e-08, 0, 8.742278e-08, -1, 0, 0, 0, 1, -33.79, -20.25, 5)
+
+[node name="0x0_Warp_(Mario_Start_2)" type="Node3D" parent="Objects" unique_id=683525364]
+transform = Transform3D(-0.7071068, -0.7071067, 0, 0.7071067, -0.7071068, 0, 0, 0, 1, 54.079998, 36.37, -45)
+
+[node name="0x0_Warp_(Mario_Start_2)2" type="Node3D" parent="Objects" unique_id=534620185]
+transform = Transform3D(-0.6427875, -0.76604456, 0, 0.76604456, -0.6427875, 0, 0, 0, 1, -69.01, -65.09, -23.76)
+
+[node name="0x0_Warp_(Mario_Start_in_water)2" type="Node3D" parent="Objects" unique_id=1620990581]
+transform = Transform3D(-0.8660254, -0.49999997, 0, 0.49999997, -0.8660254, 0, 0, 0, 1, 49.969997, 22.58, 12.5)
+
+[node name="0x0_Waterfall_ambient_sounds" type="Node3D" parent="Objects" unique_id=478820898]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.12, -59.37, -1)
+
+[node name="0x0_Bird_ambient_sounds" type="Node3D" parent="Objects" unique_id=308593896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.299995, 8.73, -15)
+
+[node name="0x0_Bird_ambient_sounds2" type="Node3D" parent="Objects" unique_id=336489533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.79999995, 50.039997, -15)
+
+[node name="0x0_Bird_ambient_sounds3" type="Node3D" parent="Objects" unique_id=1998695115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.31, -29.89, -15)
+
+[node name="0x0_Cricket_ambient_sounds" type="Node3D" parent="Objects" unique_id=219731470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.299995, -59.37, -15)
+
+[node name="0x36_Moat_Grills" type="Node3D" parent="Objects" unique_id=536112929]
+
+[node name="0x0_Unknown_CG" type="Node3D" parent="Objects" unique_id=1747392333]
+
+[node name="0x8E_Water_Mist" type="Node3D" parent="Objects" unique_id=1871851203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.78, -56.899998, 7.87)
+
+[node name="0x8E_Water_Mist2" type="Node3D" parent="Objects" unique_id=1074951632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.96, -55.48, 7.87)
+
+[node name="0x8E_Water_Mist3" type="Node3D" parent="Objects" unique_id=228328909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.14, -54.059998, 7.87)
+
+[node name="0x8E_Water_Mist4" type="Node3D" parent="Objects" unique_id=2129424101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.12, -52.19, 7.87)
+
+[node name="0x8E_Water_Mist5" type="Node3D" parent="Objects" unique_id=829568297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.11, -50.329998, 7.87)
+
+[node name="0x8E_Water_Mist6" type="Node3D" parent="Objects" unique_id=476613285]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.19, -48.95, 7.87)
+
+[node name="0x8E_Water_Mist7" type="Node3D" parent="Objects" unique_id=321432904]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.27, -47.57, 7.87)
+
+[node name="0x8E_Water_Mist8" type="Node3D" parent="Objects" unique_id=77071626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.86, -47.329998, 7.87)
+
+[node name="0x8E_Water_Mist9" type="Node3D" parent="Objects" unique_id=989649905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.449997, -47.1, 7.87)
+
+[node name="0x0_Fish_2" type="Node3D" parent="Objects" unique_id=1525293028]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.23, 16.67, 9.75)
+
+[node name="0x54_Bird_Flock" type="Node3D" parent="Objects" unique_id=967560695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.69, 32.21, -8.5)
+
+[node name="0x54_Bird_Flock2" type="Node3D" parent="Objects" unique_id=213242346]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.11, 4.33, -7.4199996)
+
+[node name="0x54_Bird_Flock3" type="Node3D" parent="Objects" unique_id=106347174]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.739998, -11.139999, -9.13)
+
+[node name="0x0_Warp_(Mario_Start_4)" type="Node3D" parent="Objects" unique_id=23091584]
+transform = Transform3D(-1, -8.742278e-08, 0, 8.742278e-08, -1, 0, 0, 0, 1, -13.28, 46.64, -2.6)
+
+[node name="0x38_Cannon_Grill_(Hidden,_120_stars)" type="Node3D" parent="Objects" unique_id=1341042402]
+
+[node name="0x66_Lakitu_Cam" type="Node3D" parent="Objects" unique_id=612046487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, -30.15, -8.03)
+
+[node name="0x37_Castle_Flag" type="Node3D" parent="Objects" unique_id=752745622]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.13, -30.109999, -33.48)
+
+[node name="0x37_Castle_Flag2" type="Node3D" parent="Objects" unique_id=1778831917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.13, -30.109999, -33.48)
+
+[node name="0x37_Castle_Flag3" type="Node3D" parent="Objects" unique_id=603484030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.35, -66.47, -33.48)
+
+[node name="0x37_Castle_Flag4" type="Node3D" parent="Objects" unique_id=2141674544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.35, -66.47, -33.48)
+
+[node name="0xBB_Butterfly" type="Node3D" parent="Objects" unique_id=2006759136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.079998, 44, -4.06)
+
+[node name="0xBB_Butterfly2" type="Node3D" parent="Objects" unique_id=855242550]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.079998, 45, -4.06)
+
+[node name="0xBB_Butterfly3" type="Node3D" parent="Objects" unique_id=1307315984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.079998, 41, -4.06)
+
+[node name="0xBB_Butterfly4" type="Node3D" parent="Objects" unique_id=1871312505]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.03, -26.21, -4.73)
+
+[node name="0xBB_Butterfly5" type="Node3D" parent="Objects" unique_id=1247441220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.03, -23.21, -4.73)
+
+[node name="0xBB_Butterfly6" type="Node3D" parent="Objects" unique_id=2091292929]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.43, -6.17, -4.61)
+
+[node name="0xBB_Butterfly7" type="Node3D" parent="Objects" unique_id=835596340]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.43, -6.17, -4.61)
+
+[node name="0xBB_Butterfly8" type="Node3D" parent="Objects" unique_id=1833123907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.73, -57.219997, -7.75)
+
+[node name="0xBB_Butterfly9" type="Node3D" parent="Objects" unique_id=2080394280]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.73, -56.219997, -7.75)
+
+[node name="0xBB_Butterfly10" type="Node3D" parent="Objects" unique_id=1743787123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.73, -53.219997, -7.75)
+
+[node name="0xBB_Butterfly11" type="Node3D" parent="Objects" unique_id=18593863]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.04, 31.96, -3.26)
+
+[node name="0xBB_Butterfly12" type="Node3D" parent="Objects" unique_id=829739790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.04, 32.96, -3.26)
+
+[node name="0x55_Yoshi" type="Node3D" parent="Objects" unique_id=1110323880]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -56.25, -31.74)
+
+[node name="0x7C_Wooden_Signpost" type="Node3D" parent="Objects" unique_id=504064445]
+transform = Transform3D(-0.14673041, -0.9891765, 0, 0.9891765, -0.14673041, 0, 0, 0, 1, 52.879997, -8, -7.22)
+
+[node name="0x7C_Wooden_Signpost2" type="Node3D" parent="Objects" unique_id=1151093317]
+transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 17.4, 25, -0.35)
+
+[node name="0x7C_Wooden_Signpost3" type="Node3D" parent="Objects" unique_id=1590323743]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.66, 35.03, -2.6)
+
+[node name="0x7C_Wooden_Signpost4" type="Node3D" parent="Objects" unique_id=682346847]
+transform = Transform3D(0.1467305, 0.9891765, 0, -0.9891765, 0.1467305, 0, 0, 0, 1, -46.66, 9.22, -2.6)
+
+[node name="0x0_1-up_Mushroom_(Hidden_in_tree_or_pole)" type="Node3D" parent="Objects" unique_id=235416040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.699997, -21.449999, -9.75)
+
+[node name="0xD4_1-up_Mushroom" type="Node3D" parent="Objects" unique_id=379200266]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, -50, -31.8)
+
+[node name="0xD4_1-up_Mushroom2" type="Node3D" parent="Objects" unique_id=681874121]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -52, -31.8)
+
+[node name="0xD4_1-up_Mushroom3" type="Node3D" parent="Objects" unique_id=1737573950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, -50, -31.8)
+
+[node name="0x89_[!]_Box" type="Node3D" parent="Objects" unique_id=275656375]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, -56.46, -34.76)
+
+[node name="0x0_Hidden_1-up_Trigger" type="Node3D" parent="Objects" unique_id=193269553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5, -5.35)
+
+[node name="0x0_Hidden_1-up_Trigger2" type="Node3D" parent="Objects" unique_id=105711920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -17.74, -5.35)
+
+[node name="0xD4_1-up_Mushroom_(hidden)" type="Node3D" parent="Objects" unique_id=1659803922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -11.7, -5.1)
+
+[node name="0x74_Yellow_Coin_(for_triggers?)" type="Node3D" parent="Objects" unique_id=533847449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -17.74, -5.4)
+
+[node name="0x74_Yellow_Coin_(for_triggers?)2" type="Node3D" parent="Objects" unique_id=1218308523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5, -5.4)
+
+[node name="0x80_Cannon_(Opened)" type="Node3D" parent="Objects" unique_id=367773455]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.84, 19.609999, -0.7)
+
+[node name="0xBB_Butterfly_(Spawn_1-up?)" type="Node3D" parent="Objects" unique_id=662903541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.399998, 3.1999998, -2.95)
+
+[node name="0xBB_Butterfly_(Spawn_1-up?)2" type="Node3D" parent="Objects" unique_id=1876692317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.3, -37.6, -7.1)
+
+[node name="0x3_Castle_Tower" type="Node3D" parent="Objects" unique_id=2114052359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -39.239998, -28.67)
+
+[node name="0x17_Bubbly_Tree" type="Node3D" parent="Objects" unique_id=1998033367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.33, 18.81, -7.1099997)
+
+[node name="0x17_Bubbly_Tree2" type="Node3D" parent="Objects" unique_id=539075328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.199997, 34.579998, -4.68)
+
+[node name="0x17_Bubbly_Tree3" type="Node3D" parent="Objects" unique_id=1235282335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.69, 32.21, -3.5)
+
+[node name="0x17_Bubbly_Tree4" type="Node3D" parent="Objects" unique_id=133946102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.66, 26.26, -4.38)
+
+[node name="0x17_Bubbly_Tree5" type="Node3D" parent="Objects" unique_id=174651921]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 28.68, -4.0099998)
+
+[node name="0x17_Bubbly_Tree6" type="Node3D" parent="Objects" unique_id=1900275931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.989998, -16.8, -4.94)
+
+[node name="0x17_Bubbly_Tree7" type="Node3D" parent="Objects" unique_id=253566362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6699996, 25.98, -4.98)
+
+[node name="0x17_Bubbly_Tree8" type="Node3D" parent="Objects" unique_id=2054132402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.759999, 32.8, -1.89)
+
+[node name="0x17_Bubbly_Tree9" type="Node3D" parent="Objects" unique_id=230630058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.529999, 4.69, -2.06)
+
+[node name="0x17_Bubbly_Tree10" type="Node3D" parent="Objects" unique_id=1960601831]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.78, 1.67, -2.19)
+
+[node name="0x17_Bubbly_Tree11" type="Node3D" parent="Objects" unique_id=3333967]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.1, 14.11, -2.6)
+
+[node name="0x17_Bubbly_Tree12" type="Node3D" parent="Objects" unique_id=244602133]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.57, -32.59, -5.2799997)
+
+[node name="0x17_Bubbly_Tree13" type="Node3D" parent="Objects" unique_id=1711102523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.68, -44.53, -6.98)
+
+[node name="0x17_Bubbly_Tree14" type="Node3D" parent="Objects" unique_id=1362142224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.08, -53.14, -8.69)
+
+[node name="0x17_Bubbly_Tree15" type="Node3D" parent="Objects" unique_id=1267376420]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.11, 4.33, -3.4199998)
+
+[node name="0x17_Bubbly_Tree16" type="Node3D" parent="Objects" unique_id=982072540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.32, 19.77, -3.6499999)
+
+[node name="0x17_Bubbly_Tree17" type="Node3D" parent="Objects" unique_id=2089071575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.059998, -6.6099997, -3.6399999)
+
+[node name="0x17_Bubbly_Tree18" type="Node3D" parent="Objects" unique_id=273769881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.69, -21.449999, -4.02)
+
+[node name="0x17_Bubbly_Tree19" type="Node3D" parent="Objects" unique_id=2040664382]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, -26.269999, -4.4)
+
+[node name="0x17_Bubbly_Tree20" type="Node3D" parent="Objects" unique_id=684587490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.189999, 11.57, -2.6799998)
+
+[node name="0x17_Bubbly_Tree21" type="Node3D" parent="Objects" unique_id=1939253083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.57, -34.469997, -5.17)
+
+[node name="0x17_Bubbly_Tree22" type="Node3D" parent="Objects" unique_id=327276010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.21, 14.679999, -6.33)
+
+[node name="0x17_Bubbly_Tree23" type="Node3D" parent="Objects" unique_id=2058331466]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.09, 30.08, -6.1299996)
+
+[node name="0x17_Bubbly_Tree24" type="Node3D" parent="Objects" unique_id=1576843723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.739998, -11.139999, -4.13)
+
+[node name="0x17_Bubbly_Tree25" type="Node3D" parent="Objects" unique_id=1158295378]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.539997, -28.46, -5.2599998)
+
+[node name="0x17_Bubbly_Tree26" type="Node3D" parent="Objects" unique_id=624636451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.039997, 8.11, -2.96)
+
+[node name="0x29_Door_(Metal)" type="Node3D" parent="Objects" unique_id=254979753]
+transform = Transform3D(-0.7071068, -0.7071067, 0, 0.7071067, -0.7071068, 0, 0, 0, 1, 32.92, -29.31, 5.1099997)
+
+[node name="0x26_Door_(Castle)" type="Node3D" parent="Objects" unique_id=395304656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, -31.55, -8.03)
+
+[node name="0x26_Door_(Castle)2" type="Node3D" parent="Objects" unique_id=776631016]
+transform = Transform3D(-1, -8.742278e-08, 0, 8.742278e-08, -1, 0, 0, 0, 1, 0.77, -31.55, -8.03)
+
+[node name="Node3D4" parent="." unique_id=2016479317 instance=ExtResource("21_kl2pj")]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 34.265335, -18.035213, -8.123687)
+castle_door = false
+metal_door = true
+destination_scene = "uid://brlfx5hwbggvr"
+
+[node name="VCUTMDeath" type="Marker3D" parent="." unique_id=773931475]
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -33.79, -5, -20.25)
+
+[node name="VCUTMSuccess" type="Marker3D" parent="." unique_id=1176830008]
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -33.79, -5, -20.25)
+
+[node name="VCUTMFall" type="Marker3D" parent="." unique_id=275082553]
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -37.99, -11.99, -58.16)
+
+[node name="Mesh12" type="MeshInstance3D" parent="." unique_id=1649941519 groups=["libsm64_static_surfaces"]]
+transform = Transform3D(0.018, 0, 0, 0, 0.01, 0, 0, 0, 0.01, 0.70749474, -11.2624855, -10.56809)
+mesh = SubResource("ArrayMesh_edl7e")
+
+[node name="MoatGrates" parent="." unique_id=842450271 instance=ExtResource("26_edl7e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5954895, -12.537934, 21.479237)
+
+[node name="CannonGrate" parent="." unique_id=37982176 instance=ExtResource("27_edl7e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6274166, -12.878796, 21.373274)
+
+[node name="castleSCALEVERTEX" parent="." unique_id=1251985261 instance=ExtResource("23_rd3vv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8358469, -12.865334, 21.603197)
+
+[node name="Marker3D" type="Marker3D" parent="." unique_id=773365488]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -11.830746, -10.412609, 69.338745)
 
 [connection signal="tree_exiting" from="." to="." method="_on_tree_exiting"]
 [connection signal="pressed" from="Interface/CanvasLayer/PauseMenuPanel/Panel/Button" to="Interface/CanvasLayer" method="_on_button_pressed"]

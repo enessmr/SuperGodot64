@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://dv82ngypkwysc"]
+
+[ext_resource type="PackedScene" uid="uid://b2ond8sqekcx8" path="res://models/chain_chomp.glb" id="1_m1f5r"]
+
+[node name="chain_chomp" unique_id=215293147 instance=ExtResource("1_m1f5r")]
+
+[node name="ArmatureObj" parent="." index="0" unique_id=962907805]
+transform = Transform3D(0.4, 0, 0, 0, -0.4, 6.039832e-08, 0, -6.039832e-08, -0.4, 0, 0, 0)
+
+[node name="Skeleton3D" parent="ArmatureObj" index="0" unique_id=403731480]
+bones/2/rotation = Quaternion(0, 0.7070729, 0, 0.70714074)
+bones/3/rotation = Quaternion(5.593282e-13, -1.1187751e-14, -0.96375054, 0.26680502)
+bones/4/rotation = Quaternion(5.593282e-13, -1.1187751e-14, -0.96375054, 0.26680502)
+bones/5/rotation = Quaternion(0, 0.7070729, 0, 0.70714074)
+bones/6/rotation = Quaternion(4.1667107e-13, -5.6766024e-14, 0.9800491, 0.19875619)
+bones/7/rotation = Quaternion(4.1667107e-13, -5.6766024e-14, 0.9800491, 0.19875619)
+bones/8/rotation = Quaternion(4.1667107e-13, -5.6766024e-14, 0.9800491, 0.19875619)

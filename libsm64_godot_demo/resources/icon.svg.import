@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0ipccf6g5cxx"
-path.s3tc="res://.godot/imported/icon.svg-869e040969f016cf7f1c09a680e2b9f8.s3tc.ctex"
+path="res://.godot/imported/icon.svg-869e040969f016cf7f1c09a680e2b9f8.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://libsm64_godot_demo/resources/icon.svg"
-dest_files=["res://.godot/imported/icon.svg-869e040969f016cf7f1c09a680e2b9f8.s3tc.ctex"]
+dest_files=["res://.godot/imported/icon.svg-869e040969f016cf7f1c09a680e2b9f8.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

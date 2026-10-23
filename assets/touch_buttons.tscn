@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://touch_buttons_ui"]
+
+[node name="CanvasLayer" type="CanvasLayer" layer=5]
+	# Button A - red
+	[node name="A" type="Control" parent="."]
+		anchors_preset = 11
+		anchor_right = 1
+		anchor_bottom = 1
+		offset_left = -60
+		offset_top = -40
+		offset_right = 0
+		offset_bottom = 0
+		layout_mode = 0
+		rect_size = Vector2(48, 48)
+		modulate = Color(1, 0.2, 0.2, 0.8)
+
+	# Button B - blue
+	[node name="B" type="Control" parent="."]
+		anchors_preset = 11
+		anchor_right = 1
+		anchor_bottom = 1
+		offset_left = -10
+		offset_top = -40
+		offset_right = 0
+		offset_bottom = 0
+		layout_mode = 0
+		rect_size = Vector2(48, 48)
+		modulate = Color(0.2, 0.2, 1, 0.8)
+
+	# Start button - orange
+	[node name="Start" type="Control" parent="."]
+		anchors_preset = 11
+		anchor_right = 1
+		anchor_bottom = 1
+		offset_left = -160
+		offset_top = -40
+		offset_right = 0
+		offset_bottom = 0
+		layout_mode = 0
+		rect_size = Vector2(48, 48)
+		modulate = Color(1, 0.8, 0.2, 0.8)

@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://touch_joystick_ui"]
+
+[node name="CanvasLayer" type="CanvasLayer" layer=5]
+	[node name="base" type="Control" parent="."]
+		anchors_preset = 5
+		offset_left = -40
+		offset_top = -40
+		offset_right = 40
+		offset_bottom = 40
+		layout_mode = 0
+		size = Vector2(80, 80)
+		modulate = Color(0.2, 0.6, 1, 0.5)
+
+	[node name="knob" type="Control" parent="base"]
+		anchors_preset = 5
+		offset_left = -16
+		offset_top = -16
+		offset_right = 16
+		offset_bottom = 16
+		layout_mode = 0
+		size = Vector2(32, 32)
+		modulate = Color(0.2, 0.7, 1, 1)

@@ -22,5 +22,5 @@ visible = false
 light_energy = 0.0
 omni_range = 0.003
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." index="3" unique_id=1024834489 groups=["libsm64_surface_objects"]]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." index="3" unique_id=1024834489]
 mesh = SubResource("BoxMesh_opjb7")

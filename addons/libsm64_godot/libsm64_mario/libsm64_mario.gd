@@ -6,6 +6,8 @@ extends Node3D
 const FULL_HEALTH = 0x0880
 const HEALTH_WEDGE = 0x0100
 
+signal simulation_tick_completed
+
 signal action_changed(action: LibSM64.ActionFlags)
 signal flags_changed(flags: LibSM64.MarioFlags)
 signal particle_flags_changed(particle_flags: LibSM64.ParticleFlags)
@@ -16,6 +18,19 @@ var vanish_cap: bool = false
 
 @export var camera: Node3D
 @export var interpolate: bool = true
+@export var spawn_in_air := true
+## Override the hand geometry, or let Mario's action choose it automatically.
+@export_enum("Automatic:-1", "Fists:0", "Open:1", "Peace Sign:2", "Holding Cap:3", "Holding Wing Cap:4", "Right Open:5")
+var hand_state: int = -1:
+	set(value):
+		if value < -1 or value > 5:
+			return
+		hand_state = value
+		_hand_pose_changed = true
+		if _id >= 0 and LibSM64.has_method("set_mario_hand_state"):
+			LibSM64.call("set_mario_hand_state", _id, hand_state)
+
+var _hand_pose_changed := false
 ## Local-space offset applied to the LibSM64 collision/render position.
 ## Visual node remains at the raw SM64 position; use for riding-shell support.
 var collision_position_offset: Vector3 = Vector3.ZERO
@@ -53,6 +68,9 @@ var action: LibSM64.ActionFlags:
 
 		LibSM64.set_mario_action(_id, value)
 		_action = value
+		if _mario_interpolator.mario_state_current != null:
+			_mario_interpolator.mario_state_current.action = value
+			_mario_interpolator.mario_state_previous.action = value
 
 var coin_count: int = 0
 signal coins_changed
@@ -64,30 +82,31 @@ func add_coins(amount: int) -> void:
 func get_save_coin_count() -> int:
 	return clampi(coin_count, 0, 255)
 
-var lives: int = 4
+# Lives belong to the running game, not to a scene's Mario instance.
+var lives: int:
+	get:
+		var globals := _session_globals()
+		return int(globals.session_lives) if globals != null else _lives_without_session
+	set(value):
+		_lives_without_session = clampi(value, -127, 100)
+		var globals := _session_globals()
+		if globals != null:
+			globals.session_lives = _lives_without_session
+
+var _lives_without_session := 4
+
+func _session_globals() -> Node:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.root.get_node_or_null("CustomGlobals") if tree != null else null
 
 func add_lives(amount: int) -> void:
-	var amountie: int = 0
-
-	while amountie < amount:
-		if lives >= 100:
-			return
-
-		lives = clampi(lives + 1, -127, 100)
-		lives_changed.emit()
-		amountie += 1
+	lives += maxi(amount, 0)
+	lives_changed.emit()
 
 func remove_lives(amount: int) -> void:
-	var amountie: int = 0
+	lives -= maxi(amount, 0)
+	lives_changed.emit()
 
-	while amountie < amount:
-		if lives <= 0 && lives > -1:
-			get_tree().change_scene_to_packed(preload("res://assets/file_select/game_over.tscn"))
-
-		lives = clampi(lives - 1, 0, 100)
-		lives_changed.emit()
-		amountie += 1
-		
 signal lives_changed
 
 var action_name: StringName:
@@ -135,6 +154,8 @@ var flags: LibSM64.MarioFlags:
 		if _id < 0:
 			return
 
+		if (value & LibSM64.MARIO_SPECIAL_CAPS) != 0:
+			value |= LibSM64.MARIO_NORMAL_CAP
 		LibSM64.set_mario_state(_id, value)
 		_flags = value
 
@@ -288,35 +309,35 @@ var _mario_interpolator := LibSM64MarioInterpolator.new()
 
 var _default_material := preload(
 	"res://addons/libsm64_godot/libsm64_mario/libsm64_mario_default_material.tres"
-) as StandardMaterial3D
+).duplicate(true) as StandardMaterial3D
 
 var _vanish_material := preload(
 	"res://addons/libsm64_godot/libsm64_mario/libsm64_mario_vanish_material.tres"
-) as StandardMaterial3D
+).duplicate(true) as StandardMaterial3D
 
 var _metal_material := preload(
 	"res://addons/libsm64_godot/libsm64_mario/libsm64_mario_metal_material.tres"
-) as StandardMaterial3D
+).duplicate(true) as StandardMaterial3D
 
 var _wing_material := preload(
 	"res://addons/libsm64_godot/libsm64_mario/libsm64_mario_wing_material.tres"
-) as StandardMaterial3D
+).duplicate(true) as StandardMaterial3D
 
 var _metal_wing_material := preload(
 	"res://addons/libsm64_godot/libsm64_mario/libsm64_mario_metal_wing_material.tres"
-) as StandardMaterial3D
+).duplicate(true) as StandardMaterial3D
 
 var _metal_wing_vanish_material := preload(
 	"res://addons/libsm64_godot/libsm64_mario/libsm64_mario_metal_vanish_wing_material.tres"
-) as StandardMaterial3D
+).duplicate(true) as StandardMaterial3D
 
 var _wing_vanish_material := preload(
 	"res://addons/libsm64_godot/libsm64_mario/libsm64_mario_vanish_wing_material.tres"
-) as StandardMaterial3D
+).duplicate(true) as StandardMaterial3D
 
 var _metal_vanish_material := preload(
 	"res://addons/libsm64_godot/libsm64_mario/libsm64_mario_vanish_metal_material.tres"
-) as StandardMaterial3D
+).duplicate(true) as StandardMaterial3D
 
 
 var _physics_time_since_last_tick: float = 0.0
@@ -332,21 +353,35 @@ enum PlayMode {
 
 var play_mode := PlayMode.NORMAL
 
+## Optional owner of movement at the native 30 Hz tick (for fake pole climbing).
+var external_motion_controller: Node
+
 
 # ============================================================
 # TEMPORARY STAR COLLECTION STATE
 # ============================================================
 
 var _collecting_star: bool = false
+var _cap_timer_ticks := 0
+var _visual_tick := 0
+var _alpha_multiplier := 1.0
+const CAP_FLICKER_FRAMES := 0x4444449249255555
 
 var stars_collected: int = 0
 
 
+var particle_system: SM64ParticleSystem
+
+
 func _ready() -> void:
+	# Mario's pose and mesh are interpolated manually from LibSM64's tick states.
+	# Disable Godot's second interpolation pass to avoid lag/jitter stacking.
+	PhysicsInterpolationSetting.apply_to(self, false)
 	_mesh_instance = MeshInstance3D.new()
 	add_child(_mesh_instance)
 
 	_mesh_instance.top_level = true
+	PhysicsInterpolationSetting.apply_to(_mesh_instance, false)
 	_mesh_instance.position = Vector3.ZERO
 	_mesh_instance.rotation = Vector3.ZERO
 
@@ -355,82 +390,61 @@ func _ready() -> void:
 	_mesh_instance.ignore_occlusion_culling = true
 	lives_changed.emit()
 
-	_vanish_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-	_vanish_material.albedo_color.a = 0.5
+	_configure_material_alpha()
+	particle_system = preload("res://assets/particles/sm64_particle_system.gd").new()
+	particle_system.name = "SM64Particles"
+	particle_system.mario = self
+	add_child(particle_system)
 
-	_metal_vanish_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-	_metal_vanish_material.albedo_color.a = 0.5
 
-	_metal_wing_vanish_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-	_metal_wing_vanish_material.albedo_color.a = 0.5
-
-	_wing_vanish_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-	_wing_vanish_material.albedo_color.a = 0.5
+func _configure_material_alpha() -> void:
+	var materials: Array[StandardMaterial3D] = [
+		_default_material, _vanish_material, _metal_material, _wing_material,
+		_metal_wing_material, _metal_wing_vanish_material,
+		_wing_vanish_material, _metal_vanish_material
+	]
+	for material in materials:
+		var is_vanish := material in [
+			_vanish_material, _metal_vanish_material,
+			_wing_vanish_material, _metal_wing_vanish_material
+		]
+		var alpha := _alpha_multiplier * (0.5 if is_vanish else 1.0)
+		var transparency := BaseMaterial3D.TRANSPARENCY_ALPHA_HASH if is_vanish or _alpha_multiplier < 1.0 else BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		material.transparency = transparency
+		material.albedo_color.a = alpha
+		if material.next_pass is BaseMaterial3D:
+			var texture_pass := material.next_pass as BaseMaterial3D
+			texture_pass.transparency = transparency
+			texture_pass.albedo_color.a = alpha
 
 
 func alpha_set(alpha_mario: float) -> void:
-	_default_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-	_default_material.albedo_color.a = alpha_mario
-
-	_vanish_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-	_vanish_material.albedo_color.a = alpha_mario
-
-	_metal_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-	_metal_material.albedo_color.a = alpha_mario
-
-	_wing_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-	_wing_material.albedo_color.a = alpha_mario
-
-	_metal_wing_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-	_metal_wing_material.albedo_color.a = alpha_mario
-
-	_metal_wing_vanish_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-	_metal_wing_vanish_material.albedo_color.a = alpha_mario
-
-	_wing_vanish_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-	_wing_vanish_material.albedo_color.a = alpha_mario
-
-	_metal_vanish_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-	_metal_vanish_material.albedo_color.a = alpha_mario
-
-	var materials: Array[BaseMaterial3D] = [
-		_default_material,
-		_vanish_material,
-		_metal_material,
-		_wing_material,
-		_metal_wing_material,
-		_metal_wing_vanish_material,
-		_wing_vanish_material,
-		_metal_vanish_material
-	]
-
-	for material: BaseMaterial3D in materials:
-		if material.next_pass is BaseMaterial3D:
-			var texture_pass: BaseMaterial3D = material.next_pass as BaseMaterial3D
-			texture_pass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-			texture_pass.albedo_color.a = alpha_mario
+	_alpha_multiplier = clampf(alpha_mario, 0.0, 1.0)
+	_configure_material_alpha()
 
 
 func alpha_reset() -> void:
-	var materials: Array[BaseMaterial3D] = [
-		_default_material,
-		_vanish_material,
-		_metal_material,
-		_wing_material,
-		_metal_wing_material,
-		_metal_wing_vanish_material,
-		_wing_vanish_material,
-		_metal_vanish_material
-	]
+	_alpha_multiplier = 1.0
+	_configure_material_alpha()
 
-	for material: BaseMaterial3D in materials:
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
-		material.albedo_color.a = 1.0
 
-		if material.next_pass is BaseMaterial3D:
-			var texture_pass: BaseMaterial3D = material.next_pass as BaseMaterial3D
-			texture_pass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
-			texture_pass.albedo_color.a = 1.0
+func _cap_flickers_normal() -> bool:
+	return _cap_timer_ticks > 0 and _cap_timer_ticks < 64 and (CAP_FLICKER_FRAMES & (1 << _cap_timer_ticks)) != 0
+
+
+func _advance_cap_timer(state_flags: int, state_action: int) -> void:
+	if (state_flags & LibSM64.MARIO_SPECIAL_CAPS) == 0:
+		_cap_timer_ticks = 0
+		return
+	# Also cover caps granted directly through the native API.
+	if _cap_timer_ticks == 0:
+		_cap_timer_ticks = 1800 if (state_flags & LibSM64.MARIO_WING_CAP) != 0 else 600
+	# Match mario.c: the final 60 ticks always run, even during dialogue.
+	if _cap_timer_ticks <= 60 or state_action not in [
+		LibSM64.ACT_READING_AUTOMATIC_DIALOG, LibSM64.ACT_READING_NPC_DIALOG,
+		LibSM64.ACT_READING_SIGN, LibSM64.ACT_IN_CANNON
+	]:
+		_cap_timer_ticks = maxi(0, _cap_timer_ticks - 1)
 
 
 func _process(delta: float) -> void:
@@ -462,7 +476,7 @@ func _calculate_lerp_t() -> float:
 		sm64_ticks_per_physics_tick
 	)
 
-	return sm64_tick_fraction + physics_fraction
+	return clampf(sm64_tick_fraction + physics_fraction, 0.0, 1.0)
 
 
 func _update_lerped_members_from_mario_state(lerp_t: float) -> void:
@@ -477,18 +491,18 @@ func _update_lerped_members_from_mario_state(lerp_t: float) -> void:
 	_velocity = mario_state.velocity
 	_forward_velocity = mario_state.forward_velocity
 
-	# Do not let libsm64 overwrite the manually controlled
-	# star-collection facing direction.
-	if not _collecting_star:
-		_face_angle = mario_state.face_angle
+	_face_angle = mario_state.face_angle
 
 	_invincibility_time = mario_state.invincibility_time
 
 signal stars_changed
+signal stars_loaded
 
 func _update_mesh(lerp_t: float) -> void:
 	var material: StandardMaterial3D
 	var caps := _flags & LibSM64.MARIO_SPECIAL_CAPS
+	if (caps & LibSM64.MARIO_VANISH_CAP) != 0 and _cap_flickers_normal():
+		caps = 0
 
 	if caps == (LibSM64.MARIO_METAL_CAP | LibSM64.MARIO_WING_CAP):
 		material = _metal_wing_material
@@ -524,23 +538,13 @@ func _update_mesh(lerp_t: float) -> void:
 	else:
 		material = _default_material
 
-	var cap_time: float = 0.0
-	var mario_state: Variant = _mario_interpolator.mario_state_current
-	if mario_state is Dictionary:
-		cap_time = float(mario_state.get("cap_time", 0.0))
-	elif mario_state != null:
-		var state_cap_time: Variant = mario_state.get("cap_time")
-		if state_cap_time != null:
-			cap_time = float(state_cap_time)
-
-	# Preserve the selected material through the entire cap timer. If the
-	# vanish cap is expiring, flicker the whole Mario mesh by toggling its
-	# visibility rather than swapping out a combined-cap material.
 	var final_material: StandardMaterial3D = material
-	_mesh_instance.visible = true
-	if (caps & LibSM64.MARIO_VANISH_CAP) != 0 and cap_time > 0.0 and cap_time <= 2.0:
-		_mesh_instance.visible = int(Time.get_ticks_msec() / 80.0) % 2 == 0
+	var state := _mario_interpolator.mario_state_current
+	_mesh_instance.visible = state == null or int(round(state.invincibility_time / LibSM64.tick_delta_time)) < 3 or (_visual_tick & 1) == 0
 
+	# A newly created Mario can render before its first simulation tick.
+	if _mario_interpolator.array_mesh_triangles_current.size() != ArrayMesh.ARRAY_MAX:
+		return
 	var array_mesh_triangles: Array
 
 	if interpolate:
@@ -556,6 +560,25 @@ func _update_mesh(lerp_t: float) -> void:
 		not array_mesh_triangles.is_empty()
 		and not array_mesh_triangles[ArrayMesh.ARRAY_VERTEX].is_empty()
 	):
+		var visual_state: LibSM64MarioState = (
+			_mario_interpolator.interpolate_mario_state(lerp_t)
+			if interpolate
+			else _mario_interpolator.mario_state_current
+		)
+		# The native star exit action turns Mario's rendered model away from
+		# the entrance while he falls. Course exits already set the desired
+		# marker-facing yaw, so remove that cutscene-only half turn visually.
+		if visual_state.action == LibSM64.ACT_FALLING_EXIT_AIRBORNE:
+			var rotation := Basis(Vector3.UP, PI)
+			var vertices: PackedVector3Array = array_mesh_triangles[Mesh.ARRAY_VERTEX]
+			var normals: PackedVector3Array = array_mesh_triangles[Mesh.ARRAY_NORMAL]
+			for i in vertices.size():
+				vertices[i] = visual_state.position + rotation * (vertices[i] - visual_state.position)
+			for i in normals.size():
+				normals[i] = rotation * normals[i]
+			array_mesh_triangles[Mesh.ARRAY_VERTEX] = vertices
+			array_mesh_triangles[Mesh.ARRAY_NORMAL] = normals
+
 		_mesh.clear_surfaces()
 
 		_mesh.add_surface_from_arrays(
@@ -579,6 +602,8 @@ func _physics_process(delta: float) -> void:
 	if play_mode == PlayMode.FRAME_ADVANCE:
 		_update_collision_position_offset()
 		_tick()
+		if not is_inside_tree() or _id < 0:
+			return
 		_update_non_lerped_members_from_mario_state()
 
 		play_mode = PlayMode.PAUSED
@@ -593,6 +618,8 @@ func _physics_process(delta: float) -> void:
 
 	while _physics_time_since_last_tick >= LibSM64.tick_delta_time:
 		_tick()
+		if not is_inside_tree() or _id < 0:
+			return
 
 		_physics_time_since_last_tick -= LibSM64.tick_delta_time
 
@@ -695,6 +722,7 @@ func toggle_pause() -> void:
 
 
 func _update_non_lerped_members_from_mario_state() -> void:
+	var previous_action := _action
 	_set_visual_position_from_state(_mario_interpolator.mario_state_current.position)
 	_health = _mario_interpolator.mario_state_current.health
 	_action = _mario_interpolator.mario_state_current.action
@@ -702,9 +730,13 @@ func _update_non_lerped_members_from_mario_state() -> void:
 	_anim_frame = _mario_interpolator.mario_state_current.anim_frame
 	_flags = _mario_interpolator.mario_state_current.flags
 	_particle_flags = _mario_interpolator.mario_state_current.particle_flags
+	if previous_action in [LibSM64.ACT_DEATH_EXIT, LibSM64.ACT_UNUSED_DEATH_EXIT, LibSM64.ACT_FALLING_DEATH_EXIT, LibSM64.ACT_SPECIAL_DEATH_EXIT] and _action in [LibSM64.ACT_DEATH_EXIT_LAND, LibSM64.ACT_FREEFALL_LAND_STOP, LibSM64.ACT_HARD_BACKWARD_GROUND_KB]:
+		remove_lives(1)
 
 
 func create() -> void:
+	_cap_timer_ticks = 0
+	_visual_tick = 0
 	collision_position_offset = Vector3.ZERO
 	_last_collision_position_offset = Vector3.ZERO
 	if _id >= 0:
@@ -715,6 +747,8 @@ func create() -> void:
 	if _id < 0:
 		return
 
+	if LibSM64.has_method("set_mario_hand_state"):
+		LibSM64.call("set_mario_hand_state", _id, hand_state)
 	face_angle = global_rotation.y
 
 	_mario_interpolator.mario_state_current = LibSM64MarioState.new()
@@ -749,16 +783,40 @@ func create() -> void:
 	reset_interpolation()
 
 	_default_material.next_pass.albedo_texture = LibSM64Global.mario_texture
+	var saves := get_node_or_null("/root/SaveManager")
+	# Running a level directly skips file select, but an existing active slot
+	# still contains progress that must be loaded before the HUD renders.
+	if saves != null and saves.active_save.is_empty() and saves.file_exists(saves.active_slot):
+		saves.select_file(saves.active_slot)
+	if saves != null and not saves.active_save.is_empty():
+		load_star_count(int(saves.active_save.get("stars", 0)))
 	_wing_material.next_pass.albedo_texture = LibSM64Global.mario_texture
 	_metal_material.next_pass.albedo_texture = LibSM64Global.mario_texture
 	_vanish_material.next_pass.albedo_texture = LibSM64Global.mario_texture
-	_metal_wing_material.next_pass.albedo_texture = LibSM64Global.mario_texture
-	_metal_wing_vanish_material.next_pass.albedo_texture = LibSM64Global.mario_texture
+	_metal_wing_material.next_pass.albedo_texture = LibSM64Global.mario_metal_wing_texture
+	_metal_wing_vanish_material.next_pass.albedo_texture = LibSM64Global.mario_metal_wing_texture
 	_wing_vanish_material.next_pass.albedo_texture = LibSM64Global.mario_texture
 	_metal_vanish_material.next_pass.albedo_texture = LibSM64Global.mario_texture
+	if not spawn_in_air:
+		action = LibSM64.ACT_IDLE
+		velocity = Vector3.ZERO
+		forward_velocity = 0.0
+		var inputs := LibSM64MarioInputs.new()
+		inputs.cam_look = Vector2(0, 1)
+		var output := LibSM64.mario_tick(_id, inputs)
+		_mario_interpolator.mario_state_current = output[0]
+		_mario_interpolator.mario_state_previous = output[0]
+		_mario_interpolator.array_mesh_triangles_current = output[1]
+		_mario_interpolator.array_mesh_triangles_previous = output[1]
+		_update_non_lerped_members_from_mario_state()
+	var globals := get_node_or_null("/root/CustomGlobals")
+	if globals != null:
+		globals.apply_scene_entry.call_deferred(self)
 
 
 func delete() -> void:
+	if is_instance_valid(particle_system):
+		particle_system.clear()
 	if _id < 0:
 		return
 
@@ -767,7 +825,18 @@ func delete() -> void:
 	_id = -1
 
 
+## Apply contact displacement without resetting Mario's render interpolation.
+func push_by(displacement: Vector3) -> void:
+	if _id < 0 or _mario_interpolator.mario_state_current == null:
+		return
+	var position: Vector3 = _mario_interpolator.mario_state_current.position + displacement
+	LibSM64.set_mario_position(_id, position)
+	_mario_interpolator.mario_state_current.position = position
+
+
 func teleport(to_global_position: Vector3) -> void:
+	if is_instance_valid(particle_system):
+		particle_system.clear()
 	if _id < 0:
 		return
 
@@ -838,26 +907,9 @@ func heal(wedges: int) -> void:
 
 	LibSM64.mario_heal(_id, wedges)
 
-var _was_dead: bool = false
-
 func _is_mario_dead() -> bool:
-	match _action:
-		LibSM64.ACT_DEATH_EXIT:
-			return true
-		LibSM64.ACT_UNUSED_DEATH_EXIT:
-			return true
-		LibSM64.ACT_FALLING_DEATH_EXIT:
-			return true
-		LibSM64.ACT_SPECIAL_DEATH_EXIT:
-			return true
-	var is_dead: bool = _is_mario_dead()
-
-	if is_dead and not _was_dead:
-		remove_lives(1)
-
-	_was_dead = is_dead
-
-	return false
+	return _action in [LibSM64.ACT_DEATH_EXIT, LibSM64.ACT_UNUSED_DEATH_EXIT,
+		LibSM64.ACT_FALLING_DEATH_EXIT, LibSM64.ACT_SPECIAL_DEATH_EXIT]
 
 func kill() -> void:
 	if _id < 0:
@@ -866,26 +918,47 @@ func kill() -> void:
 	LibSM64.mario_kill(_id)
 
 
-func interact_cap(
+## Play a normal cap pickup, including its sounds and putting-on animation.
+func interact_cap(cap_flag: LibSM64.MarioFlags, cap_time: float = 0.0, play_music: bool = true) -> void:
+	_apply_cap(cap_flag, cap_time, play_music, false)
+
+
+## Equip a level's starting cap without pickup sounds or a pickup animation.
+func set_starting_cap(cap_flag: LibSM64.MarioFlags, cap_time: float = 0.0, play_music: bool = true) -> void:
+	_apply_cap(cap_flag, cap_time, play_music, true)
+
+
+func _apply_cap(
 	cap_flag: LibSM64.MarioFlags,
-	cap_time: float = 0.0,
-	play_music: bool = true
+	cap_time: float,
+	play_music: bool,
+	starting: bool
 ) -> void:
 	if _id < 0:
 		return
 
-	LibSM64.mario_interact_cap(
-		_id,
-		cap_flag,
-		cap_time,
-		play_music
-	)
+	# A cap pickup still applies its power and timer while riding; its music
+	# must not replace or queue behind the shell track.
+	var level_globals := get_tree().get_first_node_in_group("level_globals") as LevelGlobals
+	if is_instance_valid(level_globals) and level_globals.shell_riding_music_active:
+		play_music = false
+
+	if (cap_flag & LibSM64.MARIO_SPECIAL_CAPS) != 0:
+		flags = _flags | LibSM64.MARIO_NORMAL_CAP
+		var seconds := cap_time if cap_time > 0.0 else (60.0 if (cap_flag & LibSM64.MARIO_WING_CAP) != 0 else 20.0)
+		_cap_timer_ticks = maxi(_cap_timer_ticks, int(round(seconds / LibSM64.tick_delta_time)))
+
+	if starting:
+		LibSM64.mario_set_starting_cap(_id, cap_flag, cap_time, play_music)
+	else:
+		LibSM64.mario_interact_cap(_id, cap_flag, cap_time, play_music)
 
 
 func extend_cap(cap_time: float) -> void:
 	if _id < 0:
 		return
 
+	_cap_timer_ticks += int(round(cap_time / LibSM64.tick_delta_time))
 	LibSM64.mario_extend_cap(_id, cap_time)
 
 
@@ -926,8 +999,11 @@ func _make_mario_inputs() -> LibSM64MarioInputs:
 
 
 func _tick() -> void:
-	if _id < 0:
+	if _id < 0 or not is_inside_tree():
 		return
+	# yoshi.inc.c enables the native special triple jump for this game session.
+	if CustomGlobals.get_meta("special_triple_jump",false) and action == LibSM64.ACT_TRIPLE_JUMP:
+		action = LibSM64.ACT_SPECIAL_TRIPLE_JUMP
 
 	var mario_inputs: LibSM64MarioInputs = _make_mario_inputs()
 
@@ -939,13 +1015,31 @@ func _tick() -> void:
 		_mario_interpolator.array_mesh_triangles_current
 	)
 
-	var mario_tick_output: Array = LibSM64.mario_tick(
-		_id,
-		mario_inputs
-	)
+	var mario_tick_output: Array
+	if is_instance_valid(external_motion_controller):
+		mario_tick_output = external_motion_controller.tick_mario(mario_inputs)
+	else:
+		mario_tick_output = LibSM64.mario_tick(_id, mario_inputs)
 
 	_mario_interpolator.mario_state_current = mario_tick_output[0]
+	_visual_tick += 1
+	_advance_cap_timer(mario_tick_output[0].flags, mario_tick_output[0].action)
+	var level_globals := get_tree().get_first_node_in_group("level_globals") as LevelGlobals
+	if is_instance_valid(level_globals) and not _collecting_star:
+		level_globals.update_cap_music(_cap_timer_ticks, mario_tick_output[0].flags)
 	_mario_interpolator.array_mesh_triangles_current = mario_tick_output[1]
+
+	# Hand meshes have different topology. Keep the new pose for both
+	# endpoints, but preserve movement between their world-space positions.
+	if _hand_pose_changed:
+		var previous_mesh: Array = _mario_interpolator.array_mesh_triangles_current.duplicate()
+		var vertices: PackedVector3Array = previous_mesh[Mesh.ARRAY_VERTEX].duplicate()
+		var offset: Vector3 = _mario_interpolator.mario_state_previous.position - _mario_interpolator.mario_state_current.position
+		for i in vertices.size():
+			vertices[i] += offset
+		previous_mesh[Mesh.ARRAY_VERTEX] = vertices
+		_mario_interpolator.array_mesh_triangles_previous = previous_mesh
+		_hand_pose_changed = false
 
 	if _reset_interpolation_next_tick:
 		_mario_interpolator.mario_state_previous = (
@@ -957,6 +1051,21 @@ func _tick() -> void:
 		)
 
 		_reset_interpolation_next_tick = false
+
+	if is_instance_valid(particle_system):
+		var particle_state := _mario_interpolator.mario_state_current
+		particle_system.tick(particle_state.particle_flags, particle_state.position + collision_position_offset, particle_state.face_angle - PI / 2.0)
+	simulation_tick_completed.emit()
+	if not is_inside_tree() or _id < 0:
+		return
+	var globals := get_node_or_null("/root/CustomGlobals")
+	if globals == null:
+		return
+	globals.poll_native_warp(self)
+	if not is_inside_tree() or _id < 0:
+		return
+	if _mario_interpolator.mario_state_current.action == LibSM64.ACT_EXIT_LAND_SAVE_DIALOG:
+		globals.finish_course_star_exit(self)
 
 
 var _was_airborne: bool = false
@@ -1056,36 +1165,37 @@ func _is_mario_airborne() -> bool:
 	return false
 
 
-func collect_star() -> void:
-	if _id < 0:
-		return
-
-	if _collecting_star:
-		return
-
+## Start native star actions. The collectible owns its visual and scene exit.
+func collect_star(no_exit := false, course := 0, star := 1) -> bool:
+	if _id < 0 or _collecting_star:
+		return false
+	if not LibSM64.mario_collect_star(_id, no_exit, course, star):
+		return false
 	_collecting_star = true
-
-	while not _is_mario_airborne():
-		await get_tree().physics_frame
-
-	while _is_mario_airborne():
-		await get_tree().physics_frame
-
-	action = LibSM64.ACT_STAR_DANCE_EXIT
-
-	await get_tree().create_timer(0.7).timeout
-
-	_collecting_star = false
+	hand_state = -1
+	return true
 
 
-# ============================================================
-# NEW POWER STAR COLLECTION FUNCTION
-# ============================================================
-# Called by PowerStar3D when Mario touches a star.
-# The PowerStar3D script handles all the camera cutscene logic,
-# pausing Mario, and playing the sound effects.
-func _get_power_star(_star_id: int) -> void:
-	stars_collected += 1
+func load_star_count(count: int) -> void:
+	stars_collected = clampi(count, 0, 999)
+	stars_loaded.emit()
+	stars_changed.emit()
+
+
+func _get_power_star(star_id: int, coin_score := -1) -> void:
+	var saves := get_node_or_null("/root/SaveManager")
+	var globals := get_node_or_null("/root/CustomGlobals")
+	if saves == null or globals == null:
+		# The addon also runs in projects without this game's save autoloads.
+		stars_collected += 1
+		stars_changed.emit()
+		return
+	if coin_score < 0:
+		coin_score = get_save_coin_count()
+	if not saves.stage_star_collected(saves.active_slot, globals.course_number, star_id, coin_score):
+		push_error("Could not save collected star to File " + saves.active_slot.to_upper())
+		return
+	stars_collected = int(saves.active_save.get("stars", 0))
 	stars_changed.emit()
 
 

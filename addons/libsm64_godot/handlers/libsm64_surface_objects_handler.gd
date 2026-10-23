@@ -9,6 +9,7 @@ extends LibSM64SurfaceHandlerBase
 
 
 var _surface_objects_map := {}
+var _baked_bases := {}
 var _time_since_last_tick := 0.0
 
 
@@ -27,20 +28,34 @@ func _physics_process(delta: float) -> void:
 		_time_since_last_tick = 0.0
 
 
+func _surface_world_transform(node: Node3D) -> Transform3D:
+	var transform := node.global_transform
+	if node.is_in_group("libsm64_surface_objects_manual_transform"):
+		var manual: Variant = node.get_meta("libsm64_surface_world_transform", transform)
+		if manual is Transform3D:
+			transform = manual
+	return transform
+
+
 func _update_surface_objects() -> void:
-	for node in _surface_objects_map:
-		var id: int = _surface_objects_map[node]
-		var transform: Transform3D = node.global_transform
-		var position: Vector3 = transform.origin
-		var rotation: Quaternion = transform.basis.get_rotation_quaternion()
-		if node.is_in_group("libsm64_surface_objects_manual_transform"):
-			var manual_transform: Variant = node.get_meta("libsm64_surface_world_transform", transform)
-			if manual_transform is Transform3D:
-				transform = manual_transform as Transform3D
-		position = transform.origin
-		rotation = transform.basis.get_rotation_quaternion()
-		LibSM64.surface_object_move(id, position, rotation)
-		move_object_collision(node, Transform3D(Basis(rotation), position))
+	for node in _surface_objects_map.keys():
+		_move_surface(node, _surface_world_transform(node))
+
+
+func _move_surface(node: Node3D, world_transform: Transform3D) -> void:
+	var id := get_surface_object_id(node)
+	if id < 0:
+		return
+	var rigid := rigid_surface_transform(world_transform)
+	var baked := rigid.basis.inverse() * world_transform.basis
+	if not baked.is_equal_approx(_baked_bases[node]):
+		# Scale cannot be updated through surface_object_move. Rebuild only
+		# when the baked scale/shear changes, not for ordinary movement.
+		unload_surface_object(node)
+		load_surface_object(node, world_transform)
+		return
+	LibSM64.surface_object_move(id, rigid.origin, rigid.basis.get_rotation_quaternion())
+	move_object_collision(node, rigid)
 
 
 ## Return the registered LibSM64 id for a surface node, or -1 if absent.
@@ -50,33 +65,18 @@ func get_surface_object_id(node: Node3D) -> int:
 
 ## Move a registered surface immediately, without waiting for the next handler tick.
 func move_surface_object_now(node: Node3D) -> void:
-	var id: int = get_surface_object_id(node)
-	if id < 0:
-		return
-	var transform: Transform3D = node.global_transform
-	move_object_collision(node, Transform3D(transform.basis.orthonormalized(), transform.origin))
-	LibSM64.surface_object_move(
-		id,
-		transform.origin,
-		transform.basis.get_rotation_quaternion()
-	)
+	_move_surface(node, _surface_world_transform(node))
 
 
 ## Move the registered surface to an explicit world transform immediately.
 func move_surface_object_to(node: Node3D, world_transform: Transform3D) -> void:
-	var id: int = get_surface_object_id(node)
-	if id < 0:
-		return
-	move_object_collision(node, Transform3D(world_transform.basis.orthonormalized(), world_transform.origin))
-	LibSM64.surface_object_move(
-		id,
-		world_transform.origin,
-		world_transform.basis.get_rotation_quaternion()
-	)
+	_move_surface(node, world_transform)
 
 
 ## Load a node as a surface object in the [code]libsm64[/code] world.
-func load_surface_object(node: Node3D) -> void:
+func load_surface_object(node: Node3D, world_transform: Variant = null) -> void:
+	if node is DeathPlane3D:
+		return
 	if get_surface_object_id(node) >= 0:
 		return
 	var libsm64_surface_array := LibSM64SurfaceArray.new()
@@ -102,9 +102,12 @@ func load_surface_object(node: Node3D) -> void:
 		)
 		return
 
-	var transform := node.global_transform
-	var position := transform.origin
-	var rotation := transform.basis.get_rotation_quaternion()
+	var transform: Transform3D = world_transform if world_transform is Transform3D else _surface_world_transform(node)
+	var rigid := rigid_surface_transform(transform)
+	var position := rigid.origin
+	var rotation := rigid.basis.get_rotation_quaternion()
+	var baked := rigid.basis.inverse() * transform.basis
+	faces = transform_packed_vector3_array(faces, Transform3D(baked, Vector3.ZERO), true)
 
 	var properties := find_surface_properties(node)
 
@@ -135,8 +138,8 @@ func load_surface_object(node: Node3D) -> void:
 	)
 
 	_surface_objects_map[node] = surface_object_id
-	# libsm64 surface objects use position/rotation, without the node's scale.
-	register_object_collision(node, faces, Transform3D(Basis(rotation), position))
+	_baked_bases[node] = baked
+	register_object_collision(node, faces, rigid)
 
 	# Clean up automatically if Node3D is removed from tree or freed.
 	var cleanup := delete_surface_object.bind(node)
@@ -169,6 +172,7 @@ func unload_surface_object(node_3d: Node3D) -> void:
 		return
 	LibSM64.surface_object_delete(id)
 	_surface_objects_map.erase(node_3d)
+	_baked_bases.erase(node_3d)
 
 
 ## Delete a surface object created from the given [param node_3d] from the [code]libsm64[/code] world if present.
@@ -179,6 +183,7 @@ func delete_surface_object(node_3d: Node3D) -> void:
 		return
 	LibSM64.surface_object_delete(id)
 	_surface_objects_map.erase(node_3d)
+	_baked_bases.erase(node_3d)
 
 
 ## Delete all surface objects from the [code]libsm64[/code] world.
@@ -189,5 +194,6 @@ func delete_all_surface_objects() -> void:
 		LibSM64.surface_object_delete(id)
 
 	_surface_objects_map.clear()
+	_baked_bases.clear()
 
 	print("Deleted all SM64 surface objects.")

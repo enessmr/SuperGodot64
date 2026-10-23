@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://pg4sn36yqtpi"
-path.s3tc="res://.godot/imported/bubble_tree_bubble_tree_leaves.png-ee1667f8d1439bfb4c77ac353991ef84.s3tc.ctex"
+path="res://.godot/imported/bubble_tree_bubble_tree_leaves.png-ee1667f8d1439bfb4c77ac353991ef84.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "0469fb70b2c0fa8e1735a06e6c174ed0"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://models/tree/bubble_tree_bubble_tree_leaves.png"
-dest_files=["res://.godot/imported/bubble_tree_bubble_tree_leaves.png-ee1667f8d1439bfb4c77ac353991ef84.s3tc.ctex"]
+dest_files=["res://.godot/imported/bubble_tree_bubble_tree_leaves.png-ee1667f8d1439bfb4c77ac353991ef84.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

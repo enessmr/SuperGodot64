@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dtq6okjlpy82l"
-path.s3tc="res://.godot/imported/metal_cap_box_side.rgba16.png-b52c0d1f9051045a577bdd77b11758de.s3tc.ctex"
+path="res://.godot/imported/metal_cap_box_side.rgba16.png-b52c0d1f9051045a577bdd77b11758de.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://models/metal_cap_box_side.rgba16.png"
-dest_files=["res://.godot/imported/metal_cap_box_side.rgba16.png-b52c0d1f9051045a577bdd77b11758de.s3tc.ctex"]
+dest_files=["res://.godot/imported/metal_cap_box_side.rgba16.png-b52c0d1f9051045a577bdd77b11758de.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

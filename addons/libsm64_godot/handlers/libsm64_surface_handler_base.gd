@@ -72,7 +72,7 @@ static func get_faces_from_node(node: Node3D) -> PackedVector3Array:
 	elif node is CollisionShape3D:
 		return get_faces_from_collision_shape_3d(node)
 	elif node is MeshInstance3D:
-		return node.get_mesh().get_faces()
+		return node.get_mesh().get_faces() if node.get_mesh() != null else PackedVector3Array()
 	else:
 		push_error("Unsupported node (%s) type: %s" % [node.name, node.get_class()])
 		return PackedVector3Array()
@@ -87,7 +87,7 @@ static func get_faces_from_collision_object_3d(collision_object: CollisionObject
 			continue
 		var collision_shape_faces := get_faces_from_collision_shape_3d(collision_shape)
 		# Apply the local transform of the CollisionShape3D to the faces, since we want them in relation to their parent
-		faces.append_array(transform_packed_vector3_array(collision_shape_faces, collision_shape.transform))
+		faces.append_array(transform_packed_vector3_array(collision_shape_faces, collision_shape.transform, true))
 	return faces
 
 
@@ -115,10 +115,24 @@ static func get_faces_from_box_shape_3d(box: BoxShape3D) -> PackedVector3Array:
 
 
 ## Apply a [Transform3D] to a all elements of a [PackedVector3Array]
-static func transform_packed_vector3_array(array: PackedVector3Array, transform: Transform3D) -> PackedVector3Array:
+static func transform_packed_vector3_array(array: PackedVector3Array, transform: Transform3D, correct_winding := false) -> PackedVector3Array:
 	var ret := PackedVector3Array()
 	var size := array.size()
 	ret.resize(size)
 	for i in range(size):
 		ret.set(i, transform * array[i])
+	if correct_winding and transform.basis.determinant() < 0.0:
+		for i in range(0, size, 3):
+			var first := ret[i]
+			ret[i] = ret[i + 1]
+			ret[i + 1] = first
 	return ret
+
+
+## Native moving surfaces accept only translation and rotation. Bake the
+## remaining scale/shear into their faces, including inherited parent scale.
+static func rigid_surface_transform(world_transform: Transform3D) -> Transform3D:
+	var rotation := world_transform.basis.orthonormalized()
+	if rotation.determinant() < 0.0:
+		rotation = Basis(-rotation.x, -rotation.y, -rotation.z)
+	return Transform3D(rotation, world_transform.origin)

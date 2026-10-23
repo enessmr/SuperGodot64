@@ -1,0 +1,1 @@
+{"enabled_classes": ["ArrayMesh", "AudioStreamGenerator", "AudioStreamGeneratorPlayback", "AudioStreamPlayer", "Engine", "Image", "Object", "ProjectSettings", "Resource", "OS", "AudioStreamPlayback", "ImageTexture", "Mutex", "SceneTree", "Window", "Camera3D"]}

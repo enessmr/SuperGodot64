@@ -1,0 +1,52 @@
+--- a/src/decomp/global_state.h
++++ b/src/decomp/global_state.h
+@@ -42,6 +42,7 @@
+     struct Object *mgMarioObject;
+     struct MarioAnimation mD_80339D10;
+     struct MarioState mgMarioStateVal;
++    s32 hostWarpOp;
+ };
+ 
+ // From mario_actions_submerged.c, needed to initialize global state
+--- a/src/decomp/shim.h
++++ b/src/decomp/shim.h
+@@ -40,7 +40,10 @@
+ static void lower_background_noise(s32 a) {}
+ 
+ static void print_text_fmt_int(s32 x, s32 y, const char *str, s32 n) {}
+-static s16 level_trigger_warp(struct MarioState *m, s32 warpOp) { return 0; }
++static s16 level_trigger_warp(struct MarioState *m, s32 warpOp) {
++    if (g_state->hostWarpOp == 0) g_state->hostWarpOp = warpOp;
++    return warpOp == WARP_OP_DEATH ? 48 : 20;
++}
+ //static void play_cap_music(u16 seqArgs) {}
+ //static void fadeout_cap_music(void) {}
+ //static void stop_cap_music(void) {}
+--- a/src/libsm64.h
++++ b/src/libsm64.h
+@@ -222,6 +222,7 @@
+ 
+ extern SM64_LIB_FN uint8_t sm64_mario_collect_star(int32_t marioId, uint8_t noExit, int course, int star);
+ extern SM64_LIB_FN int sm64_mario_get_star_dance_frame(int32_t marioId);
++extern SM64_LIB_FN int sm64_mario_take_warp_request(int32_t marioId);
+ 
+ #ifdef __cplusplus
+ }
+--- a/src/libsm64.c
++++ b/src/libsm64.c
+@@ -921,6 +921,15 @@
+     return 1;
+ }
+ 
++SM64_LIB_FN int sm64_mario_take_warp_request(int32_t marioId) {
++    if (marioId < 0 || marioId >= s_mario_instance_pool.size ||
++        s_mario_instance_pool.objects[marioId] == NULL) return 0;
++    struct GlobalState *state = ((struct MarioInstance *)s_mario_instance_pool.objects[marioId])->globalState;
++    int request = state->hostWarpOp;
++    state->hostWarpOp = 0;
++    return request;
++}
++
+ SM64_LIB_FN int sm64_mario_get_star_dance_frame(int32_t marioId) {
+     if (marioId < 0 || marioId >= s_mario_instance_pool.size ||
+         s_mario_instance_pool.objects[marioId] == NULL) return -1;

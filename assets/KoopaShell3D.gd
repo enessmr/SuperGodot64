@@ -243,6 +243,7 @@ func _update_riding_state() -> void:
 		_set_shell_world_collision_enabled(false)
 		_mario.anim_id = START_RIDING_SHELL_ANIMATION
 		_mario.anim_frame = 0
+		rotation = Vector3(0.0, 0.0, 0.0)
 		var level_globals_node: Node = get_tree().get_first_node_in_group("level_globals")
 		if level_globals_node == null:
 			var scene_root: Node = get_tree().current_scene
@@ -441,7 +442,6 @@ func _act_stationary(delta: float) -> void:
 # --- Raycast Physics (same pattern as Koopa3D) ---
 
 func _integrate(delta: float) -> void:
-	var space := get_world_3d().direct_space_state
 	# Match bhv_koopa_shell_loop: standard object gravity while moving.
 	if _moving_shell:
 		velocity.y -= gravity * delta
@@ -476,7 +476,7 @@ func _integrate(delta: float) -> void:
 			)
 			query.collision_mask = wall_mask
 
-			var hit := space.intersect_ray(query)
+			var hit: Dictionary = PhysicsSpaceQuery3D.intersect_ray(self, query)
 
 			if hit:
 				var normal: Vector3 = hit.normal
@@ -510,7 +510,7 @@ func _integrate(delta: float) -> void:
 		)
 		query.collision_mask = floor_mask
 
-		var floor_hit := space.intersect_ray(query)
+		var floor_hit: Dictionary = PhysicsSpaceQuery3D.intersect_ray(self, query)
 
 		if floor_hit:
 			# Remember the impact speed before zeroing it - the throw

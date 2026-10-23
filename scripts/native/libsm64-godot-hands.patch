@@ -1,0 +1,72 @@
+diff --git a/extension/src/libsm64.cpp b/extension/src/libsm64.cpp
+index 81165ba..b9080f9 100644
+--- a/extension/src/libsm64.cpp
++++ b/extension/src/libsm64.cpp
+@@ -341,6 +341,14 @@ void LibSM64::set_mario_action_arg(int32_t p_mario_id, godot::BitField<ActionFla
+ 	sm64_set_mario_action_arg(p_mario_id, static_cast<uint32_t>(p_action), p_action_arg);
+ }
+ 
++void LibSM64::set_mario_hand_state(int32_t p_mario_id, MarioHandState p_hand_state) {
++	sm64_set_mario_hand_state(p_mario_id, static_cast<int32_t>(p_hand_state));
++}
++
++LibSM64::MarioHandState LibSM64::get_mario_hand_state(int32_t p_mario_id) {
++	return static_cast<MarioHandState>(sm64_get_mario_hand_state(p_mario_id));
++}
++
+ void LibSM64::set_mario_animation(int32_t p_mario_id, MarioAnimID p_anim_id) {
+ 	ERR_FAIL_COND(p_mario_id < 0);
+ 
+@@ -552,6 +560,15 @@ void LibSM64::_bind_methods() {
+ 	godot::ClassDB::bind_method(godot::D_METHOD("mario_delete", "mario_id"), &LibSM64::mario_delete);
+ 	godot::ClassDB::bind_method(godot::D_METHOD("set_mario_action", "mario_id", "action"), &LibSM64::set_mario_action);
+ 	godot::ClassDB::bind_method(godot::D_METHOD("set_mario_action_arg", "mario_id", "action", "action_arg"), &LibSM64::set_mario_action_arg);
++	godot::ClassDB::bind_method(godot::D_METHOD("set_mario_hand_state", "mario_id", "hand_state"), &LibSM64::set_mario_hand_state);
++	godot::ClassDB::bind_method(godot::D_METHOD("get_mario_hand_state", "mario_id"), &LibSM64::get_mario_hand_state);
++	BIND_ENUM_CONSTANT(MARIO_HAND_AUTOMATIC);
++	BIND_ENUM_CONSTANT(MARIO_HAND_FISTS);
++	BIND_ENUM_CONSTANT(MARIO_HAND_OPEN);
++	BIND_ENUM_CONSTANT(MARIO_HAND_PEACE_SIGN);
++	BIND_ENUM_CONSTANT(MARIO_HAND_HOLDING_CAP);
++	BIND_ENUM_CONSTANT(MARIO_HAND_HOLDING_WING_CAP);
++	BIND_ENUM_CONSTANT(MARIO_HAND_RIGHT_OPEN);
+ 	godot::ClassDB::bind_method(godot::D_METHOD("set_mario_animation", "mario_id", "anim_id"), &LibSM64::set_mario_animation);
+ 	godot::ClassDB::bind_method(godot::D_METHOD("set_mario_anim_frame", "mario_id", "anim_frame"), &LibSM64::set_mario_anim_frame);
+ 	godot::ClassDB::bind_method(godot::D_METHOD("set_mario_state", "mario_id", "flags"), &LibSM64::set_mario_state);
+diff --git a/extension/src/libsm64.hpp b/extension/src/libsm64.hpp
+index 5ae068e..4758e5d 100644
+--- a/extension/src/libsm64.hpp
++++ b/extension/src/libsm64.hpp
+@@ -527,6 +527,16 @@ public:
+ 
+ 	/* Mario Animation IDs are from "libsm64/src/decomp/include/mario_animation_ids.h" */
+ 
++	enum MarioHandState {
++		MARIO_HAND_AUTOMATIC = -1,
++		MARIO_HAND_FISTS = 0,
++		MARIO_HAND_OPEN = 1,
++		MARIO_HAND_PEACE_SIGN = 2,
++		MARIO_HAND_HOLDING_CAP = 3,
++		MARIO_HAND_HOLDING_WING_CAP = 4,
++		MARIO_HAND_RIGHT_OPEN = 5,
++	};
++
+ 	enum MarioAnimID
+ 	{
+ 		/* 0x00 */ MARIO_ANIM_SLOW_LEDGE_GRAB,
+@@ -1425,6 +1435,8 @@ public:
+ 	// extern SM64_LIB_FN void sm64_set_mario_action_arg(int32_t marioId, uint32_t action, uint32_t actionArg);
+ 	void set_mario_action_arg(int32_t p_mario_id, godot::BitField<ActionFlags> p_action, uint32_t p_action_arg);
+ 	// extern SM64_LIB_FN void sm64_set_mario_animation(int32_t marioId, int32_t animID);
++	void set_mario_hand_state(int32_t p_mario_id, MarioHandState p_hand_state);
++	MarioHandState get_mario_hand_state(int32_t p_mario_id);
+ 	void set_mario_animation(int32_t p_mario_id, MarioAnimID p_anim_id);
+ 	// extern SM64_LIB_FN void sm64_set_mario_anim_frame(int32_t marioId, int16_t animFrame);
+ 	void set_mario_anim_frame(int32_t p_mario_id, int16_t p_anim_frame);
+@@ -1518,4 +1530,6 @@ VARIANT_ENUM_CAST(LibSM64::SeqId);
+ VARIANT_ENUM_CAST(LibSM64::SoundTerrain)
+ VARIANT_BITFIELD_CAST(LibSM64::SoundBits);
+ 
++VARIANT_ENUM_CAST(LibSM64::MarioHandState);
++
+ #endif // LIBSM64GD_LIBSM64_H

@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddv5rhlau76v"
-path.s3tc="res://.godot/imported/walk_smoke_5.ia16.png-5cd220bbe96e164b809aff5ec51025af.s3tc.ctex"
+path="res://.godot/imported/walk_smoke_5.ia16.png-5cd220bbe96e164b809aff5ec51025af.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/walk_smoke/walk_smoke_5.ia16.png"
-dest_files=["res://.godot/imported/walk_smoke_5.ia16.png-5cd220bbe96e164b809aff5ec51025af.s3tc.ctex"]
+dest_files=["res://.godot/imported/walk_smoke_5.ia16.png-5cd220bbe96e164b809aff5ec51025af.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

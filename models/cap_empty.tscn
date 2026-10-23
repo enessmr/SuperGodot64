@@ -1,0 +1,325 @@
+[gd_scene format=4 uid="uid://xmsdxmifkeru"]
+
+[ext_resource type="PackedScene" uid="uid://dpy77auh7jgou" path="res://models/Nintendo 64 - Super Mario 64 - Objects - Cap Block/Cap Block/Empty.dae" id="1_8wj8g"]
+[ext_resource type="Texture2D" uid="uid://bklujruf408n" path="res://models/Nintendo 64 - Super Mario 64 - Objects - Cap Block/Cap Block/vertexColors_empty.png" id="2_v7jlq"]
+[ext_resource type="Texture2D" uid="uid://1yeo04ilrsso" path="res://models/Nintendo 64 - Super Mario 64 - Objects - Cap Block/Cap Block/tex_8025168.png" id="3_bovmu"]
+[ext_resource type="Texture2D" uid="uid://c0wft5wcdsgcj" path="res://models/Nintendo 64 - Super Mario 64 - Objects - Cap Block/Cap Block/tex_8025A80.png" id="4_v7jlq"]
+[ext_resource type="Script" uid="uid://6lige1vh0b60" path="res://models/rotating_mark.gd" id="5_bovmu"]
+[ext_resource type="Script" path="res://models/empty_cap_block.gd" id="6_empty_cap"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pk7wl"]
+resource_name = "vertexColors"
+transparency = 1
+cull_mode = 2
+albedo_texture = ExtResource("2_v7jlq")
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_k87o2"]
+_surfaces = [{
+"aabb": AABB(-0.25, 0.01, -0.25, 0.51, 0.51, 0.51),
+"format": 34359742465,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAAACAAMAAQAEAAIABAADAAIAAQAAAAUABQAAAAMAAQAGAAQAAQAFAAYABgAHAAQABAAHAAMABgAFAAcABQADAAcA"),
+"name": "vertexColors",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("uB6FPgrXIzwAAIC+uB6FPgrXIzy4HoU+uB6FPrgeBT+4HoU+uB6FPrgeBT8AAIC+AACAvrgeBT+4HoU+AACAvgrXIzwAAIC+AACAvgrXIzy4HoU+AACAvrgeBT8AAIC+")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_oifef"]
+resource_name = "Mesh"
+_surfaces = [{
+"aabb": AABB(-0.25, 0.01, -0.25, 0.51, 0.51, 0.51),
+"attribute_data": PackedByteArray("AAAAPQAAgD4AAAA9AACAPgAAAD0AAIA+AAAAPQAAgD4AAAA9AACAPgAAAD0AAIA+AAAAPQAAgD4AAAA9AACAPg=="),
+"format": 34359742487,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAAACAAMAAQAEAAIABAADAAIAAQAAAAUABQAAAAMAAQAGAAQAAQAFAAYABgAHAAQABAAHAAMABgAFAAcABQADAAcA"),
+"material": SubResource("StandardMaterial3D_pk7wl"),
+"name": "vertexColors",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("uB6FPgrXIzwAAIC+uB6FPgrXIzy4HoU+uB6FPrgeBT+4HoU+uB6FPrgeBT8AAIC+AACAvrgeBT+4HoU+AACAvgrXIzwAAIC+AACAvgrXIzy4HoU+AACAvrgeBT8AAIC+/9//P////z+ZmcxM////P/+//5////8/zMxl5v///z9mZjKz////PzIzmRn///8//z//X////z//H/+/////Pw==")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_k87o2")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w4mcf"]
+resource_name = "vertexColors"
+transparency = 1
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_v7jlq")
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_svhe2"]
+_surfaces = [{
+"aabb": AABB(-0.25, 0.01, -0.25, 0.51, 0.51, 0.51),
+"format": 34359742465,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAAACAAMAAQAEAAIABAADAAIAAQAAAAUABQAAAAMAAQAGAAQAAQAFAAYABgAHAAQABAAHAAMABgAFAAcABQADAAcA"),
+"name": "vertexColors",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("uB6FPgrXIzwAAIC+uB6FPgrXIzy4HoU+uB6FPrgeBT+4HoU+uB6FPrgeBT8AAIC+AACAvrgeBT+4HoU+AACAvgrXIzwAAIC+AACAvgrXIzy4HoU+AACAvrgeBT8AAIC+")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ql5m4"]
+resource_name = "Mesh2"
+_surfaces = [{
+"aabb": AABB(-0.25, 0.01, -0.25, 0.51, 0.51, 0.51),
+"attribute_data": PackedByteArray("AAAgPgAAgD4AACA+AACAPgAAID4AAIA+AAAgPgAAgD4AACA+AACAPgAAID4AAIA+AAAgPgAAgD4AACA+AACAPg=="),
+"format": 34359742487,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAAACAAMAAQAEAAIABAADAAIAAQAAAAUABQAAAAMAAQAGAAQAAQAFAAYABgAHAAQABAAHAAMABgAFAAcABQADAAcA"),
+"material": SubResource("StandardMaterial3D_w4mcf"),
+"name": "vertexColors",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("uB6FPgrXIzwAAIC+uB6FPgrXIzy4HoU+uB6FPrgeBT+4HoU+uB6FPrgeBT8AAIC+AACAvrgeBT+4HoU+AACAvgrXIzwAAIC+AACAvgrXIzy4HoU+AACAvrgeBT8AAIC+/9//P////z+ZmcxM////P/+//5////8/zMxl5v///z9mZjKz////PzIzmRn///8//z//X////z//H/+/////Pw==")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_svhe2")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oifef"]
+resource_name = "vertexColors"
+transparency = 1
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_v7jlq")
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_f4hnd"]
+_surfaces = [{
+"aabb": AABB(-0.25, 0.01, -0.25, 0.51, 0.51, 0.51),
+"format": 34359742465,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAAACAAMAAQAEAAIABAADAAIAAQAAAAUABQAAAAMAAQAGAAQAAQAFAAYABgAHAAQABAAHAAMABgAFAAcABQADAAcA"),
+"name": "vertexColors",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("uB6FPgrXIzwAAIC+uB6FPgrXIzy4HoU+uB6FPrgeBT+4HoU+uB6FPrgeBT8AAIC+AACAvrgeBT+4HoU+AACAvgrXIzwAAIC+AACAvgrXIzy4HoU+AACAvrgeBT8AAIC+")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_pk7wl"]
+resource_name = "Mesh4"
+_surfaces = [{
+"aabb": AABB(-0.25, 0.01, -0.25, 0.51, 0.51, 0.51),
+"attribute_data": PackedByteArray("AADQPgAAgD4AANA+AACAPgAA0D4AAIA+AADQPgAAgD4AANA+AACAPgAA0D4AAIA+AADQPgAAgD4AANA+AACAPg=="),
+"format": 34359742487,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAAACAAMAAQAEAAIABAADAAIAAQAAAAUABQAAAAMAAQAGAAQAAQAFAAYABgAHAAQABAAHAAMABgAFAAcABQADAAcA"),
+"material": SubResource("StandardMaterial3D_oifef"),
+"name": "vertexColors",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("uB6FPgrXIzwAAIC+uB6FPgrXIzy4HoU+uB6FPrgeBT+4HoU+uB6FPrgeBT8AAIC+AACAvrgeBT+4HoU+AACAvgrXIzwAAIC+AACAvgrXIzy4HoU+AACAvrgeBT8AAIC+/9//P////z+ZmcxM////P/+//5////8/zMxl5v///z9mZjKz////PzIzmRn///8//z//X////z//H/+/////Pw==")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_f4hnd")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bovmu"]
+resource_name = "vertexColors"
+transparency = 1
+cull_mode = 2
+albedo_texture = ExtResource("2_v7jlq")
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_4xsj6"]
+_surfaces = [{
+"aabb": AABB(-0.25, 0.01, -0.25, 0.51, 0.51, 0.51),
+"format": 34359742465,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAAACAAMAAQAEAAIABAADAAIAAQAAAAUABQAAAAMAAQAGAAQAAQAFAAYABgAHAAQABAAHAAMABgAFAAcABQADAAcA"),
+"name": "vertexColors",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("uB6FPgrXIzwAAIC+uB6FPgrXIzy4HoU+uB6FPrgeBT+4HoU+uB6FPrgeBT8AAIC+AACAvrgeBT+4HoU+AACAvgrXIzwAAIC+AACAvgrXIzy4HoU+AACAvrgeBT8AAIC+")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_v7jlq"]
+resource_name = "Mesh6"
+_surfaces = [{
+"aabb": AABB(-0.25, 0.01, -0.25, 0.51, 0.51, 0.51),
+"attribute_data": PackedByteArray("AAAoPwAAgD4AACg/AACAPgAAKD8AAIA+AAAoPwAAgD4AACg/AACAPgAAKD8AAIA+AAAoPwAAgD4AACg/AACAPg=="),
+"format": 34359742487,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAAACAAMAAQAEAAIABAADAAIAAQAAAAUABQAAAAMAAQAGAAQAAQAFAAYABgAHAAQABAAHAAMABgAFAAcABQADAAcA"),
+"material": SubResource("StandardMaterial3D_bovmu"),
+"name": "vertexColors",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("uB6FPgrXIzwAAIC+uB6FPgrXIzy4HoU+uB6FPrgeBT+4HoU+uB6FPrgeBT8AAIC+AACAvrgeBT+4HoU+AACAvgrXIzwAAIC+AACAvgrXIzy4HoU+AACAvrgeBT8AAIC+/9//P////z+ZmcxM////P/+//5////8/zMxl5v///z9mZjKz////PzIzmRn///8//z//X////z//H/+/////Pw==")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_4xsj6")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ql5m4"]
+resource_name = "vertexColors"
+transparency = 1
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_v7jlq")
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_s7unq"]
+_surfaces = [{
+"aabb": AABB(-0.25, 0.01, -0.25, 0.51, 0.51, 0.51),
+"format": 34359742465,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAAACAAMAAQAEAAIABAADAAIAAQAAAAUABQAAAAMAAQAGAAQAAQAFAAYABgAHAAQABAAHAAMABgAFAAcABQADAAcA"),
+"name": "vertexColors",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("uB6FPgrXIzwAAIC+uB6FPgrXIzy4HoU+uB6FPrgeBT+4HoU+uB6FPrgeBT8AAIC+AACAvrgeBT+4HoU+AACAvgrXIzwAAIC+AACAvgrXIzy4HoU+AACAvrgeBT8AAIC+")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_w4mcf"]
+resource_name = "Mesh8"
+_surfaces = [{
+"aabb": AABB(-0.25, 0.01, -0.25, 0.51, 0.51, 0.51),
+"attribute_data": PackedByteArray("AABoPwAAgD4AAGg/AACAPgAAaD8AAIA+AABoPwAAgD4AAGg/AACAPgAAaD8AAIA+AABoPwAAgD4AAGg/AACAPg=="),
+"format": 34359742487,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAAACAAMAAQAEAAIABAADAAIAAQAAAAUABQAAAAMAAQAGAAQAAQAFAAYABgAHAAQABAAHAAMABgAFAAcABQADAAcA"),
+"material": SubResource("StandardMaterial3D_ql5m4"),
+"name": "vertexColors",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("uB6FPgrXIzwAAIC+uB6FPgrXIzy4HoU+uB6FPrgeBT+4HoU+uB6FPrgeBT8AAIC+AACAvrgeBT+4HoU+AACAvgrXIzwAAIC+AACAvgrXIzy4HoU+AACAvrgeBT8AAIC+/9//P////z+ZmcxM////P/+//5////8/zMxl5v///z9mZjKz////PzIzmRn///8//z//X////z//H/+/////Pw==")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_s7unq")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rbovl"]
+resource_name = "Mat1"
+transparency = 1
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3_bovmu")
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_hhk06"]
+_surfaces = [{
+"aabb": AABB(-0.25, 0.01, -0.25, 0.51, 0.51, 0.51),
+"format": 34896613377,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAwAAAAIAAAAEAAEABQADAAIABQACAAEAAwAGAAAABgADAAUABgAEAAAABwAFAAEABgAFAAcABwABAAQABgAHAAQA"),
+"name": "Mat1",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("AAD/////AAD/////AAAAAP///////wAA//8AAP//AAAAAP//AAAAAP//AAAAAAAAAAAAAP//AAAAAAAAAAAAAA==")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_wge1b"]
+resource_name = "Mesh9"
+_surfaces = [{
+"aabb": AABB(-0.25, 0.01, -0.25, 0.51, 0.51, 0.51),
+"attribute_data": PackedByteArray("Of////9//385//9//3///zn/////f/9//3///6h8/3////9/Of///zn/////f/9/Of//f/9/////f///Of////9//385/////3//fzn//38="),
+"format": 34896613399,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAIABAAGAAUABgAHAAgABgAIAAkACgALAAwACgANAAsADgAMAA8ADgAQAAwAEQAOABIAEQASABMA"),
+"material": SubResource("StandardMaterial3D_rbovl"),
+"name": "Mat1",
+"primitive": 3,
+"uv_scale": Vector4(1.9453125, 1.9335938, 0, 0),
+"vertex_count": 20,
+"vertex_data": PackedByteArray("AAD/////i7f/////AABe7v///////5axAAD//wAAidL//wAA//9lmQAA/////7iiAAAAAP//Geb//wAA//8/qP//AAAAACbSAAAAAAAAh/b//wAAAAAm0v///////yCy/////wAAV/j//wAA//8/qAAAAAAAAOLoAAD//wAAWdb//wAAAABfzwAAAAD//1q6AAD//wAAidIAAP////+Lt12aqar5vU2mQK4yRsCVJNymNnI8kN5Hr75SQG18bOVQ8GAENRk2Y2HwYAQ1ArDhEnqsTLV8bOVQzFKy3cnRvsO6K8FG/z985cCVJNxdmqmq")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_hhk06")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v7jlq"]
+resource_name = "Mat0"
+transparency = 1
+cull_mode = 2
+albedo_texture = ExtResource("4_v7jlq")
+roughness = 0.07647059
+texture_filter = 5
+texture_repeat = false
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_x0av4"]
+_surfaces = [{
+"aabb": AABB(-0.22, 0.04, 0, 0.45, 0.45, 1e-05),
+"format": 34359742465,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"name": "Mat0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("rkdhvkfh+j4AAAAAHoVrPgrXIz0AAAAArkdhvgrXIz0AAAAAHoVrPkfh+j4AAAAA")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_bovmu"]
+resource_name = "Mesh"
+_surfaces = [{
+"aabb": AABB(-0.22, 0.04, 0, 0.45, 0.45, 1e-05),
+"attribute_data": PackedByteArray("AACdvgAAAAAAQJc/AACDPwAAnb4AAIM/AECXPwAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"material": SubResource("StandardMaterial3D_v7jlq"),
+"name": "Mat0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("rkdhvkfh+j4AAAAAHoVrPgrXIz0AAAAArkdhvgrXIz0AAAAAHoVrPkfh+j4AAAAA/3//f////7//f/9/////v/9//3////+//3//f////78=")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_x0av4")
+
+[node name="Empty" unique_id=1766521823 instance=ExtResource("1_8wj8g")]
+script = ExtResource("6_empty_cap")
+
+[node name="Mesh0_VC" parent="Node0_culling/Node1_shadow/Node2_switch/Node3_display/Node4_display" parent_id_path=PackedInt32Array(254294674) index="0" unique_id=964630701]
+visible = false
+mesh = SubResource("ArrayMesh_oifef")
+
+[node name="Mesh0_VC_shade" parent="Node0_culling/Node1_shadow/Node2_switch/Node3_display/Node4_display" parent_id_path=PackedInt32Array(254294674) index="1" unique_id=307564307]
+mesh = SubResource("ArrayMesh_ql5m4")
+
+[node name="Node5_display" parent="Node0_culling/Node1_shadow/Node2_switch/Node3_display" parent_id_path=PackedInt32Array(963583916) index="1" unique_id=295542209]
+visible = false
+
+[node name="Mesh1_VC" parent="Node0_culling/Node1_shadow/Node2_switch/Node3_display/Node5_display" index="0" unique_id=2074855059]
+visible = false
+
+[node name="Mesh1_VC_shade" parent="Node0_culling/Node1_shadow/Node2_switch/Node3_display/Node5_display" index="1" unique_id=435569507]
+mesh = SubResource("ArrayMesh_pk7wl")
+
+[node name="Node6_display" parent="Node0_culling/Node1_shadow/Node2_switch/Node3_display" parent_id_path=PackedInt32Array(963583916) index="2" unique_id=365285026]
+visible = false
+
+[node name="Mesh2_VC" parent="Node0_culling/Node1_shadow/Node2_switch/Node3_display/Node6_display" index="0" unique_id=792536921]
+visible = false
+
+[node name="Mesh2_VC_shade" parent="Node0_culling/Node1_shadow/Node2_switch/Node3_display/Node6_display" index="1" unique_id=886573321]
+mesh = SubResource("ArrayMesh_v7jlq")
+
+[node name="Node7_display" parent="Node0_culling/Node1_shadow/Node2_switch/Node3_display" parent_id_path=PackedInt32Array(963583916) index="3" unique_id=1372277341]
+visible = false
+
+[node name="Mesh3_VC" parent="Node0_culling/Node1_shadow/Node2_switch/Node3_display/Node7_display" index="0" unique_id=615119654]
+visible = false
+
+[node name="Mesh3_VC_shade" parent="Node0_culling/Node1_shadow/Node2_switch/Node3_display/Node7_display" index="1" unique_id=1067721343]
+mesh = SubResource("ArrayMesh_w4mcf")
+
+[node name="Mesh4" parent="Node0_culling/Node1_shadow/Node2_switch/Node8_display" parent_id_path=PackedInt32Array(652927669) index="0" unique_id=1998346523]
+mesh = SubResource("ArrayMesh_wge1b")
+
+[node name="Mesh0" type="MeshInstance3D" parent="." index="2" unique_id=515308692]
+mesh = SubResource("ArrayMesh_bovmu")
+script = ExtResource("5_bovmu")

@@ -3,10 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://u5oiviwjo3s5"
-path.s3tc="res://.godot/imported/purpleswitch_purple_switch_base.png-3f7fb62f2df85d081bc7403246f393d9.s3tc.ctex"
+path="res://.godot/imported/purpleswitch_purple_switch_base.png-3f7fb62f2df85d081bc7403246f393d9.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "107621094f044bb7042ef3c1330a0860"
@@ -15,11 +14,11 @@ generator_parameters={
 [deps]
 
 source_file="res://models/purpleswitch_purple_switch_base.png"
-dest_files=["res://.godot/imported/purpleswitch_purple_switch_base.png-3f7fb62f2df85d081bc7403246f393d9.s3tc.ctex"]
+dest_files=["res://.godot/imported/purpleswitch_purple_switch_base.png-3f7fb62f2df85d081bc7403246f393d9.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

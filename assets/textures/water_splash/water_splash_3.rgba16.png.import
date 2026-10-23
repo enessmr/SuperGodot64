@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ck4mx1l6jwcqf"
-path.s3tc="res://.godot/imported/water_splash_3.rgba16.png-ff995a91b9ec1551e93e75a381439ca8.s3tc.ctex"
+path="res://.godot/imported/water_splash_3.rgba16.png-ff995a91b9ec1551e93e75a381439ca8.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/water_splash/water_splash_3.rgba16.png"
-dest_files=["res://.godot/imported/water_splash_3.rgba16.png-ff995a91b9ec1551e93e75a381439ca8.s3tc.ctex"]
+dest_files=["res://.godot/imported/water_splash_3.rgba16.png-ff995a91b9ec1551e93e75a381439ca8.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -62,16 +62,7 @@ var next_scale := Vector3.ZERO
 
 
 func _ready() -> void:
-	if SaveManager.has_cached_rom():
-		print("Cached ROM found: ", SaveManager.get_rom_path())
-		LibSM64Global.load_rom_file(SaveManager.get_rom_path())
-	else:
-		print("No cached ROM. Open ROM picker.")
-
-	_libsm64_was_init = LibSM64Global.init()
-
-	%LibSM64AudioStreamPlayer.play()
-
+	CustomGlobals.TitleWindow = false
 	logo_meshes = [
 		$meshMesh0_1,
 		$meshMesh1_1,
@@ -96,6 +87,27 @@ func _ready() -> void:
 
 	print("Logo meshes: ", logo_meshes.size())
 
+	if LibSM64Global.rom.is_empty() and SaveManager.has_cached_rom():
+		LibSM64Global.load_rom_file(SaveManager.get_rom_path())
+	if LibSM64Global.rom.is_empty():
+		var picker := preload("res://libsm64_godot_demo/shared/rom_picker_dialog/rom_picker_dialog.tscn").instantiate()
+		add_child(picker)
+		picker.rom_loaded.connect(_start_logo)
+		picker.pick_rom()
+	else:
+		_start_logo()
+
+func _start_logo() -> void:
+	if _libsm64_was_init:
+		return
+	_libsm64_was_init = LibSM64Global.init()
+	if not _libsm64_was_init:
+		return
+	%LibSM64AudioStreamPlayer.play()
+	if not CustomGlobals.pending_reveal.is_empty():
+		var reveal := CustomGlobals.pending_reveal.duplicate()
+		CustomGlobals.pending_reveal.clear()
+		CustomGlobals.transition.start(reveal.shape, reveal.ticks, reveal.color, true)
 	if play_on_ready:
 		play()
 
@@ -152,11 +164,9 @@ func advance_frame() -> void:
 
 		print("SM64 LOGO FINISHED")
 
-		await get_tree().create_timer(0.3).timeout
+		await get_tree().create_timer(2.0 / 30.0).timeout
 
-		get_tree().change_scene_to_packed(
-			preload("res://assets/file_select/file_select.tscn")
-		)
+		get_tree().change_scene_to_file("res://assets/title_screen/title_screen.tscn")
 
 		return
 
@@ -188,3 +198,8 @@ func apply_scale(new_scale: Vector3) -> void:
 	for mesh in logo_meshes:
 		if is_instance_valid(mesh):
 			mesh.scale = new_scale
+
+func _exit_tree() -> void:
+	if _libsm64_was_init:
+		%LibSM64AudioStreamPlayer.stop()
+		LibSM64Global.terminate()

@@ -2,6 +2,8 @@ extends Node3D
 
 
 const BombOmbBattlefieldSurfaces = preload("res://libsm64_godot_demo/levels/bob_omb_battlefield/bob_omb_battlefield_surfaces.gd")
+const BattlefieldObjects = preload("res://assets/bob_objects/battlefield_objects.gd")
+var battlefield_objects: Node3D
 
 @export var start_cap := LibSM64.MarioFlags.MARIO_NORMAL_CAP
 
@@ -69,12 +71,7 @@ func _init_libsm64() -> void:
 	elif lib_sm_64_mario.action == LibSM64.ActionFlags.ACT_UNINITIALIZED:
 		push_warning("LibSM64: Mario action uninitialized after create; waiting for first tick")
 	
-	LibSM64.mario_interact_cap(
-		lib_sm_64_mario._id,
-		start_cap,
-		0,
-		false
-	)
+	lib_sm_64_mario.set_starting_cap(start_cap, 0, false)
 
 	%DebugHUD.mario = lib_sm_64_mario
 	%HUD._mario = lib_sm_64_mario
@@ -85,19 +82,21 @@ func _init_libsm64() -> void:
 	%LevelGlobals.play_musik()
 	%LibSM64AudioStreamPlayer.play()
 	lib_sm_64_mario.lives_changed.emit()
-	var YellowBoxStar2 = $ChainChompStar
-	YellowBoxStar2.global_position = global_position 
-			
-	%LevelGlobals.star_spawn(
-				YellowBoxStar2,
-				%ChainChompStarLoc,
-				%CameraRig,
-				lib_sm_64_mario,
-				true,
-				2,
-				false
-			)
-
+	battlefield_objects = BattlefieldObjects.new()
+	battlefield_objects.name = "BattlefieldObjects"
+	add_child(battlefield_objects)
+	battlefield_objects.populate(self, lib_sm_64_mario)
 
 func _on_rom_picker_dialog_rom_loaded() -> void:
 	_init_libsm64()
+
+
+func return_after_star() -> void:
+	var target := "res://assets/castle_interior.tscn"
+	CustomGlobals.pending_course_exit = {
+		"scene": target, "secret": true, "success": true,
+		"lives": lib_sm_64_mario.lives,
+		"marker": "BOBSuccess", "use_entry_pose": false,
+		"painting_exit": true,
+	}
+	get_tree().change_scene_to_file(target)

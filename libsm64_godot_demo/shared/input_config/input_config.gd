@@ -12,11 +12,20 @@ const InputEventJoypadMotionMap = {
 }
 
 const InputEventJoypadButtonMap = {
+	&"camera_toggle_mode": JOY_BUTTON_RIGHT_SHOULDER,
 	&"libsm64_mario_inputs_button_a": JOY_BUTTON_A,
 	&"libsm64_mario_inputs_button_b": JOY_BUTTON_X,
 	&"libsm64_mario_inputs_button_z": JOY_BUTTON_LEFT_SHOULDER,
 }
 
+
+const CameraKeyMap = {
+	&"camera_left": KEY_LEFT,
+	&"camera_right": KEY_RIGHT,
+	&"camera_up": KEY_UP,
+	&"camera_down": KEY_DOWN,
+	&"camera_toggle_mode": KEY_R,
+}
 
 func _ready() -> void:
 	for action in InputEventJoypadMotionMap:
@@ -40,6 +49,15 @@ func _ready() -> void:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
 		InputMap.action_add_event(action, input)
+
+	# Keyboard C-buttons and R. Preserve any user-provided bindings.
+	for action in CameraKeyMap:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		var key := InputEventKey.new()
+		key.physical_keycode = CameraKeyMap[action]
+		if not InputMap.action_has_event(action, key):
+			InputMap.action_add_event(action, key)
 
 	# My job is done here, my planet needs me
 	queue_free()

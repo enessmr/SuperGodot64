@@ -1,0 +1,33 @@
+--- a/extension/src/libsm64.hpp
++++ b/extension/src/libsm64.hpp
+@@ -1517,6 +1517,8 @@
+ 
+ public:
+ 	void camera_set_r_mode(int mode);
++    bool mario_collect_star(int32_t mario_id, bool no_exit, int course, int star);
++    int mario_get_star_dance_frame(int32_t mario_id);
+ 	void mario_set_starting_cap(int32_t mario_id, godot::BitField<MarioFlags> cap_flag, double cap_time = 0.0, bool play_music = true);
+ 
+ private:
+--- a/extension/src/libsm64.cpp
++++ b/extension/src/libsm64.cpp
+@@ -586,6 +586,8 @@
+ }
+ 
+ void LibSM64::_bind_methods() {
++    godot::ClassDB::bind_method(godot::D_METHOD("mario_collect_star", "mario_id", "no_exit", "course", "star"), &LibSM64::mario_collect_star);
++    godot::ClassDB::bind_method(godot::D_METHOD("mario_get_star_dance_frame", "mario_id"), &LibSM64::mario_get_star_dance_frame);
+ 	godot::ClassDB::bind_method(godot::D_METHOD("mario_set_starting_cap", "mario_id", "cap_flag", "cap_time", "play_music"), &LibSM64::mario_set_starting_cap, DEFVAL(0.0), DEFVAL(true));
+ 	godot::ClassDB::bind_method(godot::D_METHOD("camera_set_r_mode", "mode"), &LibSM64::camera_set_r_mode);
+ 	godot::ClassDB::bind_method(godot::D_METHOD("set_scale_factor", "value"), &LibSM64::set_scale_factor);
+@@ -1839,3 +1841,10 @@
+ void LibSM64::mario_set_starting_cap(int32_t mario_id, godot::BitField<MarioFlags> cap_flag, double cap_time, bool play_music) {
+     sm64_mario_set_starting_cap(mario_id, static_cast<uint32_t>(cap_flag), static_cast<uint16_t>(cap_time / tick_delta_time), static_cast<uint8_t>(play_music));
+ }
++
++bool LibSM64::mario_collect_star(int32_t id, bool no_exit, int course, int star) {
++    return sm64_mario_collect_star(id, no_exit, course, star) != 0;
++}
++int LibSM64::mario_get_star_dance_frame(int32_t id) {
++    return sm64_mario_get_star_dance_frame(id);
++}

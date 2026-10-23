@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://assets/poundable_pole_3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://models/poundable_pole.tscn" id="2"]
+
+[node name="PoundablePole3D" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="poundable_pole_seg6_dl_06002410_mesh" parent="Model" index="0"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0)

@@ -1,0 +1,198 @@
+--- a/src/decomp/game/mario_actions_cutscene.c
++++ b/src/decomp/game/mario_actions_cutscene.c
+@@ -1668,11 +1668,26 @@
+     m->actionArg++;
+ }
+ 
++static struct Object sHostIntroPipe;
++static f32 sHostIntroGroundY;
++static u8 sHostIntroFinished;
++static s16 sHostIntroCameraEvent;
++void sm64_intro_set_flags(struct MarioState *m, int flags) {
++    if (flags & 4) {
++        sHostIntroFinished = 0;
++        sIntroWarpPipeObj = NULL;
++        set_mario_action(m, ACT_INTRO_CUTSCENE, 0);
++        set_mario_animation(m, MARIO_ANIM_IDLE_HEAD_LEFT);
++    }
++    if (flags & 1) sHostIntroCameraEvent = 0;
++    if (flags & 2) sHostIntroFinished = 1;
++}
+ static void intro_cutscene_hide_hud_and_mario(struct MarioState *m) {
+-//  gHudDisplay.flags = HUD_DISPLAY_NONE;
+-//  m->statusForCamera->cameraEvent = CAM_EVENT_START_INTRO;
+-//  m->marioObj->header.gfx.node.flags &= ~GRAPH_RENDER_ACTIVE;
+-//  advance_cutscene_step(m);
++
++    sHostIntroCameraEvent = CAM_EVENT_START_INTRO;
++    sHostIntroGroundY = m->pos[1];
++
++    advance_cutscene_step(m);
+ }
+ 
+ #ifdef VERSION_EU
+@@ -1682,14 +1696,14 @@
+ #endif
+ 
+ static void intro_cutscene_peach_lakitu_scene(struct MarioState *m) {
+-//  if ((s16) m->statusForCamera->cameraEvent != CAM_EVENT_START_INTRO) {
+-//      if (m->actionTimer++ == TIMER_SPAWN_PIPE) {
+-//          sIntroWarpPipeObj =
+-//              spawn_object_abs_with_rot(gCurrentObject, 0, MODEL_CASTLE_GROUNDS_WARP_PIPE,
+-//                                        bhvStaticObject, -1328, 60, 4664, 0, 180, 0);
+-//          advance_cutscene_step(m);
+-//      }
+-//  }
++    if ((s16) sHostIntroCameraEvent != CAM_EVENT_START_INTRO) {
++        if (m->actionTimer++ == TIMER_SPAWN_PIPE) {
++            sHostIntroPipe = (struct Object) {0};
++            sIntroWarpPipeObj = &sHostIntroPipe;
++            sIntroWarpPipeObj->oPosY = sHostIntroGroundY - 200.0f;
++            advance_cutscene_step(m);
++        }
++    }
+ }
+ #undef TIMER_SPAWN_PIPE
+ 
+@@ -1700,49 +1714,49 @@
+ #endif
+ 
+ static void intro_cutscene_raise_pipe(struct MarioState *m) {
+-//  sIntroWarpPipeObj->oPosY = camera_approach_f32_symmetric(sIntroWarpPipeObj->oPosY, 260.0f, 10.0f);
+-
+-//  if (m->actionTimer == 0) {
+-//      play_sound(SOUND_MENU_EXIT_PIPE, sIntroWarpPipeObj->header.gfx.cameraToObject);
+-//  }
+-
+-//  if (m->actionTimer++ == TIMER_RAISE_PIPE) {
+-//      m->vel[1] = 60.0f;
+-//      advance_cutscene_step(m);
+-//  }
++    sIntroWarpPipeObj->oPosY = camera_approach_f32_symmetric(sIntroWarpPipeObj->oPosY, sHostIntroGroundY, 10.0f);
++
++    if (m->actionTimer == 0) {
++        play_sound(SOUND_MENU_EXIT_PIPE, sIntroWarpPipeObj->header.gfx.cameraToObject);
++    }
++
++    if (m->actionTimer++ == TIMER_RAISE_PIPE) {
++        m->vel[1] = 60.0f;
++        advance_cutscene_step(m);
++    }
+ }
+ #undef TIMER_RAISE_PIPE
+ 
+ static void intro_cutscene_jump_out_of_pipe(struct MarioState *m) {
+-//    if (m->actionTimer == 25) {
+-//        gHudDisplay.flags = HUD_DISPLAY_DEFAULT;
+-//    }
+-//
+-//    if (m->actionTimer++ >= 118) {
+-//        m->marioObj->header.gfx.node.flags |= GRAPH_RENDER_ACTIVE;
+-//
+-//#ifdef VERSION_EU
+-//        // For some reason these calls were swapped.
+-//        play_sound_if_no_flag(m, SOUND_ACTION_HIT_3, MARIO_ACTION_SOUND_PLAYED);
+-//        play_sound_if_no_flag(m, SOUND_MARIO_YAHOO, MARIO_MARIO_SOUND_PLAYED);
+-//#else
+-//        play_sound_if_no_flag(m, SOUND_MARIO_YAHOO, MARIO_MARIO_SOUND_PLAYED);
+-//    #ifndef VERSION_JP
+-//        play_sound_if_no_flag(m, SOUND_ACTION_HIT_3, MARIO_ACTION_SOUND_PLAYED);
+-//    #endif
+-//#endif
+-//
+-//        set_mario_animation(m, MARIO_ANIM_SINGLE_JUMP);
+-//        mario_set_forward_vel(m, 10.0f);
+-//        if (perform_air_step(m, 0) == AIR_STEP_LANDED) {
+-//            sound_banks_enable(2, 0x0330);
+-//            play_mario_landing_sound(m, SOUND_ACTION_TERRAIN_LANDING);
+-//#ifndef VERSION_JP
+-//            play_sound(SOUND_MARIO_HAHA, m->marioObj->header.gfx.cameraToObject);
+-//#endif
+-//            advance_cutscene_step(m);
+-//        }
+-//    }
++    if (m->actionTimer == 25) {
++        /* HUD visibility is exported by the action timer to the host. */
++    }
++
++    if (m->actionTimer++ >= 118) {
++        m->marioObj->header.gfx.node.flags |= GRAPH_RENDER_ACTIVE;
++
++#ifdef VERSION_EU
++        // For some reason these calls were swapped.
++        play_sound_if_no_flag(m, SOUND_ACTION_HIT_3, MARIO_ACTION_SOUND_PLAYED);
++        play_sound_if_no_flag(m, SOUND_MARIO_YAHOO, MARIO_MARIO_SOUND_PLAYED);
++#else
++        play_sound_if_no_flag(m, SOUND_MARIO_YAHOO, MARIO_MARIO_SOUND_PLAYED);
++#ifndef VERSION_JP
++        play_sound_if_no_flag(m, SOUND_ACTION_HIT_3, MARIO_ACTION_SOUND_PLAYED);
++#endif
++#endif
++
++        set_mario_animation(m, MARIO_ANIM_SINGLE_JUMP);
++        mario_set_forward_vel(m, 10.0f);
++        if (perform_air_step(m, 0) == AIR_STEP_LANDED) {
++
++            play_mario_landing_sound(m, SOUND_ACTION_TERRAIN_LANDING);
++#ifndef VERSION_JP
++            play_sound(SOUND_MARIO_HAHA, m->marioObj->header.gfx.cameraToObject);
++#endif
++            advance_cutscene_step(m);
++        }
++    }
+ }
+ 
+ static void intro_cutscene_land_outside_pipe(struct MarioState *m) {
+@@ -1762,8 +1776,8 @@
+     }
+ 
+     sIntroWarpPipeObj->oPosY -= 5.0f;
+-    if (sIntroWarpPipeObj->oPosY <= 50.0f) {
+-//      obj_mark_for_deletion(sIntroWarpPipeObj);
++    if (sIntroWarpPipeObj->oPosY <= sHostIntroGroundY - 210.0f) {
++
+         advance_cutscene_step(m);
+     }
+ 
+@@ -1771,10 +1785,10 @@
+ }
+ 
+ static void intro_cutscene_set_mario_to_idle(struct MarioState *m) {
+-//  if (gCamera->cutscene == 0) {
++    if (sHostIntroFinished) {
+         gCameraMovementFlags &= ~CAM_MOVE_C_UP_MODE;
+         set_mario_action(m, ACT_IDLE, 0);
+-//  }
++    }
+ 
+     stop_and_set_height_to_floor(m);
+ }
+--- a/src/libsm64.c
++++ b/src/libsm64.c
+@@ -942,6 +942,16 @@
+     return 1;
+ }
+ 
++extern void sm64_intro_set_flags(struct MarioState *m, int flags);
++SM64_LIB_FN int sm64_mario_intro_state(int32_t marioId, int flags) {
++    if (marioId < 0 || marioId >= s_mario_instance_pool.size || !s_mario_instance_pool.objects[marioId]) return -1;
++    struct MarioInstance *instance = s_mario_instance_pool.objects[marioId];
++    global_state_bind(instance->globalState);
++    struct MarioState *m = gMarioState;
++    sm64_intro_set_flags(m, flags);
++    return (m->actionArg & 255) | (m->actionTimer << 8) | (m->action == ACT_INTRO_CUTSCENE ? 0 : 0x40000000);
++}
++
+ SM64_LIB_FN int sm64_mario_take_warp_request(int32_t marioId) {
+     if (marioId < 0 || marioId >= s_mario_instance_pool.size ||
+         s_mario_instance_pool.objects[marioId] == NULL) return 0;
+--- a/src/libsm64.h
++++ b/src/libsm64.h
+@@ -223,6 +223,7 @@
+ 
+ extern SM64_LIB_FN uint8_t sm64_mario_collect_star(int32_t marioId, uint8_t noExit, int course, int star);
+ extern SM64_LIB_FN int sm64_mario_get_star_dance_frame(int32_t marioId);
++extern SM64_LIB_FN int sm64_mario_intro_state(int32_t marioId, int flags);
+ extern SM64_LIB_FN int sm64_mario_take_warp_request(int32_t marioId);
+ 
+ #ifdef __cplusplus

@@ -1,0 +1,20 @@
+--- a/src/libsm64.c
++++ b/src/libsm64.c
+@@ -875,3 +875,7 @@
+     s_camera_mario = -1;
+     gCamera = NULL;
+ }
++
++SM64_LIB_FN void sm64_camera_set_r_mode(int mode) {
++    if (mode == CAM_SELECTION_MARIO || mode == CAM_SELECTION_FIXED) cam_select_alt_mode(mode);
++}
+--- a/src/libsm64.h
++++ b/src/libsm64.h
+@@ -217,6 +217,7 @@
+ extern SM64_LIB_FN void sm64_play_sound_with_pitch(int32_t soundBits, float *pos, float pitch);
+ extern SM64_LIB_FN void sm64_play_sound_global_with_pitch(int32_t soundBits, float pitch);
+ extern SM64_LIB_FN void sm64_set_sound_volume(float vol);
++extern SM64_LIB_FN void sm64_camera_set_r_mode(int mode);
+ 
+ #ifdef __cplusplus
+ }

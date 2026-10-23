@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://hg25ixm1yvsp"]
+
+[ext_resource type="PackedScene" uid="uid://coch6s8lgcncf" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Exterior/Peach's Castle Exterior/castle_real.blend" id="1_djahg"]
+
+[node name="castle_real" unique_id=843836728 instance=ExtResource("1_djahg")]
+
+[node name="Node0_root" parent="." index="0" unique_id=1579620882]
+transform = Transform3D(0.014, 0, 0, 0, -6.119594e-10, -0.014, 0, 0.014, -6.119594e-10, 0, 0, 0)
+
+[node name="Objects" parent="." index="1" unique_id=146577830]
+transform = Transform3D(0.02, 0, 0, 0, -8.7422775e-10, -0.02, 0, 0.02, -8.7422775e-10, 0, 0, 0)
