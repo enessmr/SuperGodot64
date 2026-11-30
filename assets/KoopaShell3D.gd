@@ -310,7 +310,7 @@ func _stop_shell_riding_music() -> void:
 		if scene_root != null:
 			level_globals_node = scene_root.find_child("LevelGlobals", true, false)
 	if level_globals_node is LevelGlobals:
-		(level_globals_node as LevelGlobals).stop_shell_riding_music()
+		(level_globals_node as LevelGlobals).stop_shell_riding_music(_mario)
 		return
 	push_warning("KoopaShell3D: no usable LevelGlobals found; shell music could not be stopped.")
 
@@ -322,14 +322,16 @@ func _can_start_shell_ride() -> bool:
 	# his feet, still near the newly spawned shell, as another landing.
 	if _mario.velocity.y > 0.0:
 		return false
+	# The descending half of a Koopa stomp is still an air action. Waiting for
+	# the native landing keeps the shell pose from appearing before contact.
+	if (int(_mario.action) & LibSM64.ACT_FLAG_AIR) != 0:
+		return false
 	if not _surfaces_registered:
 		return false
 	var offset: Vector3 = _mario.global_position - global_position
 	var horizontal_distance: float = Vector2(offset.x, offset.z).length()
 	var shell_top: float = global_position.y + 0.43875632
-	var standing_on_shell: bool = horizontal_distance <= shell_radius and absf(_mario.global_position.y - shell_top) <= 0.65
-	var landing_on_shell: bool = horizontal_distance <= shell_radius and offset.y >= 0.7 and offset.y <= 1.8 and _mario.velocity.y < 0.0
-	return standing_on_shell or landing_on_shell
+	return horizontal_distance <= shell_radius and absf(_mario.global_position.y - shell_top) <= 0.15
 
 
 func is_available_for_koopa() -> bool:

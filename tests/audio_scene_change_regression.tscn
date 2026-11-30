@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://audio_scene_change_regression"]
+
+[ext_resource type="Script" path="res://tests/audio_scene_change_regression.gd" id="1"]
+
+[node name="AudioSceneChangeRegression" type="Node"]
+script = ExtResource("1")

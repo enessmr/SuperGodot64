@@ -47,7 +47,7 @@ func _run() -> void:
 		chomp._tick()
 		if chomp._cutscene_started: break
 	check(chomp._cutscene_started and rig._locked, "buried post starts the Chain Chomp camera cutscene")
-	check(mario.play_mode == LibSM64Mario.PlayMode.PAUSED and mario.action == LibSM64.ACT_WAITING_FOR_DIALOG, "cutscene owns Mario using the native dialog pose")
+	check(mario.play_mode == LibSM64Mario.PlayMode.DIALOG and mario.action == LibSM64.ACT_WAITING_FOR_DIALOG, "cutscene owns Mario using the native dialog pose")
 	var held_position: Vector3 = mario._mario_interpolator.mario_state_current.position
 	Input.action_press(mario.mario_inputs_stick_up)
 	for i in 20: chomp._tick()
@@ -80,7 +80,7 @@ func _run() -> void:
 	level.add_child(competing)
 	check(not competing.begin(chomp,mario), "a second object cannot steal an active cutscene")
 	competing.free()
-	check(rig._locked and mario.play_mode == LibSM64Mario.PlayMode.PAUSED, "rejected cutscene leaves its owner's control intact")
+	check(rig._locked and mario.play_mode == LibSM64Mario.PlayMode.DIALOG, "rejected cutscene leaves its owner's control intact")
 	interrupted.free()
 	check(not rig._locked and mario.play_mode == LibSM64Mario.PlayMode.NORMAL and get_tree().get_first_node_in_group("sm64_object_cutscene") == null, "deleting a cutscene safely releases Mario and camera ownership")
 	var star := level.get_node("ChainChompStar") as PowerStar3D

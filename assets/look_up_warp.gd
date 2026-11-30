@@ -5,6 +5,7 @@ signal warp_requested
 
 @export var destination_scene: PackedScene
 @export_file("*.tscn") var destination_path := "res://assets/wing_cap_course.tscn"
+const STAR_SELECT_SCENE := "res://assets/star_select.tscn"
 @export_range(1, 120) var required_stars := 1
 @export_range(0, 89) var look_up_angle_degrees := 40.0
 
@@ -52,13 +53,30 @@ func _standing_on_surface(position: Vector3) -> bool:
 
 
 func _warp() -> void:
-	var destination := destination_scene
-	if destination == null and not destination_path.is_empty() and ResourceLoader.exists(destination_path):
-		destination = load(destination_path) as PackedScene
-	if destination == null:
-		# The course is still being built. Keep Mario controllable until it exists.
-		push_warning("Wing Cap look-up warp unlocked: assign Destination Scene, or create " + destination_path)
+	var target := destination_scene.resource_path if destination_scene != null else destination_path
+	if target.is_empty() or not ResourceLoader.exists(target, "PackedScene"):
+		push_warning("Wing Cap look-up warp: assign an existing Destination Path.")
 		return
+	if destination_scene != null: CustomGlobals.scene_loader.remember(destination_scene)
+	target = CustomGlobals.canonical_scene_path(target)
 	CustomGlobals.remember_course_return(get_tree().current_scene.scene_file_path, _mario.global_transform)
 	LibSM64.play_sound_global(LibSM64.SOUND_MENU_STAR_SOUND)
-	CustomGlobals.change_scene_with_transition(destination.resource_path, "color", 30, Color.WHITE, "star", 16, Color.WHITE)
+	if SaveManager.purple_switch_enabled():
+		CustomGlobals.set_meta("wing_cap_selection_previous", {
+			"course_number": CustomGlobals.course_number,
+			"course_name": CustomGlobals.course_name,
+			"scene": CustomGlobals.scene,
+			"star_amount": CustomGlobals.star_amount,
+			"star_ids": CustomGlobals.star_ids,
+			"star_names": CustomGlobals.star_names,
+		})
+		CustomGlobals.course_number = 21
+		CustomGlobals.course_name = "TOWER OF THE WING CAP"
+		CustomGlobals.scene = target
+		CustomGlobals.star_amount = 2
+		CustomGlobals.star_ids = [1, 2]
+		CustomGlobals.star_names = ["Tower of the Wing Cap", "Purple Coins in the Wing Cap Course"]
+		CustomGlobals.change_scene_with_transition(STAR_SELECT_SCENE, "color", 30, Color.WHITE, "star", 16, Color.WHITE)
+	else:
+		CustomGlobals.selected_star_id = 1
+		CustomGlobals.change_scene_with_transition(target, "color", 30, Color.WHITE, "star", 16, Color.WHITE)

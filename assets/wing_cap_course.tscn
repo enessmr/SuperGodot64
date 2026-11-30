@@ -15,6 +15,11 @@
 [ext_resource type="Script" uid="uid://d0ak76u87aww3" path="res://addons/libsm64_godot/handlers/libsm64_surface_objects_handler.gd" id="13_n1w18"]
 [ext_resource type="Script" uid="uid://dw1eldpluvr31" path="res://libsm64_godot_demo/shared/globals/level_globals.gd" id="14_wy0vg"]
 [ext_resource type="PackedScene" uid="uid://cxoma54rrp1tl" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Tower of the Wing Cap/Wing Cap Tower/totwc_course.tscn" id="15_ctep4"]
+[ext_resource type="AudioStream" uid="uid://dp014u6yn7wgc" path="res://assets/purple_comet.res" id="20_ikp2g"]
+[ext_resource type="PackedScene" path="res://assets/purple_coin.tscn" id="purple_coin_scene"]
+[ext_resource type="Script" uid="uid://bq7hcuw52jjmb" path="res://libsm64_godot_demo/demo_scenes/bob_omb_battlefield/0x_528f_purple_coin_list.gd" id="purple_list"]
+[ext_resource type="Script" uid="uid://cwgpt8rqyup46" path="res://assets/mobile_screen_space/roughness_capture.gd" id="ssx_capture"]
+[ext_resource type="Compositor" uid="uid://cdlk5yvk54v8g" path="res://assets/mobile_screen_space/mobile_screen_space.tres" id="ssx_mobile"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_43vo5"]
 panorama = ExtResource("2_50nbh")
@@ -24,12 +29,13 @@ sky_material = SubResource("PanoramaSkyMaterial_43vo5")
 
 [sub_resource type="Environment" id="Environment_y13vc"]
 background_mode = 2
+background_intensity = 0.7
 sky = SubResource("Sky_fjdmo")
 tonemap_mode = 2
 tonemap_exposure = 0.78
-ssr_enabled = true
-ssao_enabled = true
-ssil_enabled = true
+ssr_max_steps = 24
+ssao_intensity = 0.65
+ssil_intensity = 0.2
 glow_enabled = true
 fog_mode = 1
 fog_light_energy = 0.62
@@ -60,11 +66,14 @@ script = ExtResource("1")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=738482086]
 transform = Transform3D(1.0000001, 0, 0, 0, 0.5, 0.86602545, 0, -0.86602557, 0.49999997, 0, 0, 0)
+light_intensity_lux = 1.0
 shadow_enabled = true
 sky_mode = 1
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=608478047]
 environment = SubResource("Environment_y13vc")
+compositor = ExtResource("ssx_mobile")
+script = ExtResource("ssx_capture")
 
 [node name="BattlefieldMesh" type="MeshInstance3D" parent="." unique_id=1140719405]
 unique_name_in_owner = true
@@ -169,7 +178,6 @@ unique_name_in_owner = true
 oversampling_override = 1.0
 position = Vector2i(0, 36)
 size = Vector2i(515, 180)
-visible = false
 always_on_top = true
 mode_overrides_title = true
 
@@ -199,6 +207,315 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -18.
 
 [node name="0x0_Warp_(Mario_Start_5)2" type="Node3D" parent="." unique_id=1422979468]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -40.95, 29.349998, 0)
+
+[node name="PurpleCoinPlacements" type="Node3D" parent="." unique_id=526570509]
+script = ExtResource("purple_list")
+
+[node name="PurpleCoin_01_01" parent="PurpleCoinPlacements" unique_id=1682033846 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 28.3, 0)
+
+[node name="PurpleCoin_01_02" parent="PurpleCoinPlacements" unique_id=2145560466 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.925, 28.21, -2.386)
+
+[node name="PurpleCoin_01_03" parent="PurpleCoinPlacements" unique_id=496904452 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.7004, 28.12, -4.7627)
+
+[node name="PurpleCoin_01_04" parent="PurpleCoinPlacements" unique_id=913173369 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.3269, 28.03, -7.1205)
+
+[node name="PurpleCoin_01_05" parent="PurpleCoinPlacements" unique_id=689243004 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.8062, 27.94, -9.4502)
+
+[node name="PurpleCoin_01_06" parent="PurpleCoinPlacements" unique_id=1956231457 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.1401, 27.85, -11.7426)
+
+[node name="PurpleCoin_01_07" parent="PurpleCoinPlacements" unique_id=189142831 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.3315, 27.76, -13.9887)
+
+[node name="PurpleCoin_01_08" parent="PurpleCoinPlacements" unique_id=2076974327 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.3834, 27.67, -16.1796)
+
+[node name="PurpleCoin_01_09" parent="PurpleCoinPlacements" unique_id=427732738 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.2997, 27.58, -18.3066)
+
+[node name="PurpleCoin_01_10" parent="PurpleCoinPlacements" unique_id=1022435549 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.0845, 27.49, -20.3614)
+
+[node name="PurpleCoin_02_01" parent="PurpleCoinPlacements" unique_id=2027829524 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.7426, 27.4, -22.3358)
+
+[node name="PurpleCoin_02_02" parent="PurpleCoinPlacements" unique_id=1892018900 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.2795, 27.31, -24.2221)
+
+[node name="PurpleCoin_02_03" parent="PurpleCoinPlacements" unique_id=374727075 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.7008, 27.22, -26.0128)
+
+[node name="PurpleCoin_02_04" parent="PurpleCoinPlacements" unique_id=1371168619 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.0128, 27.13, -27.7008)
+
+[node name="PurpleCoin_02_05" parent="PurpleCoinPlacements" unique_id=1913892826 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.2221, 27.04, -29.2795)
+
+[node name="PurpleCoin_02_06" parent="PurpleCoinPlacements" unique_id=1931550325 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.3358, 26.95, -30.7426)
+
+[node name="PurpleCoin_02_07" parent="PurpleCoinPlacements" unique_id=920029879 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.3614, 26.86, -32.0845)
+
+[node name="PurpleCoin_02_08" parent="PurpleCoinPlacements" unique_id=474778401 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.3066, 26.77, -33.2997)
+
+[node name="PurpleCoin_02_09" parent="PurpleCoinPlacements" unique_id=2105392428 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.1796, 26.68, -34.3834)
+
+[node name="PurpleCoin_02_10" parent="PurpleCoinPlacements" unique_id=2114506967 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.9887, 26.59, -35.3315)
+
+[node name="PurpleCoin_03_01" parent="PurpleCoinPlacements" unique_id=1562381440 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7426, 26.5, -36.1401)
+
+[node name="PurpleCoin_03_02" parent="PurpleCoinPlacements" unique_id=1599947873 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4502, 26.41, -36.8062)
+
+[node name="PurpleCoin_03_03" parent="PurpleCoinPlacements" unique_id=450322586 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1205, 26.32, -37.3269)
+
+[node name="PurpleCoin_03_04" parent="PurpleCoinPlacements" unique_id=419019654 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7627, 26.23, -37.7004)
+
+[node name="PurpleCoin_03_05" parent="PurpleCoinPlacements" unique_id=458509999 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.386, 26.14, -37.925)
+
+[node name="PurpleCoin_03_06" parent="PurpleCoinPlacements" unique_id=937039038 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 26.05, -38)
+
+[node name="PurpleCoin_03_07" parent="PurpleCoinPlacements" unique_id=502255093 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.386, 25.96, -37.925)
+
+[node name="PurpleCoin_03_08" parent="PurpleCoinPlacements" unique_id=1044244535 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7627, 25.87, -37.7004)
+
+[node name="PurpleCoin_03_09" parent="PurpleCoinPlacements" unique_id=1189011280 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1205, 25.78, -37.3269)
+
+[node name="PurpleCoin_03_10" parent="PurpleCoinPlacements" unique_id=1728406425 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4502, 25.69, -36.8062)
+
+[node name="PurpleCoin_04_01" parent="PurpleCoinPlacements" unique_id=161382717 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7426, 25.6, -36.1401)
+
+[node name="PurpleCoin_04_02" parent="PurpleCoinPlacements" unique_id=863402920 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9887, 25.51, -35.3315)
+
+[node name="PurpleCoin_04_03" parent="PurpleCoinPlacements" unique_id=2047597201 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.1796, 25.42, -34.3834)
+
+[node name="PurpleCoin_04_04" parent="PurpleCoinPlacements" unique_id=1578799437 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.3066, 25.33, -33.2997)
+
+[node name="PurpleCoin_04_05" parent="PurpleCoinPlacements" unique_id=1315752923 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.3614, 25.24, -32.0845)
+
+[node name="PurpleCoin_04_06" parent="PurpleCoinPlacements" unique_id=56773889 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.3358, 25.15, -30.7426)
+
+[node name="PurpleCoin_04_07" parent="PurpleCoinPlacements" unique_id=379766560 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.2221, 25.06, -29.2795)
+
+[node name="PurpleCoin_04_08" parent="PurpleCoinPlacements" unique_id=1603655536 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.0128, 24.97, -27.7008)
+
+[node name="PurpleCoin_04_09" parent="PurpleCoinPlacements" unique_id=1944058079 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.7008, 24.88, -26.0128)
+
+[node name="PurpleCoin_04_10" parent="PurpleCoinPlacements" unique_id=225942524 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.2795, 24.79, -24.2221)
+
+[node name="PurpleCoin_05_01" parent="PurpleCoinPlacements" unique_id=1324645553 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.7426, 24.7, -22.3358)
+
+[node name="PurpleCoin_05_02" parent="PurpleCoinPlacements" unique_id=1275597669 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.0845, 24.61, -20.3614)
+
+[node name="PurpleCoin_05_03" parent="PurpleCoinPlacements" unique_id=837167384 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.2997, 24.52, -18.3066)
+
+[node name="PurpleCoin_05_04" parent="PurpleCoinPlacements" unique_id=259427235 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.3834, 24.43, -16.1796)
+
+[node name="PurpleCoin_05_05" parent="PurpleCoinPlacements" unique_id=518201480 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.3315, 24.34, -13.9887)
+
+[node name="PurpleCoin_05_06" parent="PurpleCoinPlacements" unique_id=1908524424 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.1401, 24.25, -11.7426)
+
+[node name="PurpleCoin_05_07" parent="PurpleCoinPlacements" unique_id=942810898 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.8062, 24.16, -9.4502)
+
+[node name="PurpleCoin_05_08" parent="PurpleCoinPlacements" unique_id=561848577 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.3269, 24.07, -7.1205)
+
+[node name="PurpleCoin_05_09" parent="PurpleCoinPlacements" unique_id=820788564 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.7004, 23.98, -4.7627)
+
+[node name="PurpleCoin_05_10" parent="PurpleCoinPlacements" unique_id=1588887676 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.925, 23.89, -2.386)
+
+[node name="PurpleCoin_06_01" parent="PurpleCoinPlacements" unique_id=2141757259 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 23.8, 0)
+
+[node name="PurpleCoin_06_02" parent="PurpleCoinPlacements" unique_id=1256308015 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.925, 23.71, 2.386)
+
+[node name="PurpleCoin_06_03" parent="PurpleCoinPlacements" unique_id=1870130182 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.7004, 23.62, 4.7627)
+
+[node name="PurpleCoin_06_04" parent="PurpleCoinPlacements" unique_id=32793978 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.3269, 23.53, 7.1205)
+
+[node name="PurpleCoin_06_05" parent="PurpleCoinPlacements" unique_id=792438314 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.8062, 23.44, 9.4502)
+
+[node name="PurpleCoin_06_06" parent="PurpleCoinPlacements" unique_id=1215659018 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.1401, 23.35, 11.7426)
+
+[node name="PurpleCoin_06_07" parent="PurpleCoinPlacements" unique_id=1322114609 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.3315, 23.26, 13.9887)
+
+[node name="PurpleCoin_06_08" parent="PurpleCoinPlacements" unique_id=1632167602 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.3834, 23.17, 16.1796)
+
+[node name="PurpleCoin_06_09" parent="PurpleCoinPlacements" unique_id=192504300 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.2997, 23.08, 18.3066)
+
+[node name="PurpleCoin_06_10" parent="PurpleCoinPlacements" unique_id=1515421780 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.0845, 22.99, 20.3614)
+
+[node name="PurpleCoin_07_01" parent="PurpleCoinPlacements" unique_id=255315312 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.7426, 22.9, 22.3358)
+
+[node name="PurpleCoin_07_02" parent="PurpleCoinPlacements" unique_id=489879633 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.2795, 22.81, 24.2221)
+
+[node name="PurpleCoin_07_03" parent="PurpleCoinPlacements" unique_id=1625444588 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.7008, 22.72, 26.0128)
+
+[node name="PurpleCoin_07_04" parent="PurpleCoinPlacements" unique_id=1298032299 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.0128, 22.63, 27.7008)
+
+[node name="PurpleCoin_07_05" parent="PurpleCoinPlacements" unique_id=354208308 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.2221, 22.54, 29.2795)
+
+[node name="PurpleCoin_07_06" parent="PurpleCoinPlacements" unique_id=844065599 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.3358, 22.45, 30.7426)
+
+[node name="PurpleCoin_07_07" parent="PurpleCoinPlacements" unique_id=13652521 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.3614, 22.36, 32.0845)
+
+[node name="PurpleCoin_07_08" parent="PurpleCoinPlacements" unique_id=1771864469 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.3066, 22.27, 33.2997)
+
+[node name="PurpleCoin_07_09" parent="PurpleCoinPlacements" unique_id=1029277682 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.1796, 22.18, 34.3834)
+
+[node name="PurpleCoin_07_10" parent="PurpleCoinPlacements" unique_id=554369519 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9887, 22.09, 35.3315)
+
+[node name="PurpleCoin_08_01" parent="PurpleCoinPlacements" unique_id=1985385323 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7426, 22, 36.1401)
+
+[node name="PurpleCoin_08_02" parent="PurpleCoinPlacements" unique_id=1614890477 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4502, 21.91, 36.8062)
+
+[node name="PurpleCoin_08_03" parent="PurpleCoinPlacements" unique_id=1190410670 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1205, 21.82, 37.3269)
+
+[node name="PurpleCoin_08_04" parent="PurpleCoinPlacements" unique_id=1391674646 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7627, 21.73, 37.7004)
+
+[node name="PurpleCoin_08_05" parent="PurpleCoinPlacements" unique_id=1602673071 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.386, 21.64, 37.925)
+
+[node name="PurpleCoin_08_06" parent="PurpleCoinPlacements" unique_id=37136108 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21.55, 38)
+
+[node name="PurpleCoin_08_07" parent="PurpleCoinPlacements" unique_id=108844137 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.386, 21.46, 37.925)
+
+[node name="PurpleCoin_08_08" parent="PurpleCoinPlacements" unique_id=1211948668 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7627, 21.37, 37.7004)
+
+[node name="PurpleCoin_08_09" parent="PurpleCoinPlacements" unique_id=713645804 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1205, 21.28, 37.3269)
+
+[node name="PurpleCoin_08_10" parent="PurpleCoinPlacements" unique_id=1272056729 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4502, 21.19, 36.8062)
+
+[node name="PurpleCoin_09_01" parent="PurpleCoinPlacements" unique_id=581167230 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7426, 21.1, 36.1401)
+
+[node name="PurpleCoin_09_02" parent="PurpleCoinPlacements" unique_id=497332658 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.9887, 21.01, 35.3315)
+
+[node name="PurpleCoin_09_03" parent="PurpleCoinPlacements" unique_id=524002741 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.1796, 20.92, 34.3834)
+
+[node name="PurpleCoin_09_04" parent="PurpleCoinPlacements" unique_id=1490356625 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.3066, 20.83, 33.2997)
+
+[node name="PurpleCoin_09_05" parent="PurpleCoinPlacements" unique_id=1778522408 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.3614, 20.74, 32.0845)
+
+[node name="PurpleCoin_09_06" parent="PurpleCoinPlacements" unique_id=1413218771 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.3358, 20.65, 30.7426)
+
+[node name="PurpleCoin_09_07" parent="PurpleCoinPlacements" unique_id=1878874035 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.2221, 20.56, 29.2795)
+
+[node name="PurpleCoin_09_08" parent="PurpleCoinPlacements" unique_id=562052710 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.0128, 20.47, 27.7008)
+
+[node name="PurpleCoin_09_09" parent="PurpleCoinPlacements" unique_id=817783977 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.7008, 20.38, 26.0128)
+
+[node name="PurpleCoin_09_10" parent="PurpleCoinPlacements" unique_id=1158680031 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.2795, 20.29, 24.2221)
+
+[node name="PurpleCoin_10_01" parent="PurpleCoinPlacements" unique_id=2009948970 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.7426, 20.2, 22.3358)
+
+[node name="PurpleCoin_10_02" parent="PurpleCoinPlacements" unique_id=327845853 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.0845, 20.11, 20.3614)
+
+[node name="PurpleCoin_10_03" parent="PurpleCoinPlacements" unique_id=539906106 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.2997, 20.02, 18.3066)
+
+[node name="PurpleCoin_10_04" parent="PurpleCoinPlacements" unique_id=1769834837 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.3834, 19.93, 16.1796)
+
+[node name="PurpleCoin_10_05" parent="PurpleCoinPlacements" unique_id=1417171533 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.3315, 19.84, 13.9887)
+
+[node name="PurpleCoin_10_06" parent="PurpleCoinPlacements" unique_id=18869606 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.1401, 19.75, 11.7426)
+
+[node name="PurpleCoin_10_07" parent="PurpleCoinPlacements" unique_id=362818609 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.8062, 19.66, 9.4502)
+
+[node name="PurpleCoin_10_08" parent="PurpleCoinPlacements" unique_id=21105582 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.3269, 19.57, 7.1205)
+
+[node name="PurpleCoin_10_09" parent="PurpleCoinPlacements" unique_id=1445639270 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.7004, 19.48, 4.7627)
+
+[node name="PurpleCoin_10_10" parent="PurpleCoinPlacements" unique_id=794584551 instance=ExtResource("purple_coin_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.925, 19.39, 2.386)
+
+[node name="purple_comet" type="AudioStreamPlayer" parent="." unique_id=2037148471]
+unique_name_in_owner = true
+stream = ExtResource("20_ikp2g")
+volume_db = -4.0
+autoplay = true
 
 [connection signal="pressed" from="Interface/CanvasLayer/PauseMenuPanel/Panel/Button" to="Interface/CanvasLayer" method="_on_button_pressed"]
 

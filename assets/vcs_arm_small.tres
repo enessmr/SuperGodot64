@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dwi5thyf2mr3n"]
+
+[ext_resource type="Texture2D" uid="uid://ygt8wfbfpdan" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 2F+/Peach's Castle Interior 2F/vertexColors_clockarm.png" id="1_lbreh"]
+
+[resource]
+resource_name = "vertexColors"
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_lbreh")
+emission_intensity = 1000.0

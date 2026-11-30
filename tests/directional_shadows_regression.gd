@@ -70,6 +70,14 @@ func _run() -> void:
 		object.set_physics_process(false)
 		if object is Coin3D and not "--baseline" in OS.get_cmdline_user_args():
 			check(not object.sprite.shaded and object.sprite.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"coin preserves its bright artwork and casts a cutout shadow")
+	var yoshi := preload("res://models/yoshi3d.tscn").instantiate()
+	yoshi.position = Vector3(18, 0, 6)
+	add_child(yoshi)
+	yoshi.set_process(false)
+	yoshi.set_physics_process(false)
+	if not "--baseline" in OS.get_cmdline_user_args():
+		for mesh in yoshi.meshes:
+			check(mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "yoshi casts dynamic shadows")
 	if DisplayServer.get_name() == "headless":
 		print("Directional shadows settings: %d checks, %d failures" % [checks,failures])
 		get_tree().quit(1 if failures else 0)

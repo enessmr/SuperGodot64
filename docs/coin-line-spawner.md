@@ -14,7 +14,7 @@ positions before ground snapping; Flying rings use those positions at runtime.
 The default horizontal line follows local -X (SM64 +Z in this extension).
 Rotate the spawner to orient the layout; scaling does not alter spacing or coin size.
 
-Ported from `/home/lfsuser/sm64/src/game/behaviors/coin.inc.c`:
+Ported from `<sm64-checkout>/src/game/behaviors/coin.inc.c`:
 
 - Horizontal line: five coins, 160 SM64 units apart, centered on the spawner.
 - Vertical line: five coins, 128 units apart, starting at the spawner.

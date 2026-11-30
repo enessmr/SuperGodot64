@@ -16,7 +16,7 @@ physics callback, including the per-object interpolation toggle.
 
 ## Decomp sources audited
 
-Reference checkout: `/home/lfsuser/sm64`, commit `9921382`.
+Reference checkout: a local SM64 decomp checkout, commit `9921382`.
 
 - `src/game/behaviors/koopa.inc.c`: normal/tiny/unshelled states, attack table,
   shell diving and reclaim, both Koopa the Quick races, and race endpoint rules.

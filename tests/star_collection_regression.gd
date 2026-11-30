@@ -16,10 +16,21 @@ func step(count := 1) -> void:
 func close_save_prompt() -> void:
 	for child in get_tree().root.get_children():
 		if child.get_script() == preload("res://assets/save_confirmation.gd"):
-			child._selected = 2
 			var confirm := InputEventAction.new()
 			confirm.action = &"ui_accept"
 			confirm.pressed = true
+			check(child.OPTIONS.size() == 4 and child.OPTIONS[3] == "SAVE & EXIT GAME", "save prompt uses the Render96ex four-option text")
+			child._ticks = 0
+			child._input(confirm)
+			check(not child._closed, "save prompt ignores confirmation during its opening delay")
+			var down := InputEventAction.new()
+			down.action = &"libsm64_mario_inputs_stick_down"
+			down.pressed = true
+			for press in 4:
+				child._input(down)
+			check(child._selected == 3, "save prompt selection stops at the fourth choice")
+			child._selected = 2
+			child._ticks = 11
 			child._input(confirm)
 
 func star_at_player(stay := true) -> PowerStar3D:

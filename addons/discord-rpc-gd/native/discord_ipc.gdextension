@@ -1,0 +1,6 @@
+[configuration]
+entry_symbol = "sg64_discord_ipc_init"
+compatibility_minimum = "4.3"
+[libraries]
+linux.x86_64 = "res://addons/discord-rpc-gd/native/libsg64_discord_ipc.so"
+windows.x86_64 = "res://addons/discord-rpc-gd/native/sg64_discord_ipc.dll"

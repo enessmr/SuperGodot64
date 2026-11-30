@@ -5,6 +5,63 @@ extends Node3D
 
 const FULL_HEALTH = 0x0880
 const HEALTH_WEDGE = 0x0100
+const DIALOG_LOOK_UP_ANGLE = -PI / 4.0
+
+## Luigi voice clips from Render96ex (dynos/audio/sfx_luigi/).
+const LUIGI_VOICE_CLIPS: Array[AudioStream] = [
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_00.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_01.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_02.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_03.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_04.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_05.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_06.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_07.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_08.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_09.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_0A.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_0B.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_0C.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_0D.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_0E.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_0F.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_10.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_11.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_12.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_13.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_14.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_15.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_16.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_17.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_18.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_19.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_1A.wav"),
+	# Luigi's additional voice set is stored in Render96ex's "Peach" sample bank.
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_00.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_01.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_02.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_03.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_04.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_05.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_06.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_07.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_08.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_09.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_0A.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_0B.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_0C.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_0D.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_0E.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_0F.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_10.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_11.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_12.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_13.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_14.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_15.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_16.wav"),
+	preload("res://assets/characters/coopdx_luigi/sfx/LUIGI_PEACH_17.wav"),
+]
 
 signal simulation_tick_completed
 
@@ -13,12 +70,19 @@ signal flags_changed(flags: LibSM64.MarioFlags)
 signal particle_flags_changed(particle_flags: LibSM64.ParticleFlags)
 signal health_changed(health: int)
 signal health_wedges_changed(health_wedges: int)
+signal icon_changed
 
 var vanish_cap: bool = false
+var dialog_look_up := false:
+	set(value):
+		dialog_look_up = value
+		if _id >= 0:
+			LibSM64.set_mario_head_angle(_id, DIALOG_LOOK_UP_ANGLE if value else 0.0)
 
 @export var camera: Node3D
 @export var interpolate: bool = true
 @export var spawn_in_air := true
+@export var use_luigi_visual := false
 ## Override the hand geometry, or let Mario's action choose it automatically.
 @export_enum("Automatic:-1", "Fists:0", "Open:1", "Peace Sign:2", "Holding Cap:3", "Holding Wing Cap:4", "Right Open:5")
 var hand_state: int = -1:
@@ -44,6 +108,83 @@ var _last_collision_position_offset: Vector3 = Vector3.ZERO
 @export var mario_inputs_button_a := &"libsm64_mario_inputs_button_a"
 @export var mario_inputs_button_b := &"libsm64_mario_inputs_button_b"
 @export var mario_inputs_button_z := &"libsm64_mario_inputs_button_z"
+@export var mario_inputs_button_l := &"libsm64_mario_inputs_button_l"
+
+var _spin_used_this_jump := false
+# The native action runs two Petari (60 Hz) steps per LibSM64 (30 Hz) tick.
+const PETARI_SPIN_GROUND := 0x0000047F
+const PETARI_SPIN_AIR := 0x000008BF
+const PETARI_SPIN_GROUND_ARG := 0x534D4701
+const PETARI_SPIN_AIR_ARG := 0x534D4702
+const PETARI_FLY := 0x000008BC
+const PETARI_FLY_ARG := 0x534D4703
+var palm_positions_previous := PackedVector3Array()
+var palm_positions_current := PackedVector3Array()
+var _purple_wing_trails: Node3D
+const SPIN_PUNCH_FRAMES := 25
+const SPIN_COOLDOWN_FRAMES := 79 # mSpinIntervalTime (45) + 0x22
+var _spin_punch_ticks := 0
+var _spin_cooldown_ticks := 0
+var _spin_legacy_twirl_ticks := 0
+var _spin_previous_hand_state := -1
+var _spin_hit_targets: Dictionary = {}
+
+func has_purple_wing_cap() -> bool:
+	var saves := get_node_or_null("/root/SaveManager")
+	return saves != null and saves.purple_switch_enabled() and (int(flags) & LibSM64.MARIO_WING_CAP) != 0
+
+func is_purple_flying() -> bool:
+	return _id >= 0 and int(action) == PETARI_FLY
+
+func rendered_palm_positions() -> PackedVector3Array:
+	var result := PackedVector3Array()
+	if palm_positions_current.size() != 2:
+		return result
+	var alpha := _calculate_lerp_t() if interpolate else 1.0
+	for i in 2:
+		var palm := palm_positions_current[i]
+		if palm_positions_previous.size() == 2:
+			palm = palm_positions_previous[i].lerp(palm, alpha)
+		result.append(_mesh_instance.global_transform * palm)
+	return result
+
+## Petari's spin punch can hit nearby objects during its brief active phase.
+func is_spin_punch_active() -> bool:
+	return _spin_punch_ticks > 0 and _id >= 0 and play_mode == PlayMode.NORMAL \
+		and not is_collecting_star() \
+		and (int(_mario_interpolator.mario_state_current.action) & (LibSM64.ACT_FLAG_INTANGIBLE | LibSM64.ACT_FLAG_INVULNERABLE)) == 0
+
+func _finish_spin_punch() -> void:
+	_spin_punch_ticks = 0
+	_spin_hit_targets.clear()
+	if hand_state == 0:
+		hand_state = _spin_previous_hand_state
+
+## Each Petari punch sends one hit message to a sensor during this spin.
+func claim_spin_hit(target: Object) -> bool:
+	if not is_spin_punch_active() or not is_instance_valid(target):
+		return false
+	var key := target.get_instance_id()
+	if _spin_hit_targets.has(key):
+		return false
+	_spin_hit_targets[key] = true
+	return true
+
+func spin_attack_reaches(sensor_position: Vector3, sensor_radius: float) -> bool:
+	if not is_spin_punch_active():
+		return false
+	var body_position: Vector3 = _mario_interpolator.mario_state_current.position + collision_position_offset + Vector3.UP * 0.8
+	return body_position.distance_to(sensor_position) < 1.2 + sensor_radius
+
+## Finish a stunned enemy with a visible kick and a small hop.
+func kick_stunned_enemy(target: Vector3) -> bool:
+	if _id < 0 or play_mode != PlayMode.NORMAL or is_collecting_star():
+		return false
+	var toward := target - global_position
+	face_angle = atan2(toward.x, toward.z)
+	action = LibSM64.ACT_JUMP_KICK
+	velocity = Vector3(velocity.x, maxf(velocity.y, 12.0 / (LibSM64.scale_factor * LibSM64.tick_delta_time)), velocity.z)
+	return true
 
 var _id: int = -1
 
@@ -76,7 +217,9 @@ var coin_count: int = 0
 signal coins_changed
 
 func add_coins(amount: int) -> void:
+	var before := coin_count
 	coin_count = clampi(coin_count + amount, 0, 999)
+	LuigiUnlock.record_coin_pickup(maxi(0, coin_count - before))
 	coins_changed.emit()
 
 func get_save_coin_count() -> int:
@@ -304,6 +447,25 @@ var gas_level: float:
 
 var _mesh_instance: MeshInstance3D
 var _mesh: ArrayMesh
+var _luigi_visual: Node3D
+var visual_hidden := false:
+	set(value):
+		visual_hidden = value
+		if value:
+			if is_instance_valid(_mesh_instance):
+				_mesh_instance.hide()
+			if is_instance_valid(_luigi_visual):
+				_luigi_visual.hide()
+var _force_luigi_visual_overlay := false
+
+## Luigi voice playback node. Replaces Mario's native voice clips while Luigi is playable.
+var _luigi_voice_player: AudioStreamPlayer3D
+var _luigi_voice_installed := false
+## Previously registered native sound callback, restored when Luigi voice teardown.
+var _saved_play_sound_function: Callable
+## Maps native Mario voice sample IDs to Render96ex Luigi sample IDs.
+var _luigi_voice_map: Dictionary[int, int] = {}
+var _star_dance_voice_played := false
 
 var _mario_interpolator := LibSM64MarioInterpolator.new()
 
@@ -348,6 +510,7 @@ enum PlayMode {
 	NORMAL,
 	PAUSED,
 	FRAME_ADVANCE,
+	DIALOG,
 }
 
 
@@ -374,6 +537,11 @@ var particle_system: SM64ParticleSystem
 
 
 func _ready() -> void:
+	CustomGlobals.character_changed.connect(_on_character_changed)
+	use_luigi_visual = CustomGlobals.selected_character == CustomGlobals.Character.LUIGI
+	_purple_wing_trails = preload("res://assets/purple_wing_trails.gd").new()
+	_purple_wing_trails.mario = self
+	add_child(_purple_wing_trails)
 	# Mario's pose and mesh are interpolated manually from LibSM64's tick states.
 	# Disable Godot's second interpolation pass to avoid lag/jitter stacking.
 	PhysicsInterpolationSetting.apply_to(self, false)
@@ -388,13 +556,53 @@ func _ready() -> void:
 	_mesh = ArrayMesh.new()
 	_mesh_instance.mesh = _mesh
 	_mesh_instance.ignore_occlusion_culling = true
+	_update_luigi_visual()
 	lives_changed.emit()
+	icon_changed.emit()
 
 	_configure_material_alpha()
 	particle_system = preload("res://assets/particles/sm64_particle_system.gd").new()
 	particle_system.name = "SM64Particles"
 	particle_system.mario = self
 	add_child(particle_system)
+
+	_setup_luigi_voice()
+
+
+func _on_character_changed() -> void:
+	var use_luigi := CustomGlobals.selected_character == CustomGlobals.Character.LUIGI
+	if use_luigi_visual == use_luigi:
+		return
+	use_luigi_visual = use_luigi
+	if LibSM64.has_method("set_use_luigi_model"):
+		LibSM64.call("set_use_luigi_model", use_luigi)
+	_update_luigi_visual()
+	_teardown_luigi_voice()
+	_setup_luigi_voice()
+	icon_changed.emit()
+
+
+func _update_luigi_visual() -> void:
+	if LibSM64.has_method("set_use_luigi_model") and not _force_luigi_visual_overlay:
+		return
+	if use_luigi_visual and not is_instance_valid(_luigi_visual):
+		_luigi_visual = preload("res://assets/characters/coopdx_luigi/luigi_player_visual.gd").new()
+		_luigi_visual.name = "PlayableLuigi"
+		add_child(_luigi_visual)
+	elif not use_luigi_visual and is_instance_valid(_luigi_visual):
+		_luigi_visual.queue_free()
+		_luigi_visual = null
+
+
+## Use the animated Luigi overlay when the native model was already created as Mario.
+func enable_luigi_visual_overlay_fallback() -> void:
+	_force_luigi_visual_overlay = true
+	if use_luigi_visual:
+		_update_luigi_visual()
+
+
+func _exit_tree() -> void:
+	_teardown_luigi_voice()
 
 
 func _configure_material_alpha() -> void:
@@ -414,8 +622,14 @@ func _configure_material_alpha() -> void:
 		material.albedo_color.a = alpha
 		if material.next_pass is BaseMaterial3D:
 			var texture_pass := material.next_pass as BaseMaterial3D
+			texture_pass.texture_repeat = false
 			texture_pass.transparency = transparency
 			texture_pass.albedo_color.a = alpha
+			# Fast3D uses these vertex bytes as normals on lit geometry. The
+			# mesh color buffer contains part colors (green cap, blue overalls),
+			# which would recolor white eyes, the L, and yellow buttons.
+			# Let the lit texture pass preserve each texture's authored RGB.
+			texture_pass.vertex_color_use_as_albedo = false
 
 
 func alpha_set(alpha_mario: float) -> void:
@@ -426,6 +640,91 @@ func alpha_set(alpha_mario: float) -> void:
 func alpha_reset() -> void:
 	_alpha_multiplier = 1.0
 	_configure_material_alpha()
+
+
+## Registers the native sound callback so Mario's voice requests are replaced
+## with Luigi's Render96ex voice clips while Luigi is the playable character.
+## Non-voice sounds are forwarded to the native mixer unchanged.
+func _setup_luigi_voice() -> void:
+	if not use_luigi_visual:
+		return
+	if _luigi_voice_installed:
+		return
+	_luigi_voice_player = AudioStreamPlayer3D.new()
+	_luigi_voice_player.name = "LuigiVoice"
+	_luigi_voice_player.unit_size = 120
+	_luigi_voice_player.max_distance = 120.0
+	_luigi_voice_player.max_polyphony = 1
+	_luigi_voice_player.volume_db = 4.0
+	_luigi_voice_player.max_db = 4.0
+	add_child(_luigi_voice_player)
+	_luigi_voice_map = {
+		# Map SM64's Mario semantic voice IDs to the corresponding Luigi clip.
+		# These pairings follow Coop Deluxe's CharacterSound mapping; where the
+		# Render96 set has no dedicated equivalent, use its closest Luigi voice.
+		# 00 is the randomized Yah/Wah/Hoo jump call.
+		0x00: 0x02, 0x01: 0x01, 0x02: 0x00,
+		0x03: 0x1C, # Hoohoo
+		0x04: 0x04, # Yahoo
+		0x05: 0x05, 0x06: 0x05, 0x07: 0x01, # Uh, Hrmm, Wah2
+		0x08: 0x08, 0x09: 0x05, 0x0A: 0x0A, 0x0B: 0x0B,
+		0x0C: 0x0C, 0x0D: 0x0D, 0x0E: 0x0E, 0x0F: 0x0F,
+		0x10: 0x1B, 0x11: 0x03, # Falling, Haha
+		0x13: 0x20, 0x14: 0x1F, 0x15: 0x1E,
+		# All three low-health panting variants use Luigi's panting sample.
+		# 0x17 is his "I'm tired" line, reserved for the sleep action (0x37).
+		0x16: 0x32, 0x18: 0x1D, 0x19: 0x1D, 0x1A: 0x1D,
+		0x1B: 0x21, 0x1C: 0x21, 0x1D: 0x21,
+		0x1E: 0x23, 0x1F: 0x24, 0x20: 0x25, 0x21: 0x26,
+		0x22: 0x01, 0x23: 0x27, 0x24: 0x01,
+		# Yahoo/Waha/Yippee voice variants.
+		0x2B: 0x04, 0x2C: 0x18, 0x2D: 0x19, 0x2E: 0x18, 0x2F: 0x19,
+		0x30: 0x10, 0x31: 0x11, 0x32: 0x12, 0x33: 0x13,
+		0x34: 0x14, 0x35: 0x15, 0x36: 0x16, 0x37: 0x17,
+		# Native Peach-bank character lines, paired with Luigi's matching clips.
+		0x38: 0x2A, 0x39: 0x2B, 0x3A: 0x2C, 0x3B: 0x2D,
+		0x3C: 0x2E, 0x3D: 0x2F, 0x3E: 0x30, 0x3F: 0x31,
+	}
+	_saved_play_sound_function = LibSM64.play_sound_function
+	LibSM64.play_sound_function = _on_luigi_play_sound_request
+	_luigi_voice_installed = true
+
+## Restores the previously registered native sound callback and frees the
+## Luigi voice playback node.
+func _teardown_luigi_voice() -> void:
+	if _luigi_voice_installed:
+		LibSM64.play_sound_function = _saved_play_sound_function
+		_saved_play_sound_function = Callable()
+		_luigi_voice_installed = false
+	if is_instance_valid(_luigi_voice_player):
+		_luigi_voice_player.stop()
+		_luigi_voice_player.queue_free()
+	_luigi_voice_player = null
+
+## Native sound callback: replaces Mario voice clips with Luigi's voice.
+## The native mixer continues handling non-voice sounds and Peach's voice bank.
+func _on_luigi_play_sound_request(bits: int, _position: Vector3) -> void:
+	if ((bits >> 28) & 0xF) != 2:
+		return
+	var native_voice_id := (bits >> 16) & 0xFF
+	if _collecting_star:
+		# The star dance has one voice cue at frame 42. Repeated native
+		# requests must not restart the sample into short "pah" fragments.
+		if native_voice_id != 0x0C or _star_dance_voice_played:
+			return
+	var luigi_clip_id := int(_luigi_voice_map.get(native_voice_id, -1))
+	if luigi_clip_id < 0 or luigi_clip_id >= LUIGI_VOICE_CLIPS.size() or not is_instance_valid(_luigi_voice_player):
+		return
+	if _collecting_star:
+		_star_dance_voice_played = true
+	var player := _luigi_voice_player
+	# Mario's voice occupies one channel: each new call cuts off the old sample.
+	# Stop explicitly so queued 3D playback cannot overlap on the next audio mix.
+	player.stop()
+	player.stream = LUIGI_VOICE_CLIPS[luigi_clip_id]
+	# Coop Deluxe's Luigi character uses soundFreqScale = 1.0f.
+	player.pitch_scale = 1.0
+	player.play()
 
 
 func _cap_flickers_normal() -> bool:
@@ -460,7 +759,7 @@ func _process(delta: float) -> void:
 
 
 func _calculate_lerp_t() -> float:
-	if play_mode == PlayMode.PAUSED:
+	if play_mode == PlayMode.PAUSED or play_mode == PlayMode.DIALOG:
 		return 1.0
 
 	var sm64_ticks_per_physics_tick: float = (
@@ -540,7 +839,11 @@ func _update_mesh(lerp_t: float) -> void:
 
 	var final_material: StandardMaterial3D = material
 	var state := _mario_interpolator.mario_state_current
-	_mesh_instance.visible = state == null or int(round(state.invincibility_time / LibSM64.tick_delta_time)) < 3 or (_visual_tick & 1) == 0
+	var flash_visible := state == null or int(round(state.invincibility_time / LibSM64.tick_delta_time)) < 3 or (_visual_tick & 1) == 0
+	var luigi_loaded := _luigi_visual != null and bool(_luigi_visual.get("loaded"))
+	_mesh_instance.visible = flash_visible and not luigi_loaded and not visual_hidden
+	if luigi_loaded:
+		_luigi_visual.call("update_from_mario", self, flash_visible and not visual_hidden, lerp_t)
 
 	# A newly created Mario can render before its first simulation tick.
 	if _mario_interpolator.array_mesh_triangles_current.size() != ArrayMesh.ARRAY_MAX:
@@ -596,7 +899,7 @@ func _physics_process(delta: float) -> void:
 	if _id < 0:
 		return
 
-	if play_mode == PlayMode.PAUSED:
+	if play_mode == PlayMode.PAUSED or play_mode == PlayMode.DIALOG:
 		return
 
 	if play_mode == PlayMode.FRAME_ADVANCE:
@@ -666,6 +969,12 @@ func pause_game() -> void:
 	play_mode = PlayMode.PAUSED
 
 	reset_interpolation()
+
+
+func pause_for_dialog() -> void:
+	pause_game()
+	if _id >= 0:
+		play_mode = PlayMode.DIALOG
 
 
 func resume_game() -> void:
@@ -741,6 +1050,8 @@ func create() -> void:
 	_last_collision_position_offset = Vector3.ZERO
 	if _id >= 0:
 		delete()
+	if LibSM64.has_method("set_use_luigi_model"):
+		LibSM64.call("set_use_luigi_model", use_luigi_visual)
 
 	_id = LibSM64.mario_create(global_position)
 
@@ -925,6 +1236,9 @@ func interact_cap(cap_flag: LibSM64.MarioFlags, cap_time: float = 0.0, play_musi
 
 ## Equip a level's starting cap without pickup sounds or a pickup animation.
 func set_starting_cap(cap_flag: LibSM64.MarioFlags, cap_time: float = 0.0, play_music: bool = true) -> void:
+	if SaveManager.no_hat():
+		flags = 0
+		return
 	_apply_cap(cap_flag, cap_time, play_music, true)
 
 
@@ -936,10 +1250,14 @@ func _apply_cap(
 ) -> void:
 	if _id < 0:
 		return
+	if not starting and cap_flag != 0:
+		SaveManager.set_no_hat(false)
 
 	# A cap pickup still applies its power and timer while riding; its music
 	# must not replace or queue behind the shell track.
 	var level_globals := get_tree().get_first_node_in_group("level_globals") as LevelGlobals
+	if is_instance_valid(level_globals):
+		level_globals.note_cap_pickup(cap_flag)
 	if is_instance_valid(level_globals) and level_globals.shell_riding_music_active:
 		play_music = false
 
@@ -948,10 +1266,20 @@ func _apply_cap(
 		var seconds := cap_time if cap_time > 0.0 else (60.0 if (cap_flag & LibSM64.MARIO_WING_CAP) != 0 else 20.0)
 		_cap_timer_ticks = maxi(_cap_timer_ticks, int(round(seconds / LibSM64.tick_delta_time)))
 
+	# One owner selects music from the combined caps. Native pickup music
+	# would otherwise overlap the streamed theme or override Metal Cap.
+	var managed_music := is_instance_valid(level_globals)
+	var native_music := play_music and not managed_music
 	if starting:
-		LibSM64.mario_set_starting_cap(_id, cap_flag, cap_time, play_music)
+		LibSM64.mario_set_starting_cap(_id, cap_flag, cap_time, native_music)
 	else:
-		LibSM64.mario_interact_cap(_id, cap_flag, cap_time, play_music)
+		LibSM64.mario_interact_cap(_id, cap_flag, cap_time, native_music)
+	if int(action) != LibSM64.ACT_GETTING_BLOWN:
+		# A second pickup may arrive before the next native tick publishes flags.
+		_flags = (_flags | cap_flag) as LibSM64.MarioFlags
+	if play_music and managed_music and int(action) != LibSM64.ACT_GETTING_BLOWN:
+		level_globals.play_musik((_flags | cap_flag) as LibSM64.MarioFlags, cap_flag)
+
 
 
 func extend_cap(cap_time: float) -> void:
@@ -964,10 +1292,20 @@ func extend_cap(cap_time: float) -> void:
 
 func reset_interpolation() -> void:
 	_reset_interpolation_next_tick = true
+	palm_positions_previous = palm_positions_current.duplicate()
+	if is_instance_valid(_purple_wing_trails):
+		_purple_wing_trails.clear_trails()
+
+
+func _debug_camera_owns_input() -> bool:
+	return is_instance_valid(camera) and camera.has_method("is_freecam_active") and camera.is_freecam_active()
 
 
 func _make_mario_inputs() -> LibSM64MarioInputs:
 	var mario_inputs: LibSM64MarioInputs = LibSM64MarioInputs.new()
+	if _debug_camera_owns_input():
+		mario_inputs.cam_look = Vector2(0, 1)
+		return mario_inputs
 
 	mario_inputs.stick = Input.get_vector(
 		mario_inputs_stick_left,
@@ -998,9 +1336,47 @@ func _make_mario_inputs() -> LibSM64MarioInputs:
 	return mario_inputs
 
 
+func try_spin() -> bool:
+	var save_manager := get_node_or_null("/root/SaveManager")
+	if _debug_camera_owns_input() or _id < 0 or save_manager == null or not save_manager.purple_switch_enabled() \
+			or (_spin_used_this_jump and not is_purple_flying()) or _spin_cooldown_ticks > 0 \
+			or play_mode != PlayMode.NORMAL or is_collecting_star() \
+			or (int(action) & LibSM64.ACT_FLAG_INTANGIBLE) != 0 or is_instance_valid(external_motion_controller):
+		return false
+	var started_airborne := (int(action) & LibSM64.ACT_FLAG_AIR) != 0
+	_spin_used_this_jump = started_airborne
+	_spin_punch_ticks = SPIN_PUNCH_FRAMES
+	_spin_hit_targets.clear()
+	_spin_cooldown_ticks = SPIN_COOLDOWN_FRAMES
+	_spin_legacy_twirl_ticks = 12
+	_spin_previous_hand_state = hand_state
+	hand_state = 0
+	# A tagged twirl request chooses Petari physics in the rebuilt native
+	# library. Older platform libraries still receive a valid SM64 twirl.
+	var purple_flight := started_airborne and has_purple_wing_cap()
+	LibSM64.set_mario_action_arg(_id, LibSM64.ACT_TWIRLING, PETARI_FLY_ARG if purple_flight else (PETARI_SPIN_AIR_ARG if started_airborne else PETARI_SPIN_GROUND_ARG))
+	_action = (PETARI_FLY if purple_flight else (PETARI_SPIN_AIR if started_airborne else PETARI_SPIN_GROUND)) as LibSM64.ActionFlags
+	_mario_interpolator.mario_state_current.action = _action
+	_mario_interpolator.mario_state_previous.action = _action
+	return true
+
+
 func _tick() -> void:
 	if _id < 0 or not is_inside_tree():
 		return
+	if dialog_look_up:
+		LibSM64.set_mario_head_angle(_id, DIALOG_LOOK_UP_ANGLE)
+	if _spin_cooldown_ticks > 0:
+		_spin_cooldown_ticks = maxi(0, _spin_cooldown_ticks - 2)
+	if _spin_punch_ticks > 0:
+		_spin_punch_ticks = maxi(0, _spin_punch_ticks - 2)
+		if _spin_punch_ticks == 0:
+			_finish_spin_punch()
+	if (int(action) & LibSM64.ACT_FLAG_AIR) == 0:
+		_spin_used_this_jump = false
+	LuigiUnlock._sync_chord()
+	if LuigiUnlock.take_spin_tap():
+		try_spin()
 	# yoshi.inc.c enables the native special triple jump for this game session.
 	if CustomGlobals.get_meta("special_triple_jump",false) and action == LibSM64.ACT_TRIPLE_JUMP:
 		action = LibSM64.ACT_SPECIAL_TRIPLE_JUMP
@@ -1022,6 +1398,20 @@ func _tick() -> void:
 		mario_tick_output = LibSM64.mario_tick(_id, mario_inputs)
 
 	_mario_interpolator.mario_state_current = mario_tick_output[0]
+	if (int(mario_tick_output[0].action) & LibSM64.ACT_FLAG_AIR) != 0:
+		grounded_frames = 0
+	else:
+		grounded_frames += 1
+	palm_positions_previous = palm_positions_current
+	palm_positions_current = mario_tick_output[2] if mario_tick_output.size() > 2 else PackedVector3Array()
+	if mario_tick_output[0].action == LibSM64.ACT_TWIRLING and _spin_legacy_twirl_ticks > 0:
+		_spin_legacy_twirl_ticks -= 1
+		if _spin_legacy_twirl_ticks == 0:
+			action = LibSM64.ACT_FREEFALL
+	elif int(mario_tick_output[0].action) not in [PETARI_SPIN_AIR, PETARI_SPIN_GROUND]:
+		_spin_legacy_twirl_ticks = 0
+	if int(mario_tick_output[0].action) & LibSM64.ACT_FLAG_INTANGIBLE:
+		_finish_spin_punch()
 	_visual_tick += 1
 	_advance_cap_timer(mario_tick_output[0].flags, mario_tick_output[0].action)
 	var level_globals := get_tree().get_first_node_in_group("level_globals") as LevelGlobals
@@ -1042,6 +1432,7 @@ func _tick() -> void:
 		_hand_pose_changed = false
 
 	if _reset_interpolation_next_tick:
+		palm_positions_previous = palm_positions_current.duplicate()
 		_mario_interpolator.mario_state_previous = (
 			_mario_interpolator.mario_state_current
 		)
@@ -1069,100 +1460,12 @@ func _tick() -> void:
 
 
 var _was_airborne: bool = false
+var grounded_frames := 0
 
 
 func _is_mario_airborne() -> bool:
-	match _action:
-		LibSM64.ACT_JUMP:
-			return true
-		LibSM64.ACT_DOUBLE_JUMP:
-			return true
-		LibSM64.ACT_TRIPLE_JUMP:
-			return true
-		LibSM64.ACT_BACKFLIP:
-			return true
-		LibSM64.ACT_STEEP_JUMP:
-			return true
-		LibSM64.ACT_WALL_KICK_AIR:
-			return true
-		LibSM64.ACT_SIDE_FLIP:
-			return true
-		LibSM64.ACT_LONG_JUMP:
-			return true
-		LibSM64.ACT_WATER_JUMP:
-			return true
-		LibSM64.ACT_DIVE:
-			return true
-		LibSM64.ACT_FREEFALL:
-			return true
-		LibSM64.ACT_TOP_OF_POLE_JUMP:
-			return true
-		LibSM64.ACT_BUTT_SLIDE_AIR:
-			return true
-		LibSM64.ACT_FLYING_TRIPLE_JUMP:
-			return true
-		LibSM64.ACT_SHOT_FROM_CANNON:
-			return true
-		LibSM64.ACT_FLYING:
-			return true
-		LibSM64.ACT_RIDING_SHELL_JUMP:
-			return true
-		LibSM64.ACT_RIDING_SHELL_FALL:
-			return true
-		LibSM64.ACT_VERTICAL_WIND:
-			return true
-		LibSM64.ACT_HOLD_JUMP:
-			return true
-		LibSM64.ACT_HOLD_FREEFALL:
-			return true
-		LibSM64.ACT_HOLD_BUTT_SLIDE_AIR:
-			return true
-		LibSM64.ACT_HOLD_WATER_JUMP:
-			return true
-		LibSM64.ACT_TWIRLING:
-			return true
-		LibSM64.ACT_FORWARD_ROLLOUT:
-			return true
-		LibSM64.ACT_AIR_HIT_WALL:
-			return true
-		LibSM64.ACT_GROUND_POUND:
-			return true
-		LibSM64.ACT_SLIDE_KICK:
-			return true
-		LibSM64.ACT_AIR_THROW:
-			return true
-		LibSM64.ACT_JUMP_KICK:
-			return true
-		LibSM64.ACT_BACKWARD_ROLLOUT:
-			return true
-		LibSM64.ACT_CRAZY_BOX_BOUNCE:
-			return true
-		LibSM64.ACT_SPECIAL_TRIPLE_JUMP:
-			return true
-		LibSM64.ACT_BACKWARD_AIR_KB:
-			return true
-		LibSM64.ACT_FORWARD_AIR_KB:
-			return true
-		LibSM64.ACT_HARD_FORWARD_AIR_KB:
-			return true
-		LibSM64.ACT_HARD_BACKWARD_AIR_KB:
-			return true
-		LibSM64.ACT_BURNING_JUMP:
-			return true
-		LibSM64.ACT_BURNING_FALL:
-			return true
-		LibSM64.ACT_SOFT_BONK:
-			return true
-		LibSM64.ACT_LAVA_BOOST:
-			return true
-		LibSM64.ACT_GETTING_BLOWN:
-			return true
-		LibSM64.ACT_THROWN_FORWARD:
-			return true
-		LibSM64.ACT_THROWN_BACKWARD:
-			return true
-
-	return false
+	# Native SM64 sets ACT_FLAG_AIR for every airborne action; match by bitmask.
+	return (int(_action) & LibSM64.ACT_FLAG_AIR) != 0
 
 
 ## Start native star actions. The collectible owns its visual and scene exit.
@@ -1172,6 +1475,10 @@ func collect_star(no_exit := false, course := 0, star := 1) -> bool:
 	if not LibSM64.mario_collect_star(_id, no_exit, course, star):
 		return false
 	_collecting_star = true
+	_star_dance_voice_played = false
+	var music := get_tree().get_first_node_in_group("level_globals") as LevelGlobals
+	if is_instance_valid(music):
+		music.suspend_music_for_star()
 	hand_state = -1
 	return true
 
@@ -1192,6 +1499,7 @@ func _get_power_star(star_id: int, coin_score := -1) -> void:
 		return
 	if coin_score < 0:
 		coin_score = get_save_coin_count()
+	globals.remember_star_result(self, star_id, coin_score)
 	if not saves.stage_star_collected(saves.active_slot, globals.course_number, star_id, coin_score):
 		push_error("Could not save collected star to File " + saves.active_slot.to_upper())
 		return

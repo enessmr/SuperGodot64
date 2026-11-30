@@ -89,7 +89,7 @@ func _run() -> void:
 		check(not text.contains("[%]"), "numeric substitution replaces native dialog variable")
 		if requirement in [3, 8, 30, 50]:
 			check(text.contains("2 more"), "message reports remaining stars rather than total")
-		check(mario.play_mode == LibSM64Mario.PlayMode.PAUSED and objects.get_surface_object_id(door._collision) >= 0, "locked message pauses Mario and keeps collision")
+		check(mario.play_mode == LibSM64Mario.PlayMode.DIALOG and objects.get_surface_object_id(door._collision) >= 0, "locked message locks Mario and keeps collision")
 		close_dialog(dialog)
 		await get_tree().process_frame
 		check(camera.transform == before and mario.play_mode == LibSM64Mario.PlayMode.NORMAL, "closing door message preserves camera and control")

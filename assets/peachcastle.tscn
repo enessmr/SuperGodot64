@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://bdiebojadmhjf"]
 
+[ext_resource type="Script" path="res://assets/mobile_screen_space/roughness_capture.gd" id="ssx_capture"]
+[ext_resource type="Compositor" path="res://assets/mobile_screen_space/mobile_screen_space.tres" id="ssx_mobile"]
 [ext_resource type="Script" uid="uid://c2y7750715xwa" path="res://assets/peachcastle.gd" id="1_7dkyn"]
 [ext_resource type="ArrayMesh" uid="uid://bvb2knvae2v2" path="res://models/WCBox.tres" id="2_fmoem"]
 [ext_resource type="Script" uid="uid://bcww7b2li6njs" path="res://libsm64_godot_demo/demo_scenes/bob_omb_battlefield/WCBox.gd" id="3_mejkp"]
@@ -28,9 +30,12 @@ sky_material = SubResource("PanoramaSkyMaterial_u7nfp")
 background_mode = 2
 sky = SubResource("Sky_fjdmo")
 tonemap_mode = 2
-ssr_enabled = true
-ssao_enabled = true
-ssil_enabled = true
+ssr_enabled = false
+ssr_max_steps = 24
+ssao_enabled = false
+ssao_intensity = 0.65
+ssil_enabled = false
+ssil_intensity = 0.2
 glow_enabled = true
 fog_enabled = true
 fog_mode = 1
@@ -77,6 +82,8 @@ sky_mode = 1
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1412721484]
 environment = SubResource("Environment_mfbt7")
+compositor = ExtResource("ssx_mobile")
+script = ExtResource("ssx_capture")
 
 [node name="LibSM64Mario" type="Node3D" parent="." unique_id=1121666345 node_paths=PackedStringArray("camera")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.773918, 36.64499, 47.27876)
@@ -170,6 +177,7 @@ offset_bottom = 136.0
 
 [node name="HUD" parent="Interface" unique_id=723167950 instance=ExtResource("11_16hj0")]
 unique_name_in_owner = true
+show_coin_counter = false
 
 [node name="RomPickerDialog" parent="Interface" unique_id=637481029 instance=ExtResource("12_2ubsg")]
 unique_name_in_owner = true

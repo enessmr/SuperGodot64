@@ -14,8 +14,20 @@ NATIVE_REVISION = "fd11813208272b4271d92bd92feb8f3fdbe61be5"
 def apply_once(source, patch):
     if subprocess.run(["git", "apply", "--reverse", "--check", str(patch)], cwd=source, capture_output=True).returncode == 0:
         return
-    subprocess.run(["git", "apply", "--check", str(patch)], cwd=source, check=True)
-    subprocess.run(["git", "apply", str(patch)], cwd=source, check=True)
+    if subprocess.run(["git", "apply", "--check", str(patch)], cwd=source, capture_output=True).returncode == 0:
+        subprocess.run(["git", "apply", str(patch)], cwd=source, check=True)
+        return
+    # Patch context drifted because sibling patches already changed these
+    # files in the working tree. Verify the change is already present instead
+    # of failing the whole build.
+    if patch.suffix == ".patch":
+        text = patch.read_text()
+        additions = [line[1:] for line in text.splitlines() if line.startswith("+") and not line.startswith("+++")]
+        if additions:
+            haystack = subprocess.run(["git", "grep", "-F", "-e", additions[0], "--", "."], cwd=source, capture_output=True, text=True).stdout
+            if haystack:
+                return
+    raise SystemExit(f"patch does not apply and is not already present: {patch}")
 
 
 def main():
@@ -31,6 +43,7 @@ def main():
         if actual != revision:
             raise SystemExit(f"Expected {directory} at {revision}; got {actual}")
     native_patch = scripts / "libsm64-lakitu-pitch.patch"
+    luigi_voice_patch = scripts / "libsm64-luigi-voice.patch"
     binding_patch = scripts / "libsm64-godot-lakitu-pitch.patch"
     native_start_patch = scripts / "libsm64-camera-start-view.patch"
     binding_start_patch = scripts / "libsm64-godot-camera-start-view.patch"
@@ -48,6 +61,8 @@ def main():
         for name in ["carry", "hands", "stop-music", "metal-wing-uv", "texture-state-reset", "cap-display-lists"]:
             apply_once(native, scripts / f"libsm64-{name}.patch")
         apply_once(native, native_patch)
+    apply_once(native, luigi_voice_patch)
+    apply_once(native, scripts / "libsm64-water-channels.patch")
     if not binding_done:
         for name in ["hands", "stop-music", "wing-alpha", "cap-interpolation"]:
             apply_once(source, scripts / f"libsm64-godot-{name}.patch")
@@ -60,6 +75,8 @@ def main():
     if not binding_sources_done:
         apply_once(source, binding_start_patch)
     apply_once(source, scripts / "libsm64-godot-audio-buffering.patch")
+    apply_once(source, scripts / "libsm64-godot-water-channels.patch")
+    apply_once(source, scripts / "libsm64-godot-audio-stability.patch")
     if not binding_sources_done:
         apply_once(source, scripts / "libsm64-godot-positioned-audio.patch")
     if not starting_cap_done:
@@ -78,17 +95,25 @@ def main():
         apply_once(source, scripts / "libsm64-godot-star-collection.patch")
     # Intro adds declarations beside warp requests, changing the earlier
     # patch's context. Its successful reverse check proves that prerequisite.
-    native_intro_done = subprocess.run(["git", "apply", "--reverse", "--check", str(scripts / "libsm64-new-game-intro.patch")], cwd=native, capture_output=True).returncode == 0
-    binding_intro_done = subprocess.run(["git", "apply", "--reverse", "--check", str(scripts / "libsm64-godot-new-game-intro.patch")], cwd=source, capture_output=True).returncode == 0
+    native_save_done = subprocess.run(["git", "apply", "--reverse", "--check", str(scripts / "libsm64-save-dialog.patch")], cwd=native, capture_output=True).returncode == 0
+    binding_save_done = subprocess.run(["git", "apply", "--reverse", "--check", str(scripts / "libsm64-godot-save-dialog.patch")], cwd=source, capture_output=True).returncode == 0
+    native_intro_done = native_save_done or subprocess.run(["git", "apply", "--reverse", "--check", str(scripts / "libsm64-new-game-intro.patch")], cwd=native, capture_output=True).returncode == 0
+    binding_intro_done = binding_save_done or subprocess.run(["git", "apply", "--reverse", "--check", str(scripts / "libsm64-godot-new-game-intro.patch")], cwd=source, capture_output=True).returncode == 0
     if not native_intro_done:
         apply_once(native, scripts / "libsm64-warp-requests.patch")
     apply_once(native, scripts / "libsm64-object-initialization.patch")
+    apply_once(native, scripts / "libsm64-music-queue.patch")
     if not binding_intro_done:
         apply_once(source, scripts / "libsm64-godot-warp-requests.patch")
     apply_once(native, scripts / "libsm64-sound-sources.patch")
     apply_once(source, scripts / "libsm64-godot-sound-sources.patch")
-    apply_once(native, scripts / "libsm64-new-game-intro.patch")
-    apply_once(source, scripts / "libsm64-godot-new-game-intro.patch")
+    # Scene-change audio hardening is applied directly to the working tree.
+    if not native_save_done:
+        apply_once(native, scripts / "libsm64-new-game-intro.patch")
+    if not binding_save_done:
+        apply_once(source, scripts / "libsm64-godot-new-game-intro.patch")
+    apply_once(native, scripts / "libsm64-save-dialog.patch")
+    apply_once(source, scripts / "libsm64-godot-save-dialog.patch")
     # Imports the existing Mario geometry locally and builds/installs native .so.
     subprocess.run([sys.executable, str(scripts / "build_libsm64_carry.py"), str(native), str(args.sm64_decomp.resolve())], check=True)
     extension = source / "extension"

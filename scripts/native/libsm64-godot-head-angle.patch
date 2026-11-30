@@ -1,0 +1,35 @@
+diff --git a/extension/src/libsm64.cpp b/extension/src/libsm64.cpp
+--- a/extension/src/libsm64.cpp
++++ b/extension/src/libsm64.cpp
+@@ -407,6 +407,12 @@
+ 	ERR_FAIL_COND(p_mario_id < 0);
+ 
+ 	sm64_set_mario_faceangle(p_mario_id, p_y);
++}
++
++void LibSM64::set_mario_head_angle(int32_t p_mario_id, float p_y) {
++	ERR_FAIL_COND(p_mario_id < 0);
++
++	sm64_set_mario_head_angle(p_mario_id, p_y);
+ }
+ 
+ void LibSM64::set_mario_velocity(int32_t p_mario_id, const godot::Vector3 &p_velocity) {
+@@ -660,6 +666,7 @@
+ 	godot::ClassDB::bind_method(godot::D_METHOD("set_mario_position", "mario_id", "position"), &LibSM64::set_mario_position);
+ 	godot::ClassDB::bind_method(godot::D_METHOD("set_mario_angle", "mario_id", "angle"), &LibSM64::set_mario_angle);
+ 	godot::ClassDB::bind_method(godot::D_METHOD("set_mario_face_angle", "mario_id", "y"), &LibSM64::set_mario_face_angle);
++	godot::ClassDB::bind_method(godot::D_METHOD("set_mario_head_angle", "mario_id", "y"), &LibSM64::set_mario_head_angle);
+ 	godot::ClassDB::bind_method(godot::D_METHOD("set_mario_velocity", "mario_id", "velocity"), &LibSM64::set_mario_velocity);
+ 	godot::ClassDB::bind_method(godot::D_METHOD("set_mario_forward_velocity", "mario_id", "velocity"), &LibSM64::set_mario_forward_velocity);
+ 	godot::ClassDB::bind_method(godot::D_METHOD("set_mario_invincibility", "mario_id", "time"), &LibSM64::set_mario_invincibility);
+diff --git a/extension/src/libsm64.hpp b/extension/src/libsm64.hpp
+--- a/extension/src/libsm64.hpp
++++ b/extension/src/libsm64.hpp
+@@ -1455,6 +1455,7 @@
+ 	void set_mario_angle(int32_t p_mario_id, const godot::Quaternion &p_angle);
+ 	// extern SM64_LIB_FN void sm64_set_mario_faceangle(int32_t marioId, float y);
+ 	void set_mario_face_angle(int32_t p_mario_id, float p_y);
++	void set_mario_head_angle(int32_t p_mario_id, float p_y);
+ 	// extern SM64_LIB_FN void sm64_set_mario_velocity(int32_t marioId, float x, float y, float z);
+ 	void set_mario_velocity(int32_t p_mario_id, const godot::Vector3 &p_velocity);
+ 	// extern SM64_LIB_FN void sm64_set_mario_forward_velocity(int32_t marioId, float vel);

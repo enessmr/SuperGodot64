@@ -35,9 +35,10 @@ func _ready() -> void:
 	for canvas in [view, text_view, signature_view]:
 		canvas.letter = self
 		canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if canvas == text_view else CanvasItem.TEXTURE_FILTER_LINEAR
+		canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		add_child(canvas)
 		canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	text_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 func redraw() -> void:
 	for canvas in [view, text_view, signature_view]:
@@ -73,7 +74,7 @@ func draw_text(canvas: Control) -> void:
 			var glyph: Dictionary = DIALOG.DATA.data.glyphs.get(character, DIALOG.DATA.data.glyphs["?"])
 			if glyph.has("rect"):
 				var r: Array = glyph.rect
-				canvas.draw_texture_rect_region(DIALOG.FONT, Rect2(x, 98 + row * 16, r[2], r[3]), Rect2(r[0], r[1], r[2], r[3]), Color(20.0/255, 20.0/255, 20.0/255, maxf(0, fade)))
+				canvas.draw_texture_rect_region(DIALOG.FONT, Rect2(x, 98 + row * 16, r[2], r[3]), DIALOG.font_region(Rect2(r[0], r[1], r[2], r[3])), Color(20.0/255, 20.0/255, 20.0/255, maxf(0, fade)))
 			x += float(glyph.advance)
 
 func draw_signature(canvas: Control) -> void:

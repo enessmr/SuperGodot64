@@ -1,0 +1,251 @@
+--- a/src/decomp/game/mario_actions_cutscene.c
++++ b/src/decomp/game/mario_actions_cutscene.c
+@@ -276,33 +276,11 @@
+ 
+ // save menu handler
+ void handle_save_menu(struct MarioState *m) {
+-//  s32 dialogID;
+-//  // wait for the menu to show up
+-//  if (is_anim_past_end(m) && gSaveOptSelectIndex != 0) {
+-//      // save and continue / save and quit
+-//      if (gSaveOptSelectIndex == SAVE_OPT_SAVE_AND_CONTINUE || gSaveOptSelectIndex == SAVE_OPT_SAVE_AND_QUIT) {
+-//          save_file_do_save(gCurrSaveFileNum - 1);
+-
+-//          if (gSaveOptSelectIndex == SAVE_OPT_SAVE_AND_QUIT) {
+-//              fade_into_special_warp(-2, 0); // reset game
+-//          }
+-//      }
+-
+-//      // not quitting
+-//      if (gSaveOptSelectIndex != SAVE_OPT_SAVE_AND_QUIT) {
+-//          disable_time_stop();
+-//          m->faceAngle[1] += 0x8000;
+-//          // figure out what dialog to show, if we should
+-//          dialogID = get_star_collection_dialog(m);
+-//          if (dialogID != 0) {
+-//              play_peachs_jingle();
+-//              // look up for dialog
+-//              set_mario_action(m, ACT_READING_AUTOMATIC_DIALOG, dialogID);
+-//          } else {
+-//              set_mario_action(m, ACT_IDLE, 0);
+-//          }
+-//      }
+-//  }
++    // Godot owns persistence and menus; retain the original animation gate.
++    if (is_anim_past_end(m) && (m->actionArg & 0x100)) {
++        m->faceAngle[1] += 0x8000;
++        set_mario_action(m, ACT_IDLE, 0);
++    }
+ }
+ 
+ /**
+@@ -627,14 +605,15 @@
+         switch (++m->actionTimer) {
+             case 1:
+                 disable_background_sound();
+-                play_music(SEQ_PLAYER_ENV, SEQUENCE_ARGS(15, SEQ_EVENT_CUTSCENE_COLLECT_STAR), 0);
++                if (m->actionArg & 1) play_course_clear();
++                else play_music(SEQ_PLAYER_ENV, SEQUENCE_ARGS(15, SEQ_EVENT_CUTSCENE_COLLECT_STAR), 0);
+                 break;
+             case 42:
+                 play_sound(SOUND_MARIO_HERE_WE_GO, m->marioObj->header.gfx.cameraToObject);
+                 break;
+             case 80:
+-                // This project saves at pickup. No-exit stars can return directly.
+-                if (m->actionArg & 1) m->actionState = 2;
++                // The host displays DIALOG_013/014 and explicitly releases this wait.
++                if (m->actionArg & 1) m->actionState = 1;
+                 break;
+         }
+     } else if (m->actionState == 2 && is_anim_at_end(m)) {
+@@ -1080,85 +1059,76 @@
+ }
+ 
+ s32 act_exit_land_save_dialog(struct MarioState *m) {
+-//  s32 animFrame;
+-//  stationary_ground_step(m);
+-//  play_mario_landing_sound_once(m, SOUND_ACTION_TERRAIN_LANDING);
+-//  switch (m->actionState) {
+-//      // determine type of exit
+-//      case 0:
+-//          set_mario_animation(m, m->actionArg == 0 ? MARIO_ANIM_GENERAL_LAND
+-//                                                   : MARIO_ANIM_LAND_FROM_SINGLE_JUMP);
+-//          if (is_anim_past_end(m)) {
+-//              if (gLastCompletedCourseNum != COURSE_BITDW
+-//                  && gLastCompletedCourseNum != COURSE_BITFS) {
+-//                  enable_time_stop();
+-//              }
+-
+-//              set_menu_mode(RENDER_COURSE_DONE_SCREEN);
+-//              gSaveOptSelectIndex = 0;
+-
+-//              m->actionState = 3; // star exit with cap
+-//              if (!(m->flags & MARIO_CAP_ON_HEAD)) {
+-//                  m->actionState = 2; // star exit without cap
+-//              }
+-//              if (gLastCompletedCourseNum == COURSE_BITDW
+-//                  || gLastCompletedCourseNum == COURSE_BITFS) {
+-//                  m->actionState = 1; // key exit
+-//              }
+-//          }
+-//          break;
+-//      // key exit
+-//      case 1:
+-//          animFrame = set_mario_animation(m, MARIO_ANIM_THROW_CATCH_KEY);
+-//          switch (animFrame) {
+-//              case -1:
+-//                  spawn_obj_at_mario_rel_yaw(m, MODEL_BOWSER_KEY_CUTSCENE, bhvBowserKeyCourseExit, -32768);
+-//                  //! fall through
+-//              case 67:
+-//                  play_sound(SOUND_ACTION_KEY_SWISH, m->marioObj->header.gfx.cameraToObject);
+-//                  //! fall through
+-//              case 83:
+-//                  play_sound(SOUND_ACTION_PAT_BACK, m->marioObj->header.gfx.cameraToObject);
+-//                  //! fall through
+-//              case 111:
+-//                  play_sound(SOUND_ACTION_UNKNOWN45C, m->marioObj->header.gfx.cameraToObject);
+-//                  // no break
+-//          }
+-//          handle_save_menu(m);
+-//          break;
+-//      // exit without cap
+-//      case 2:
+-//          animFrame = set_mario_animation(m, MARIO_ANIM_MISSING_CAP);
+-//          if ((animFrame >= 18 && animFrame < 55) || (animFrame >= 112 && animFrame < 134)) {
+-//              m->marioBodyState->handState = MARIO_HAND_OPEN;
+-//          }
+-//          if (!(animFrame < 109) && animFrame < 154) {
+-//              m->marioBodyState->eyeState = MARIO_EYES_HALF_CLOSED;
+-//          }
+-
+-//          handle_save_menu(m);
+-//          break;
+-//      // exit with cap
+-//      case 3:
+-//          animFrame = set_mario_animation(m, MARIO_ANIM_TAKE_CAP_OFF_THEN_ON);
+-//          switch (animFrame) {
+-//              case 12:
+-//                  cutscene_take_cap_off(m);
+-//                  break;
+-//              case 37:
+-//              // fall through
+-//              case 53:
+-//                  play_sound(SOUND_ACTION_BRUSH_HAIR, m->marioObj->header.gfx.cameraToObject);
+-//                  break;
+-//              case 82:
+-//                  cutscene_put_cap_on(m);
+-//                  break;
+-//          }
+-//          handle_save_menu(m);
+-//          break;
+-//  }
+-
+-//  m->marioObj->header.gfx.angle[1] += 0x8000;
++    s32 animFrame;
++    stationary_ground_step(m);
++    play_mario_landing_sound_once(m, SOUND_ACTION_TERRAIN_LANDING);
++    switch (m->actionState) {
++        // determine type of exit
++        case 0:
++            set_mario_animation(m, (m->actionArg & 1) == 0 ? MARIO_ANIM_GENERAL_LAND
++                                                     : MARIO_ANIM_LAND_FROM_SINGLE_JUMP);
++            if (is_anim_past_end(m)) {
++                m->actionState = 3; // star exit with cap
++                if (!(m->flags & MARIO_CAP_ON_HEAD)) {
++                    m->actionState = 2; // star exit without cap
++                }
++                if ((m->actionArg & 0x200) != 0) {
++                    m->actionState = 1; // key exit
++                }
++            }
++            break;
++        // key exit
++        case 1:
++            animFrame = set_mario_animation(m, MARIO_ANIM_THROW_CATCH_KEY);
++            switch (animFrame) {
++                case -1:
++                    // The host owns the key object.
++                    //! fall through
++                case 67:
++                    play_sound(SOUND_ACTION_KEY_SWISH, m->marioObj->header.gfx.cameraToObject);
++                    //! fall through
++                case 83:
++                    play_sound(SOUND_ACTION_PAT_BACK, m->marioObj->header.gfx.cameraToObject);
++                    //! fall through
++                case 111:
++                    play_sound(SOUND_ACTION_UNKNOWN45C, m->marioObj->header.gfx.cameraToObject);
++                    // no break
++            }
++            handle_save_menu(m);
++            break;
++        // exit without cap
++        case 2:
++            animFrame = set_mario_animation(m, MARIO_ANIM_MISSING_CAP);
++            if ((animFrame >= 18 && animFrame < 55) || (animFrame >= 112 && animFrame < 134)) {
++                m->marioBodyState->handState = MARIO_HAND_OPEN;
++            }
++            if (!(animFrame < 109) && animFrame < 154) {
++                m->marioBodyState->eyeState = MARIO_EYES_HALF_CLOSED;
++            }
++
++            handle_save_menu(m);
++            break;
++        // exit with cap
++        case 3:
++            animFrame = set_mario_animation(m, MARIO_ANIM_TAKE_CAP_OFF_THEN_ON);
++            switch (animFrame) {
++                case 12:
++                    cutscene_take_cap_off(m);
++                    break;
++                case 37:
++                // fall through
++                case 53:
++                    play_sound(SOUND_ACTION_BRUSH_HAIR, m->marioObj->header.gfx.cameraToObject);
++                    break;
++                case 82:
++                    cutscene_put_cap_on(m);
++                    break;
++            }
++            handle_save_menu(m);
++            break;
++    }
++
++    m->marioObj->header.gfx.angle[1] += 0x8000;
+     return FALSE;
+ }
+ 
+--- a/src/libsm64.c
++++ b/src/libsm64.c
+@@ -971,3 +971,22 @@
+         default: return -1;
+     }
+ }
++
++// Bridge the original cutscene waits to the host menu without replacing actions.
++SM64_LIB_FN int sm64_mario_save_dialog_state(int32_t marioId, int response) {
++    if (marioId < 0 || marioId >= s_mario_instance_pool.size ||
++        !s_mario_instance_pool.objects[marioId]) return -1;
++    global_state_bind(((struct MarioInstance *)s_mario_instance_pool.objects[marioId])->globalState);
++    struct MarioState *m = gMarioState;
++    switch (m->action) {
++        case ACT_EXIT_LAND_SAVE_DIALOG:
++            if (response > 0) m->actionArg |= 0x100;
++            return m->actionState > 0 ? 1 : 0;
++        case ACT_STAR_DANCE_NO_EXIT: case ACT_STAR_DANCE_WATER:
++            if (m->actionArg & 1) {
++                if (response > 0 && m->actionState == 1) m->actionState = 2;
++                return m->actionState == 1 ? 1 : 0;
++            }
++    }
++    return -1;
++}
+--- a/src/libsm64.h
++++ b/src/libsm64.h
+@@ -223,6 +223,7 @@
+ 
+ extern SM64_LIB_FN uint8_t sm64_mario_collect_star(int32_t marioId, uint8_t noExit, int course, int star);
+ extern SM64_LIB_FN int sm64_mario_get_star_dance_frame(int32_t marioId);
++extern SM64_LIB_FN int sm64_mario_save_dialog_state(int32_t marioId, int response);
+ extern SM64_LIB_FN int sm64_mario_intro_state(int32_t marioId, int flags);
+ extern SM64_LIB_FN int sm64_mario_take_warp_request(int32_t marioId);
+ 

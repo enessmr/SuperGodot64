@@ -14,6 +14,12 @@ func _ready() -> void:
 
 func settle() -> void:
 	await get_tree().process_frame
+	# Scene resources now load asynchronously; wait for the actual swap rather
+	# than assuming a fixed number of frames is sufficient.
+	for frame in 1200:
+		if not CustomGlobals._scene_swap_pending: break
+		await get_tree().process_frame
+	await get_tree().process_frame
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 
@@ -103,5 +109,8 @@ func _run() -> void:
 			mario._tick()
 			mario._update_non_lerped_members_from_mario_state()
 		check(mario.global_position.distance_to(start) < 0.01 and mario.action == LibSM64.ACT_WARP_DOOR_SPAWN, "exterior and courtyard arrivals remain grounded during the door cutscene")
+		if target.contains("castle_courtyard.tscn"):
+			check((mario.flags & LibSM64.MARIO_CAP_IN_HAND) == 0, "courtyard arrival does not interrupt a cap pickup with the cap stuck in hand")
+			check((mario.flags & LibSM64.MARIO_CAP_ON_HEAD) != 0, "courtyard starting cap stays on Mario's head")
 	print("Course warps: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)

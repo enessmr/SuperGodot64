@@ -4,6 +4,10 @@ signal closed
 signal response_chosen(response: int)
 const DATA = preload("res://assets/dialogs/data.json")
 const FONT = preload("res://assets/dialogs/font.png")
+
+static func font_region(rect: Rect2) -> Rect2:
+	var scale := float(FONT.get_width()) / 256.0
+	return Rect2(rect.position * scale, rect.size * scale)
 const STEP := 1.0 / 30.0
 enum State { OPENING, OPEN, SCROLLING, CLOSING, CLOSED }
 var mario: LibSM64Mario
@@ -28,11 +32,37 @@ var _white_dialog := false
 var _response := 1
 var dialog_id := -1
 var _view: Control
+var _star_save := false
+var _native_clip: Control
+var _previous_angle := 90.0
+var _previous_scale := 19.0
+var _previous_scroll := 0.0
+var _response_sent := false
+var _was_paused := false
+var _audio_modes: Dictionary = {}
+var _response_scroll = preload("res://assets/sm64_menu_scrolling.gd").new()
+var _dialog_camera: Node
+
+static func mario_ready_to_speak(player: LibSM64Mario) -> bool:
+	if not is_instance_valid(player) or player.id < 0 or player.play_mode != LibSM64Mario.PlayMode.NORMAL:
+		return false
+	if player.grounded_frames < 2:
+		return false
+	var action := int(player.action)
+	var group := action & LibSM64.ACT_GROUP_MASK
+	return (group == LibSM64.ACT_GROUP_STATIONARY or group == LibSM64.ACT_GROUP_MOVING or action == LibSM64.ACT_WAITING_FOR_DIALOG) \
+		and (action & (LibSM64.ACT_FLAG_AIR | LibSM64.ACT_FLAG_RIDING_SHELL | LibSM64.ACT_FLAG_INVULNERABLE)) == 0 \
+		and action != LibSM64.ACT_FIRST_PERSON
 
 class DialogView extends Control:
 	var dialog: CanvasLayer
 	func _draw() -> void:
 		dialog.draw_dialog(self)
+
+class NativeTextView extends Control:
+	var dialog: CanvasLayer
+	func _draw() -> void:
+		dialog.draw_native_contents(self)
 
 func show_dialog(player: LibSM64Mario, dialog_id_value: int, extra_options: Dictionary = {}) -> bool:
 	var entry: Dictionary = DATA.data.dialogs.get(str(dialog_id_value), {})
@@ -59,7 +89,12 @@ func show_dialog(player: LibSM64Mario, dialog_id_value: int, extra_options: Dict
 func show_message(player: LibSM64Mario, message: String, options: Dictionary = {}) -> bool:
 	if state != State.CLOSED or not is_instance_valid(player) or player.id < 0:
 		return false
-	if player.is_collecting_star():
+	if player.play_mode == LibSM64Mario.PlayMode.NORMAL and player.grounded_frames < 2:
+		return false
+	if not bool(options.get("preserve_action", false)) and player.play_mode != LibSM64Mario.PlayMode.PAUSED and not mario_ready_to_speak(player):
+		return false
+	_star_save = bool(options.get("star_save", false)) and _with_star_save_id(options)
+	if player.is_collecting_star() and not _star_save:
 		queue_free()
 		return false
 	if get_tree().get_first_node_in_group("sm64_dialog") != null:
@@ -72,14 +107,31 @@ func show_message(player: LibSM64Mario, message: String, options: Dictionary = {
 	_preserve_action = bool(options.get("preserve_action", false))
 	_with_response = bool(options.get("response", false))
 	_white_dialog = bool(options.get("white", false))
-	mario.pause_game()
 	if not _preserve_action:
+		mario.forward_velocity = 0.0
+		mario.velocity = Vector3.ZERO
 		mario.action = LibSM64.ACT_READING_NPC_DIALOG
+	mario.pause_for_dialog()
+	if not _preserve_action and not _star_save:
+		var speaker := options.get("target", get_parent()) as Node3D
+		if is_instance_valid(speaker) and speaker != mario:
+			mario.face_toward_global_position(speaker.global_position)
+			_dialog_camera = preload("res://assets/npc_dialog_camera.gd").new()
+			add_child(_dialog_camera)
+			if not _dialog_camera.call("begin", mario, speaker, float(options.get("focus_height", 1.2))):
+				_dialog_camera.queue_free()
+				_dialog_camera = null
 	_owns_player = true
+	if _star_save:
+		_was_paused = get_tree().paused
+		for audio in get_tree().root.find_children("*", "LibSM64AudioStreamPlayer", true, false):
+			_audio_modes[audio] = audio.process_mode
+			audio.process_mode = Node.PROCESS_MODE_ALWAYS
+		get_tree().paused = true
 	lines_per_page = clampi(int(options.get("lines", 4)), 1, 8)
 	left = float(options.get("left", 30))
 	top = float(options.get("top", 200))
-	lines.assign(encode_buttons(message.replace("/", " ") if _with_response else message).split("\n") if options.get("preformatted", false) else wrap_message(message))
+	lines.assign(encode_buttons(message.replace("/", "  " if _star_save else " ") if _with_response else message).split("\n") if options.get("preformatted", false) else wrap_message(message))
 	layer = 50
 	_view = DialogView.new()
 	_view.dialog = self
@@ -87,21 +139,36 @@ func show_message(player: LibSM64Mario, message: String, options: Dictionary = {
 	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_view)
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if _star_save:
+		_native_clip = NativeTextView.new()
+		_native_clip.dialog = self
+		_native_clip.clip_contents = true
+		_native_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_native_clip.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(_native_clip)
+		_update_native_clip()
 	state = State.OPENING
 	LibSM64.play_sound_global(LibSM64.SOUND_MENU_MESSAGE_APPEAR)
 	return true
 
+func _with_star_save_id(options: Dictionary) -> bool:
+	# Only the star handler may bypass the ordinary dialogue interruption guard.
+	return options.get("preserve_action", false) and options.get("response", false)
+
 func _input(event: InputEvent) -> void:
 	if not _owns_player or not is_instance_valid(mario) or event.is_echo():
 		return
-	if _with_response and state == State.OPEN and (page + 1) * lines_per_page >= lines.size():
+	if not _star_save and _with_response and state == State.OPEN and (page + 1) * lines_per_page >= lines.size():
 		for direction in ["libsm64_mario_inputs_stick_left", "libsm64_mario_inputs_stick_right", "ui_left", "ui_right"]:
 			if InputMap.has_action(direction) and event.is_action_pressed(direction):
 				_response = 3 - _response
 				LibSM64.play_sound_global(LibSM64.SOUND_MENU_CHANGE_SELECT)
 				get_viewport().set_input_as_handled()
 				return
-	for action in [mario.mario_inputs_button_a, mario.mario_inputs_button_b, &"ui_accept"]:
+	var confirm_actions: Array = [mario.mario_inputs_button_a, mario.mario_inputs_button_b]
+	if not _star_save:
+		confirm_actions.append(&"ui_accept")
+	for action in confirm_actions:
 		if InputMap.has_action(action) and event.is_action_pressed(action):
 			if state == State.OPEN:
 				_confirm = true
@@ -109,7 +176,7 @@ func _input(event: InputEvent) -> void:
 			return
 
 func _process(delta: float) -> void:
-	if not _owns_player:
+	if state == State.CLOSED:
 		return
 	if not is_instance_valid(mario) or mario.id < 0:
 		queue_free()
@@ -119,8 +186,14 @@ func _process(delta: float) -> void:
 		_accumulator -= STEP
 		_tick()
 	_view.queue_redraw()
+	if _star_save:
+		_update_native_clip()
+		_native_clip.queue_redraw()
 
 func _tick() -> void:
+	_previous_angle = angle
+	_previous_scale = box_scale
+	_previous_scroll = scroll
 	ticks += 1
 	match state:
 		State.OPENING:
@@ -129,26 +202,39 @@ func _tick() -> void:
 			if angle == 0:
 				state = State.OPEN
 		State.OPEN:
+			if _star_save and (page + 1) * lines_per_page >= lines.size():
+				var axis := Input.get_action_raw_strength(mario.mario_inputs_stick_right) - Input.get_action_raw_strength(mario.mario_inputs_stick_left)
+				var next := clampi(_response + _response_scroll.step(axis), 1, 2)
+				if next != _response:
+					_response = next
+					LibSM64.play_sound_global(LibSM64.SOUND_MENU_CHANGE_SELECT)
 			if _confirm:
 				if (page + 1) * lines_per_page < lines.size():
 					state = State.SCROLLING
 					LibSM64.play_sound_global(LibSM64.SOUND_MENU_MESSAGE_NEXT_PAGE)
 				else:
 					state = State.CLOSING
-					LibSM64.play_sound_global(LibSM64.SOUND_MENU_MESSAGE_DISAPPEAR)
+					if not _star_save:
+						LibSM64.play_sound_global(LibSM64.SOUND_MENU_MESSAGE_DISAPPEAR)
 		State.SCROLLING:
 			scroll += lines_per_page * 2
 			if scroll >= lines_per_page * 16:
 				page += 1
 				scroll = 0
+				_previous_scroll = 0
 				state = State.OPEN
 		State.CLOSING:
+			if _star_save and angle == 20.0 and not _response_sent:
+				_response_sent = true
+				LibSM64.play_sound_global(LibSM64.SOUND_MENU_MESSAGE_DISAPPEAR)
+				_restore_player()
+				response_chosen.emit(_response)
 			angle = minf(90, angle + 10)
 			box_scale += 2
 			if angle == 90:
 				state = State.CLOSED
 				_restore_player()
-				if _with_response:
+				if _with_response and not _response_sent:
 					response_chosen.emit(_response)
 				closed.emit()
 				queue_free()
@@ -158,9 +244,17 @@ func _restore_player() -> void:
 	if not _owns_player:
 		return
 	_owns_player = false
+	if is_instance_valid(_dialog_camera):
+		_dialog_camera.call("finish")
+	if _star_save:
+		get_tree().paused = _was_paused
+		for audio in _audio_modes:
+			if is_instance_valid(audio):
+				audio.process_mode = _audio_modes[audio]
+		_audio_modes.clear()
 	if is_instance_valid(mario) and mario.id >= 0:
 		if not _preserve_action:
-			mario.action = previous_action
+			mario.action = LibSM64.ACT_IDLE
 		if previous_mode == LibSM64Mario.PlayMode.NORMAL:
 			mario.resume_game()
 		else:
@@ -239,12 +333,19 @@ func dialog_layout(screen: Vector2) -> Dictionary:
 func draw_dialog(view: Control) -> void:
 	if state == State.CLOSED:
 		return
+	if _star_save:
+		draw_native_box(view)
+		return
 	var layout := dialog_layout(view.get_viewport_rect().size)
 	var factor: float = layout.factor
 	var origin: Vector2 = layout.origin
 	var padding: Vector2 = layout.padding
 	var colors := dialog_colors()
-	view.draw_set_transform(origin, -deg_to_rad(angle * 4), Vector2.ONE * factor / box_scale)
+	var fraction := clampf(_accumulator / STEP, 0.0, 1.0)
+	var rendered_angle := lerpf(_previous_angle, angle, fraction)
+	var rendered_scale := lerpf(_previous_scale, box_scale, fraction)
+	var rendered_scroll := lerpf(_previous_scroll, scroll, fraction)
+	view.draw_set_transform(origin, -deg_to_rad(rendered_angle * 4), Vector2.ONE * factor / rendered_scale)
 	view.draw_rect(Rect2(Vector2.ZERO, layout.size), colors.background)
 	view.draw_set_transform(origin + padding * factor, 0, Vector2.ONE * factor)
 	var first := page * lines_per_page
@@ -253,7 +354,7 @@ func draw_dialog(view: Control) -> void:
 	if state in [State.OPEN, State.SCROLLING]:
 		for i in mini(count, lines.size() - first):
 			var x := 0.0
-			var y := float(i * 16) - scroll
+			var y := float(i * 16) - rendered_scroll
 			for character in lines[first + i]:
 				var glyph: Dictionary = DATA.data.glyphs.get(character, DATA.data.glyphs["?"])
 				if glyph.has("rect"):
@@ -261,7 +362,7 @@ func draw_dialog(view: Control) -> void:
 					var crop_top := maxf(0, -y)
 					var height := minf(float(r[3]) - crop_top, visible_height - maxf(0, y))
 					if height > 0:
-						view.draw_texture_rect_region(FONT, Rect2(x, maxf(0, y), r[2], height), Rect2(r[0], r[1] + crop_top, r[2], height), colors.foreground)
+						view.draw_texture_rect_region(FONT, Rect2(x, maxf(0, y), r[2], height), font_region(Rect2(r[0], r[1] + crop_top, r[2], height)), colors.foreground)
 				x += float(glyph.advance)
 		if _with_response and state == State.OPEN and (page + 1) * lines_per_page >= lines.size():
 			var choice_y := float((lines.size() - first - 1) * 16 + 3)
@@ -282,3 +383,48 @@ func dialog_colors() -> Dictionary:
 		"background": Color(1, 1, 1, 150.0 / 255.0) if _white_dialog else Color(0, 0, 0, 150.0 / 255.0),
 		"foreground": Color.BLACK if _white_dialog else Color.WHITE,
 	}
+
+# Star save dialogues retain the decomp's fixed box, scissors and response slots.
+func _native_transform() -> Transform2D:
+	var screen := _view.get_viewport_rect().size
+	var factor := minf(screen.x / 320.0, screen.y / 240.0)
+	var fraction := clampf(_accumulator / STEP, 0, 1)
+	var rotation_angle := lerpf(_previous_angle, angle, fraction)
+	var zoom := lerpf(_previous_scale, box_scale, fraction)
+	return Transform2D(-deg_to_rad(rotation_angle * 4), Vector2.ONE * factor / zoom, 0,
+		(screen - Vector2(320, 240) * factor) * 0.5 + Vector2(left, 240 - top) * factor)
+
+func _update_native_clip() -> void:
+	var screen := _view.get_viewport_rect().size
+	var factor := minf(screen.x / 320.0, screen.y / 240.0)
+	_native_clip.position = (screen - Vector2(320, 240) * factor) * 0.5 + Vector2(0, 240 - top) * factor
+	_native_clip.size = Vector2(320, lines_per_page * 16) * factor
+
+func draw_native_box(view: Control) -> void:
+	view.draw_set_transform_matrix(_native_transform())
+	view.draw_rect(Rect2(-7, -5, 143, lines_per_page * 16 + 8), Color(0, 0, 0, 150.0 / 255.0))
+	if state == State.OPEN and (page + 1) * lines_per_page < lines.size() and (ticks & 8) == 0:
+		# render_dialog_string_color: rotating triangle at the page footer.
+		var at := Vector2(178, lines_per_page * 16 - 5)
+		view.draw_colored_polygon(PackedVector2Array([at, at + Vector2(6.4, 6.4), at + Vector2(12.8, 0)]), Color.WHITE)
+
+func draw_native_contents(view: Control) -> void:
+	if state == State.CLOSED:
+		return
+	var transform := _native_transform()
+	transform.origin -= _native_clip.position
+	view.draw_set_transform_matrix(transform)
+	var first := page * lines_per_page
+	var count := lines_per_page * 2 if state == State.SCROLLING else lines_per_page
+	var offset := lerpf(_previous_scroll, scroll, clampf(_accumulator / STEP, 0, 1))
+	for i in mini(count, lines.size() - first):
+		var x := 0.0
+		for character in lines[first + i]:
+			var glyph: Dictionary = DATA.data.glyphs.get(character, DATA.data.glyphs["?"])
+			if glyph.has("rect"):
+				var r: Array = glyph.rect
+				view.draw_texture_rect_region(FONT, Rect2(x, i * 16 - 2 - offset, r[2], r[3]), font_region(Rect2(r[0], r[1], r[2], r[3])))
+			x += float(glyph.advance)
+	if first + lines_per_page >= lines.size():
+		var at := Vector2(_response * 56 - 47, (lines.size() - first) * 16 - 18)
+		view.draw_colored_polygon(PackedVector2Array([at, at + Vector2(8, 8), at + Vector2(0, 16)]), Color.WHITE)

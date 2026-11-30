@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://beqdx1a2rkdxd" path="res://assets/star_select/course_upper.png" id="5"]
 [ext_resource type="Texture2D" uid="uid://b1fxa4hnyjco4" path="res://assets/star_select/course_lower.png" id="6"]
 [ext_resource type="Script" uid="uid://drownbnkaxrbk" path="res://libsm64_godot_demo/shared/input_config/input_config.gd" id="7"]
+[ext_resource type="Texture2D" uid="uid://c3urvriw4wpl" path="res://assets/textures/omm_texture_hud_coin.rgba32.png" id="8"]
 
 [sub_resource type="Environment" id="White"]
 background_mode = 1
@@ -42,7 +43,7 @@ unique_name_in_owner = true
 layer = 1
 
 [node name="Overlay" type="Control" parent="Presentation" unique_id=400964051]
-texture_filter = 1
+texture_filter = 2
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -108,14 +109,15 @@ theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 16
 text = "MY SCORE"
 
-[node name="CoinIcon" type="Label" parent="Presentation/Overlay" unique_id=2106462537]
+[node name="CoinIcon" type="TextureRect" parent="Presentation/Overlay" unique_id=2106462537]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 155.0
 offset_top = 106.0
-theme_override_fonts/font = ExtResource("4")
-theme_override_font_sizes/font_size = 16
-text = "$"
+offset_right = 171.0
+offset_bottom = 122.0
+texture = ExtResource("8")
+expand_mode = 1
 
 [node name="CoinMultiply" type="Label" parent="Presentation/Overlay" unique_id=60937024]
 unique_name_in_owner = true

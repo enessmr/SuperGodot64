@@ -1,26 +1,38 @@
 [gd_scene format=3 uid="uid://phmmbt5nprlo"]
 
-[ext_resource type="PackedScene" uid="uid://dfr40tgbnqan5" path="res://models/yoshi_egg.blend" id="1_opjb7"]
+[ext_resource type="Script" uid="uid://nanffkugel4b" path="res://assets/castle_environment/yoshi_egg.gd" id="1_egg"]
+[ext_resource type="ArrayMesh" uid="uid://dllkrdiqi28cu" path="res://models/yoshi_egg_shell.obj" id="2_mesh"]
+[ext_resource type="Shader" uid="uid://dl8hv3u1oh1sy" path="res://assets/castle_environment/yoshi_egg_shell.gdshader" id="3_shader"]
+[ext_resource type="ArrayMesh" uid="uid://b77hr7hsv6110" path="res://models/yoshi_egg_cracked_shell.obj" id="4_cracked"]
+[ext_resource type="ArrayMesh" uid="uid://brrt147wypowt" path="res://models/yoshi_egg_shell_interior.obj" id="5_interior"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_poaj4"]
-transparency = 2
-alpha_scissor_threshold = 1.0
-alpha_antialiasing_mode = 0
-albedo_color = Color(1, 1, 1, 0)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_shell"]
+render_priority = 0
+shader = ExtResource("3_shader")
 
-[sub_resource type="BoxMesh" id="BoxMesh_opjb7"]
-material = SubResource("StandardMaterial3D_poaj4")
-size = Vector3(2.006607, 1.9984131, 2.0444946)
+[sub_resource type="StandardMaterial3D" id="Material_shell_interior"]
+cull_mode = 2
+albedo_color = Color(0.2, 0.2, 0.2, 1)
 
-[node name="yoshi_egg" unique_id=2119096712 instance=ExtResource("1_opjb7")]
+[node name="yoshi_egg" type="Node3D" unique_id=640301662]
+script = ExtResource("1_egg")
 
-[node name="Camera" parent="." index="1" unique_id=1558980822]
+[node name="EggVisual" type="Node3D" parent="." unique_id=766984121]
+
+[node name="Shell" type="MeshInstance3D" parent="EggVisual" unique_id=1605051617]
+mesh = ExtResource("2_mesh")
+surface_material_override/0 = SubResource("ShaderMaterial_shell")
+
+[node name="CrackedShell" type="MeshInstance3D" parent="EggVisual" unique_id=648092570]
 visible = false
+mesh = ExtResource("4_cracked")
+surface_material_override/0 = SubResource("ShaderMaterial_shell")
 
-[node name="Light" parent="." index="2" unique_id=2110072618]
+[node name="ShellInterior" type="MeshInstance3D" parent="EggVisual" unique_id=1129627800]
 visible = false
-light_energy = 0.0
-omni_range = 0.003
+mesh = ExtResource("5_interior")
+surface_material_override/0 = SubResource("Material_shell_interior")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." index="3" unique_id=1024834489]
-mesh = SubResource("BoxMesh_opjb7")
+[node name="EggCollision" type="MeshInstance3D" parent="." unique_id=1344858396 groups=["libsm64_surface_objects"]]
+visible = false
+mesh = ExtResource("2_mesh")

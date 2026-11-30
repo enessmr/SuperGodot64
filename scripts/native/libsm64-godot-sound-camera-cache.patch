@@ -1,0 +1,13 @@
+--- a/extension/src/libsm64.hpp
++++ b/extension/src/libsm64.hpp
+@@ -1530,3 +1530,6 @@
+ 	godot::real_t scale_factor;
+ 
+ 	godot::Callable debug_print_function;
+ 	godot::Callable play_sound_function;
++
++	// Last camera transform used for camera-relative sound conversion.
++	// Survives scene changes when no camera is current yet.
++	godot::Transform3D last_sound_camera_transform;
++	bool has_last_sound_camera = false;
+ };

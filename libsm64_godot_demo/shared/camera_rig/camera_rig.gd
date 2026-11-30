@@ -79,6 +79,40 @@ const INTRO_PIPE_TO_DIALOG_FOCUS_SPEED: Array[float] = [
 @export var camera_actions_down := &"libsm64_camera_actions_down"
 @export var camera_actions_r := &"libsm64_camera_actions_r"
 
+@export_group("Debug Freecam")
+## Debug builds only. F7 switches drivers. WASD moves, Q/E descends/ascends.
+## Hold right mouse to look, Shift to boost, Ctrl to slow down.
+@export var debug_freecam_enabled := true
+@export_enum("SM64", "Freecam") var debug_camera_driver: int:
+	get:
+		return 1 if (_freecam_active if is_node_ready() else _freecam_requested) else 0
+	set(value):
+		if is_node_ready():
+			set_freecam_active(value == 1)
+		else:
+			_freecam_requested = value == 1
+@export_range(0.1, 200.0) var freecam_speed := 12.0
+@export_range(1.0, 20.0) var freecam_boost := 4.0
+@export_range(0.01, 1.0) var freecam_mouse_sensitivity := 0.15
+
+const FREECAM_KEYS := {
+	&"debug_freecam_toggle": KEY_F7,
+	&"debug_freecam_forward": KEY_W, &"debug_freecam_back": KEY_S,
+	&"debug_freecam_left": KEY_A, &"debug_freecam_right": KEY_D,
+	&"debug_freecam_up": KEY_E, &"debug_freecam_down": KEY_Q,
+	&"debug_freecam_boost": KEY_SHIFT, &"debug_freecam_slow": KEY_CTRL,
+}
+signal freecam_changed(active: bool)
+var _freecam_active := false
+var _freecam_requested := false
+var _freecam_view := Transform3D.IDENTITY
+var _freecam_return_transform := Transform3D.IDENTITY
+var _freecam_return_fov := 45.0
+var _freecam_return_mouse := Input.MOUSE_MODE_VISIBLE
+var _freecam_looking := false
+var _freecam_pitch := 0.0
+var _freecam_yaw := 0.0
+
 const BUTTON_A := 0x8000
 const BUTTON_B := 0x4000
 const BUTTON_Z := 0x2000
@@ -126,11 +160,22 @@ var _mario_start_position := Vector3.ZERO
 
 func _ready() -> void:
 	process_priority = 10
+	# Native camera poses already receive a render-time interpolation pass.
+	PhysicsInterpolationSetting.apply_to(self, false)
+	if OS.is_debug_build():
+		for action in FREECAM_KEYS:
+			if not InputMap.has_action(action):
+				InputMap.add_action(action)
+				var key := InputEventKey.new()
+				key.physical_keycode = FREECAM_KEYS[action]
+				InputMap.action_add_event(action, key)
 	if is_instance_valid(camera):
 		var relative := global_transform.affine_inverse() * camera.global_transform
 		_scene_start_view = transform * relative
 	if is_instance_valid(player):
 		player.simulation_tick_completed.connect(_on_mario_tick)
+	if _freecam_requested:
+		set_freecam_active(true)
 
 func _camera_button_actions() -> Dictionary:
 	return {camera_actions_up: C_UP, camera_actions_down: C_DOWN, camera_actions_left: C_LEFT, camera_actions_right: C_RIGHT, camera_actions_r: BUTTON_R}
@@ -142,6 +187,8 @@ func _buttons_down() -> int:
 	mappings[player.mario_inputs_button_b] = BUTTON_B
 	mappings[player.mario_inputs_button_z] = BUTTON_Z
 	for action in mappings:
+		if action == LuigiUnlock.R_ACTION:
+			continue
 		if InputMap.has_action(action) and Input.is_action_pressed(action):
 			buttons |= mappings[action]
 	return buttons
@@ -169,7 +216,8 @@ func _initialize_native() -> bool:
 	return not _current_view.is_empty()
 
 func _on_mario_tick() -> void:
-	if not is_processing() or _locked or _intro_playing:
+	LuigiUnlock._sync_chord()
+	if not is_processing() or _locked or _intro_playing or _freecam_active or LuigiUnlock.input_blocked():
 		return
 	if _native_id != player.id:
 		if not _initialize_native():
@@ -181,7 +229,7 @@ func _on_mario_tick() -> void:
 	if pose != null:
 		_last_player_position = pose.position
 	var down := _buttons_down()
-	var pressed := (down & ~_last_buttons) | _queued_buttons
+	var pressed := (down & ~_last_buttons) | _queued_buttons | (BUTTON_R if LuigiUnlock.take_camera_tap() else 0)
 	_last_buttons = down
 	down |= _queued_buttons
 	_queued_buttons = 0
@@ -209,7 +257,25 @@ func _sync_native_modes() -> void:
 		first_person = looking
 		first_person_changed.emit(first_person)
 
+func get_hud_camera_status() -> int:
+	# sm64 camera.c:update_camera_hud_status: mode plus optional C-button glyph.
+	if _current_view.is_empty():
+		return 0
+	var status := 4 if _intro_playing or _locked else (1 if camera_mode == CameraMode.MARIO else 2)
+	var movement_flags := int(_current_view.get("movement_flags", 0))
+	if movement_flags & 0x0002: # CAM_MOVE_ZOOMED_OUT
+		status |= 8
+	if movement_flags & C_UP_MODE:
+		status |= 16
+	return status
+
 func _process(delta: float) -> void:
+	if _freecam_active:
+		if not debug_freecam_enabled:
+			set_freecam_active(false)
+		else:
+			_process_freecam(delta)
+			return
 	if not is_instance_valid(player) or not is_instance_valid(camera):
 		return
 	if _intro_playing:
@@ -245,23 +311,97 @@ func _apply_view(eye: Vector3, focus: Vector3, roll := 0.0) -> void:
 	global_transform = Transform3D(basis, eye) * relative.affine_inverse()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _locked or _intro_playing or not is_instance_valid(player) or player.play_mode != LibSM64Mario.PlayMode.NORMAL:
+	if _handle_freecam_input(event):
+		get_viewport().set_input_as_handled()
+		return
+	if _locked or _intro_playing or LuigiUnlock.input_blocked() or not is_instance_valid(player) or player.play_mode != LibSM64Mario.PlayMode.NORMAL:
 		return
 	if event.is_echo():
 		return
 	var mappings := _camera_button_actions()
 	for action in mappings:
+		if action == LuigiUnlock.R_ACTION:
+			continue
 		if InputMap.has_action(action) and event.is_action_pressed(action):
 			_queued_buttons |= mappings[action]
 	if event is InputEventMouseMotion and first_person and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_mouse_look += event.relative
 
+func is_freecam_active() -> bool:
+	return _freecam_active
+
+func set_freecam_active(active: bool) -> bool:
+	if active == _freecam_active:
+		return true
+	if active:
+		if not OS.is_debug_build() or not debug_freecam_enabled or _locked or _intro_playing or not is_instance_valid(camera):
+			return false
+		if is_instance_valid(player) and player.play_mode != LibSM64Mario.PlayMode.NORMAL:
+			return false
+		_freecam_return_transform = global_transform
+		_freecam_return_fov = camera.fov
+		_freecam_view = camera.global_transform.orthonormalized()
+		var angles := _freecam_view.basis.get_euler()
+		_freecam_pitch = angles.x
+		_freecam_yaw = angles.y
+		_freecam_return_mouse = Input.mouse_mode
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	else:
+		_freecam_looking = false
+		Input.mouse_mode = _freecam_return_mouse
+		global_transform = _freecam_return_transform
+		if is_instance_valid(camera):
+			camera.fov = _freecam_return_fov
+		# Discard taps from freecam; held keys must be released before becoming C-button taps.
+		if is_instance_valid(player):
+			_last_buttons = _buttons_down()
+	_freecam_active = active
+	_queued_buttons = 0
+	_mouse_look = Vector2.ZERO
+	freecam_changed.emit(active)
+	return true
+
+func _handle_freecam_input(event: InputEvent) -> bool:
+	if not OS.is_debug_build() or not debug_freecam_enabled or get_tree().paused:
+		return false
+	if event.is_action_pressed(&"debug_freecam_toggle") and not event.is_echo():
+		return set_freecam_active(not _freecam_active)
+	if not _freecam_active:
+		return false
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		_freecam_looking = event.pressed
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if event.pressed else Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseMotion and _freecam_looking:
+		_freecam_yaw -= deg_to_rad(event.relative.x * freecam_mouse_sensitivity)
+		_freecam_pitch = clampf(_freecam_pitch - deg_to_rad(event.relative.y * freecam_mouse_sensitivity), deg_to_rad(-89.0), deg_to_rad(89.0))
+		_freecam_view.basis = Basis.from_euler(Vector3(_freecam_pitch, _freecam_yaw, 0.0))
+	return true
+
+func _process_freecam(delta: float) -> void:
+	if not is_instance_valid(camera) or get_tree().paused:
+		return
+	if DisplayServer.get_name() != "headless" and not get_window().has_focus():
+		if _freecam_looking:
+			_freecam_looking = false
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		return
+	var movement := Input.get_vector(&"debug_freecam_left", &"debug_freecam_right", &"debug_freecam_forward", &"debug_freecam_back")
+	var direction := _freecam_view.basis * Vector3(movement.x, 0.0, movement.y)
+	direction += Vector3.UP * Input.get_axis(&"debug_freecam_down", &"debug_freecam_up")
+	var speed := freecam_speed
+	if Input.is_action_pressed(&"debug_freecam_boost"):
+		speed *= freecam_boost
+	if Input.is_action_pressed(&"debug_freecam_slow"):
+		speed *= 0.25
+	_freecam_view.origin += direction.limit_length() * speed * delta
+	_apply_view(_freecam_view.origin, _freecam_view.origin - _freecam_view.basis.z)
+
 func toggle_camera_mode() -> void:
-	if not _locked and not _intro_playing:
+	if not _locked and not _intro_playing and not _freecam_active:
 		_queued_buttons |= BUTTON_R
 
 func enter_first_person() -> bool:
-	if _locked or _intro_playing or not is_instance_valid(player) or (player.action & LibSM64.ACT_FLAG_ALLOW_FIRST_PERSON) == 0:
+	if _freecam_active or _locked or _intro_playing or not is_instance_valid(player) or (player.action & LibSM64.ACT_FLAG_ALLOW_FIRST_PERSON) == 0:
 		return false
 	_queued_buttons |= C_UP
 	return true
@@ -283,6 +423,8 @@ func _reset_native() -> void:
 		first_person_changed.emit(false)
 
 func set_locked(value: bool) -> void:
+	if value and _freecam_active:
+		set_freecam_active(false)
 	if _locked == value:
 		return
 	_locked = value
@@ -303,6 +445,7 @@ func unlock_rig() -> void:
 	set_locked(false)
 
 func _exit_tree() -> void:
+	set_freecam_active(false)
 	_reset_native()
 
 func play_lakitu_intro() -> void:

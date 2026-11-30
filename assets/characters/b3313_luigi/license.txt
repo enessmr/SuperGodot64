@@ -1,0 +1,11 @@
+Model Information:
+* title:	B3313 Beta Luigi
+* source:	https://sketchfab.com/3d-models/b3313-beta-luigi-4fc89b64653546ce95be1f02ffadea5e
+* author:	S.G.M. (https://sketchfab.com/El_pepe32909)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "B3313 Beta Luigi" (https://sketchfab.com/3d-models/b3313-beta-luigi-4fc89b64653546ce95be1f02ffadea5e) by S.G.M. (https://sketchfab.com/El_pepe32909) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

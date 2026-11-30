@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://dqurw05clh27n" path="res://assets/toad.gd" id="2_00ced"]
 [ext_resource type="Texture2D" uid="uid://dvxhs0j72yrga" path="res://models/textures/toad_head.rgba16.png" id="3_3ofg5"]
 [ext_resource type="Texture2D" uid="uid://crlx1f1yfkj8o" path="res://models/textures/toad_face.rgba16.png" id="4_5lx0x"]
+[ext_resource type="Script" uid="uid://ctxefaay2mein" path="res://assets/toad_cap_head_anchor.gd" id="5_cap_anchor"]
+[ext_resource type="PackedScene" uid="uid://c3tfx5orshc4e" path="res://models/marios_cap.tscn" id="6_cap"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j4kdy"]
 resource_name = "Material.002"
@@ -11,6 +13,7 @@ vertex_color_use_as_albedo = true
 emission_enabled = true
 emission = Color(1, 1, 1, 1)
 emission_energy_multiplier = 0.0
+emission_intensity = 1000.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hju5p"]
 resource_name = "f3dlite_material.010"
@@ -19,6 +22,7 @@ albedo_texture = ExtResource("3_3ofg5")
 emission_enabled = true
 emission = Color(1, 1, 1, 1)
 emission_energy_multiplier = 0.0
+emission_intensity = 1000.0
 texture_repeat = false
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fkt82"]
@@ -28,6 +32,7 @@ albedo_texture = ExtResource("4_5lx0x")
 emission_enabled = true
 emission = Color(1, 1, 1, 1)
 emission_energy_multiplier = 0.0
+emission_intensity = 1000.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gmoaw"]
 resource_name = "Material.003"
@@ -36,6 +41,7 @@ albedo_color = Color(1, 0.8352943, 0.6431374, 1)
 emission_enabled = true
 emission = Color(1, 1, 1, 1)
 emission_energy_multiplier = 0.0
+emission_intensity = 1000.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2i665"]
 resource_name = "Material.004"
@@ -44,6 +50,7 @@ albedo_color = Color(0.27450982, 0.16078432, 0.75294125, 1)
 emission_enabled = true
 emission = Color(1, 1, 1, 1)
 emission_energy_multiplier = 0.0
+emission_intensity = 1000.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1ov8y"]
 resource_name = "Material.005"
@@ -52,6 +59,7 @@ albedo_color = Color(1, 0.8352943, 0.6431374, 1)
 emission_enabled = true
 emission = Color(1, 1, 1, 1)
 emission_energy_multiplier = 0.0
+emission_intensity = 1000.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fq8y5"]
 resource_name = "Material.006"
@@ -60,6 +68,7 @@ albedo_color = Color(0.6000001, 0.3686275, 0.15294117, 1)
 emission_enabled = true
 emission = Color(1, 1, 1, 1)
 emission_energy_multiplier = 0.0
+emission_intensity = 1000.0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_urjdc"]
 resource_name = "skinnned-mesh_009"
@@ -174,58 +183,155 @@ blend_shape_mode = 0
 script = ExtResource("2_00ced")
 
 [node name="Skeleton3D" parent="ArmatureObj" parent_id_path=PackedInt32Array(604223992) index="0" unique_id=1650658517]
-bones/7/position = Vector3(0, 0.0058999998, 0)
+bones/7/position = Vector3(0, 0.0058999998, -0.0008)
 bones/7/rotation = Quaternion(0, 0.7070729, 0, 0.7071406)
-bones/8/rotation = Quaternion(0.18234268, 0.18365856, 0.6854668, 0.6805556)
-bones/9/rotation = Quaternion(-7.450125e-09, -8.748202e-11, -6.5924155e-11, 1)
-bones/10/rotation = Quaternion(-0.49988043, -0.5000856, -0.4998805, 0.5001534)
+bones/8/rotation = Quaternion(0.18233389, 0.18366729, 0.6854994, 0.68052274)
+bones/9/rotation = Quaternion(-2.068146e-08, -0.00014400466, -0.00014400468, 1)
+bones/10/rotation = Quaternion(-0.50054, -0.49942565, -0.50054, 0.49949336)
+bones/11/position = Vector3(7.319489e-05, 0.009925978, 0.00013403707)
+bones/11/rotation = Quaternion(-0.090950824, 0.0031748973, 0.030327488, 0.99538845)
+bones/11/scale = Vector3(1.0000002, 1.0000021, 1.0000017)
 bones/12/rotation = Quaternion(-0.50178427, -0.49817556, -0.5017843, 0.49824324)
 bones/14/rotation = Quaternion(-0.50178427, -0.49817556, -0.5017843, 0.49824324)
+bones/14/scale = Vector3(1.0000001, 1.0000002, 1)
+bones/15/rotation = Quaternion(-2.9103827e-11, -6.3329244e-09, 1.1641531e-10, 1)
+bones/15/scale = Vector3(1.0000001, 1.0000001, 1.0000001)
 bones/16/rotation = Quaternion(2.353055e-09, 1.7340318e-09, -0.7096445, 0.7045599)
 bones/17/rotation = Quaternion(-0.18301061, 0.1829931, -0.68298286, 0.68304837)
-bones/18/rotation = Quaternion(1.4833974e-08, 2.910383e-11, 2.9103837e-11, 1)
+bones/18/rotation = Quaternion(3.026662e-08, -2.910383e-11, -4.8160615e-05, 1)
 bones/19/rotation = Quaternion(-0.5003101, 0.49965593, 0.50031006, 0.49972373)
 bones/21/rotation = Quaternion(2.353055e-09, 1.7340318e-09, -0.7096445, 0.7045599)
 bones/22/rotation = Quaternion(0.18301056, -0.18299302, -0.6829829, 0.6830483)
-bones/23/rotation = Quaternion(-1.4779289e-12, 6.3968386e-11, 1.6385115e-11, 1)
+bones/23/rotation = Quaternion(-6.252776e-13, 1.7557513e-11, -4.816056e-05, 1)
 bones/24/rotation = Quaternion(0.5002144, -0.49975166, 0.5002144, 0.49981934)
 bones/26/rotation = Quaternion(2.353055e-09, 1.7340318e-09, -0.7096445, 0.7045599)
-bones/27/rotation = Quaternion(-0.13578725, -0.13123278, -0.68397456, 0.70464075)
+bones/27/rotation = Quaternion(-0.13594213, -0.13140868, -0.6840731, 0.70448244)
 bones/28/rotation = Quaternion(-0.5003101, 0.49965593, 0.50031006, 0.49972373)
 bones/30/rotation = Quaternion(2.353055e-09, 1.7340318e-09, -0.7096445, 0.7045599)
-bones/31/rotation = Quaternion(0.21381105, -0.02596198, -0.7541622, 0.620363)
-bones/32/rotation = Quaternion(0.5007505, -0.49921465, 0.5007505, 0.49928233)
+bones/31/rotation = Quaternion(0.21443503, -0.025422323, -0.7540376, 0.6203216)
+bones/32/rotation = Quaternion(0.5000903, -0.4998758, 0.5000903, 0.4999436)
 
 [node name="skinned" parent="ArmatureObj/Skeleton3D" index="0" unique_id=1058901474]
 transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0, 0, 0)
 mesh = SubResource("ArrayMesh_urjdc")
 
+[node name="CapHeadAnchor" type="Node3D" parent="ArmatureObj/Skeleton3D" index="1" unique_id=203891087]
+transform = Transform3D(0.008584648, -0.0014422947, 0.0049217525, -0.0050895587, -0.0012120777, 0.008522175, -0.0006325919, -0.009820949, -0.0017745901, -0.0004320348, -0.0009318654, -0.009186832)
+script = ExtResource("5_cap_anchor")
+
+[node name="DebugCap" parent="ArmatureObj/Skeleton3D/CapHeadAnchor" index="0" unique_id=2114888065 instance=ExtResource("6_cap")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0, 0)
+
 [node name="Light" parent="." index="1" unique_id=580228018]
 transform = Transform3D(-78.86751, -21.132492, 57.73503, 57.73503, -57.735035, 57.735016, 21.13249, 78.867516, 57.73503, 0, 0, 0)
+visible = false
+light_intensity_lux = 0.0
+light_temperature = 1000.0
+light_color = Color(0, 0, 0, 1)
 light_energy = 0.0
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.0
+light_bake_mode = 0
+shadow_enabled = false
+editor_only = true
 sky_mode = 1
+directional_shadow_mode = 0
+directional_shadow_fade_start = 0.0
+directional_shadow_max_distance = 0.0
+directional_shadow_pancake_size = 0.0
 
 [node name="Light_001" parent="." index="2" unique_id=1596110881]
 transform = Transform3D(-78.86751, -21.132492, 57.73503, 57.73503, -57.735035, 57.735016, 21.13249, 78.867516, 57.73503, 0, 0, 0)
+visible = false
+light_intensity_lux = 0.0
+light_temperature = 1000.0
+light_color = Color(0, 0, 0, 1)
 light_energy = 0.0
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.0
+light_bake_mode = 0
+shadow_enabled = false
+editor_only = true
 sky_mode = 1
+directional_shadow_mode = 0
+directional_shadow_fade_start = 0.0
+directional_shadow_max_distance = 0.0
+directional_shadow_pancake_size = 0.0
 
 [node name="Light_002" parent="." index="3" unique_id=1401323019]
 transform = Transform3D(-78.86751, -21.132492, 57.73503, 57.73503, -57.735035, 57.735016, 21.13249, 78.867516, 57.73503, 0, 0, 0)
+visible = false
+light_intensity_lux = 0.0
+light_temperature = 1000.0
+light_color = Color(0, 0, 0, 1)
 light_energy = 0.0
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.0
+light_bake_mode = 0
+shadow_enabled = false
+editor_only = true
 sky_mode = 1
+directional_shadow_mode = 0
+directional_shadow_fade_start = 0.0
+directional_shadow_max_distance = 0.0
+directional_shadow_pancake_size = 0.0
 
 [node name="Light_003" parent="." index="4" unique_id=1726967862]
 transform = Transform3D(-78.86751, -21.132492, 57.73503, 57.73503, -57.735035, 57.735016, 21.13249, 78.867516, 57.73503, 0, 0, 0)
+visible = false
+light_intensity_lux = 0.0
+light_temperature = 1000.0
+light_color = Color(0, 0, 0, 1)
 light_energy = 0.0
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.0
+light_bake_mode = 0
+shadow_enabled = false
+editor_only = true
 sky_mode = 1
+directional_shadow_mode = 0
+directional_shadow_fade_start = 0.0
+directional_shadow_max_distance = 0.0
+directional_shadow_pancake_size = 0.0
 
 [node name="Light_004" parent="." index="5" unique_id=1794712962]
 transform = Transform3D(-78.86751, -21.132492, 57.73503, 57.73503, -57.735035, 57.735016, 21.13249, 78.867516, 57.73503, 1, 0, 0)
+visible = false
+light_intensity_lux = 0.0
+light_temperature = 1000.0
+light_color = Color(0, 0, 0, 1)
 light_energy = 0.0
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.0
+light_bake_mode = 0
+shadow_enabled = false
+editor_only = true
 sky_mode = 1
+directional_shadow_mode = 0
+directional_shadow_fade_start = 0.0
+directional_shadow_max_distance = 0.0
+directional_shadow_pancake_size = 0.0
 
 [node name="Light_005" parent="." index="6" unique_id=1061873542]
 transform = Transform3D(-78.86751, -21.132492, 57.73503, 57.73503, -57.735035, 57.735016, 21.13249, 78.867516, 57.73503, 0, 0, 0)
+visible = false
+light_intensity_lux = 0.0
+light_temperature = 1000.0
+light_color = Color(0, 0, 0, 1)
 light_energy = 0.0
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 0.0
+light_specular = 0.0
+light_bake_mode = 0
+shadow_enabled = false
+editor_only = true
 sky_mode = 1
+directional_shadow_mode = 0
+directional_shadow_fade_start = 0.0
+directional_shadow_max_distance = 0.0
+directional_shadow_pancake_size = 0.0

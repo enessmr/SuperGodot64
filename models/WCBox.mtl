@@ -8,8 +8,8 @@ Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 illum 2
-map_Kd /mnt/nvme/SGT64G/texture/vingcap/wing_cap_box_front.rgba16.png
-map_d /mnt/nvme/SGT64G/texture/vingcap/wing_cap_box_front.rgba16.png
+map_Kd WCBox_wing_cap_box_front.rgba16.png
+map_d WCBox_wing_cap_box_front.rgba16.png
 
 newmtl Material.001
 Ns 250.000000
@@ -18,5 +18,5 @@ Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 illum 2
-map_Kd /mnt/nvme/SGT64G/texture/vingcap/wing_cap_box_side.rgba16.png
-map_d /mnt/nvme/SGT64G/texture/vingcap/wing_cap_box_side.rgba16.png
+map_Kd WCBox_wing_cap_box_side.rgba16.png
+map_d WCBox_wing_cap_box_side.rgba16.png

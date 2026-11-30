@@ -1,0 +1,137 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Jolly Roger Bay/Jolly Roger Bay/Rock.dae" id="1_rock"]
+
+[node name="StaticRocks" type="Node3D"]
+
+[node name="Rock01" parent="." instance=ExtResource("1_rock")]
+position = Vector3(18.34, -25.56, -70.9)
+rotation = Vector3(0, 3.38593875, 0)
+
+[node name="Rock02" parent="." instance=ExtResource("1_rock")]
+position = Vector3(-20.05, -25.56, -35.06)
+rotation = Vector3(0, 2.35619449, 0)
+
+[node name="Rock03" parent="." instance=ExtResource("1_rock")]
+position = Vector3(15.78, -25.56, -55.54)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Rock04" parent="." instance=ExtResource("1_rock")]
+position = Vector3(0.42, -25.56, -65.78)
+rotation = Vector3(0, 2.35619449, 0)
+
+[node name="Rock05" parent="." instance=ExtResource("1_rock")]
+position = Vector3(-9.81, -25.56, -52.98)
+rotation = Vector3(0, 4.45058959, 0)
+
+[node name="Rock06" parent="." instance=ExtResource("1_rock")]
+position = Vector3(-65.49, 15.36, 43.43)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Rock07" parent="." instance=ExtResource("1_rock")]
+position = Vector3(13.22, -25.56, -35.06)
+rotation = Vector3(0, 2.87979327, 0)
+
+[node name="Rock08" parent="." instance=ExtResource("1_rock")]
+position = Vector3(64.42, -25.56, -63.22)
+rotation = Vector3(0, 2.35619449, 0)
+
+[node name="Rock09" parent="." instance=ExtResource("1_rock")]
+position = Vector3(38.82, -25.56, -50.42)
+rotation = Vector3(0, 0, 0)
+
+[node name="Rock10" parent="." instance=ExtResource("1_rock")]
+position = Vector3(14.97, 17.41, 78.1)
+rotation = Vector3(0, 0.244346095, 0)
+
+[node name="Rock11" parent="." instance=ExtResource("1_rock")]
+position = Vector3(-39.78, 15.36, -0.85)
+rotation = Vector3(0, 0, 0)
+
+[node name="Rock12" parent="." instance=ExtResource("1_rock")]
+position = Vector3(-52.28, 12.3, 21.06)
+rotation = Vector3(0, 5.63741348, 0)
+
+[node name="Rock13" parent="." instance=ExtResource("1_rock")]
+position = Vector3(-74.81, 15.36, 1.85)
+rotation = Vector3(0, 2.60054059, 0)
+
+[node name="Rock14" parent="." instance=ExtResource("1_rock")]
+position = Vector3(-57.49, 15.36, -11.13)
+rotation = Vector3(0, 4.45058959, 0)
+
+[node name="Rock15" parent="." instance=ExtResource("1_rock")]
+position = Vector3(-53.32, 14.34, 10.23)
+rotation = Vector3(0, 5.49778714, 0)
+
+[node name="Rock16" parent="." instance=ExtResource("1_rock")]
+position = Vector3(-8.15, -6.13, 35.56)
+rotation = Vector3(0, 5.49778714, 0)
+
+[node name="Rock17" parent="." instance=ExtResource("1_rock")]
+position = Vector3(-34.29, 8.19, 49.48)
+rotation = Vector3(0, 4.95673508, 0)
+
+[node name="Rock18" parent="." instance=ExtResource("1_rock")]
+position = Vector3(-19.4, 4.1, 23.77)
+rotation = Vector3(0, 3.38593875, 0)
+
+[node name="Rock19" parent="." instance=ExtResource("1_rock")]
+position = Vector3(-17.98, -7.16, 43.3)
+rotation = Vector3(0, 0, 0)
+
+[node name="Rock20" parent="." instance=ExtResource("1_rock")]
+position = Vector3(-8.45, 9.22, 76.68)
+rotation = Vector3(0, 5.49778714, 0)
+
+[node name="Rock21" parent="." instance=ExtResource("1_rock")]
+position = Vector3(67.41, -28.86, 35.56)
+rotation = Vector3(0, 2.35619449, 0)
+
+[node name="Rock22" parent="." instance=ExtResource("1_rock")]
+position = Vector3(2.55, -1.01, 47.19)
+rotation = Vector3(0, 0.785398163, 0)
+
+[node name="Rock23" parent="." instance=ExtResource("1_rock")]
+position = Vector3(17.87, -3.06, 51.33)
+rotation = Vector3(0, 5.49778714, 0)
+
+[node name="Rock24" parent="." instance=ExtResource("1_rock")]
+position = Vector3(10.79, -6.13, 22.99)
+rotation = Vector3(0, 1.30899694, 0)
+
+[node name="Rock25" parent="." instance=ExtResource("1_rock")]
+position = Vector3(29.31, -16.97, 9.8)
+rotation = Vector3(0, 5.49778714, 0)
+
+[node name="Rock26" parent="." instance=ExtResource("1_rock")]
+position = Vector3(30.36, -47.09, 40.27)
+rotation = Vector3(0, 5.49778714, 0)
+
+[node name="Rock27" parent="." instance=ExtResource("1_rock")]
+position = Vector3(42.22, -11.25, 70.83)
+rotation = Vector3(0, 1.81514242, 0)
+
+[node name="Rock28" parent="." instance=ExtResource("1_rock")]
+position = Vector3(66.5, -6.13, 49.41)
+rotation = Vector3(0, 5.49778714, 0)
+
+[node name="Rock29" parent="." instance=ExtResource("1_rock")]
+position = Vector3(57.64, -47.09, 44.27)
+rotation = Vector3(0, 5.49778714, 0)
+
+[node name="Rock30" parent="." instance=ExtResource("1_rock")]
+position = Vector3(36.93, -47.09, 8.56)
+rotation = Vector3(0, 2.35619449, 0)
+
+[node name="Rock31" parent="." instance=ExtResource("1_rock")]
+position = Vector3(79.81, 4.1, 27.04)
+rotation = Vector3(0, 2.87979327, 0)
+
+[node name="Rock32" parent="." instance=ExtResource("1_rock")]
+position = Vector3(29.17, -30.46, 48.18)
+rotation = Vector3(0, 4.2062435, 0)
+
+[node name="Rock33" parent="." instance=ExtResource("1_rock")]
+position = Vector3(58.96, -3.93, -1.23)
+rotation = Vector3(0, 5.49778714, 0)

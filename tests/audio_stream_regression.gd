@@ -28,7 +28,7 @@ func _run() -> void:
 	var player := LibSM64AudioStreamPlayer.new()
 	add_child(player)
 	var stream := player.stream as AudioStreamGenerator
-	check(stream != null and stream.mix_rate == 32000.0 and is_equal_approx(stream.buffer_length, 0.25), "Godot uses a 32 kHz bounded audio buffer")
+	check(stream != null and stream.mix_rate == 32000.0 and is_equal_approx(stream.buffer_length, 0.5), "Godot uses a 32 kHz bounded audio buffer")
 	player.play()
 	var playback := player.get_stream_playback() as AudioStreamGeneratorPlayback
 	var capacity := playback.get_frames_available()
@@ -47,7 +47,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	await get_tree().create_timer(0.25).timeout
 	var queued := capacity - playback.get_frames_available()
-	check(queued > 0 and queued < 5500, "long stalls recover without excessive queued audio")
+	check(queued > 0 and queued < 11000, "long stalls recover without excessive queued audio")
 	player.stop()
 	await get_tree().create_timer(0.1).timeout
 	player.play()

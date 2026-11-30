@@ -1,0 +1,21 @@
+--- a/src/libsm64.c
++++ b/src/libsm64.c
+@@ -176,6 +176,18 @@ SM64_LIB_FN uint32_t sm64_audio_tick( uint32_t numQueuedSamples, uint32_t numDes
+     return num_audio_samples;
+ }
+ 
++// Scene changes free the previous Mario object, and sound-bank entries keep
++// raw pointers into its cameraToObject. sound_init() rebuilds every bank's
++// linked lists, clears the request queue, and re-enables the SFX player.
++SM64_LIB_FN void sm64_audio_scene_reset( void ) {
++    if ( !g_is_audio_initialized ) return;
++    sSoundRequestCount = 0;
++    sNumProcessedSoundRequests = 0;
++    sound_init();
++    seq_player_play_sequence(SEQ_PLAYER_SFX, SEQ_SOUND_PLAYER, 0);
++}
++
+ SM64_LIB_FN void sm64_static_surfaces_load( const struct SM64Surface *surfaceArray, uint32_t numSurfaces )
+ {
+     surfaces_load_static( surfaceArray, numSurfaces );
+ }

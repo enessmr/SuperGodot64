@@ -289,7 +289,7 @@ shadow_mesh = SubResource("ArrayMesh_3ujc2")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jpp8t"]
 resource_name = "Mat3"
-cull_mode = 2
+transparency = 1
 albedo_texture = ExtResource("8_7hy2n")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ewbbv"]
@@ -1027,7 +1027,7 @@ transform = Transform3D(-4.06459e-08, 1.6408643e-08, 1, 0.46985066, 0.882746, 4.
 script = ExtResource("13_nff5b")
 metadata/_custom_type_script = "uid://blw6gx0o2jxe1"
 
-[node name="CoinLineSpawner3D" type="Node3D" parent="Objects/0x0_Coin_Formation6/CoinLineSpawner3D" index="4" unique_id=1786697377]
+[node name="CoinLineSpawner3D" type="Node3D" parent="Objects/0x0_Coin_Formation6/CoinLineSpawner3D" index="0" unique_id=1786697377]
 process_physics_priority = -30
 transform = Transform3D(1, 2.9802319e-08, -3.5527137e-14, -2.9802326e-08, 1, -1.0658141e-14, 0, 0, 1, -8.162575, 0.026542664, 0)
 script = ExtResource("13_nff5b")
@@ -1053,7 +1053,7 @@ mesh = SubResource("BoxMesh_nff5b")
 script = ExtResource("12_dnilg")
 metadata/_custom_type_script = "uid://c5ubuqwnjoo1b"
 
-[node name="NoOOB" type="MeshInstance3D" parent="." index="3" unique_id=811176208 groups=["libsm64_static_surfaces"]]
+[node name="NoOOB" type="MeshInstance3D" parent="." index="3" unique_id=811176208]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -75.310165, 0)
 visible = false
 mesh = SubResource("BoxMesh_dnilg")

@@ -318,7 +318,7 @@ func _simulate_tick() -> void:
 		chain_length = move_toward(chain_length, 1.5, 0.04)
 		part_length = chain_length
 		if grounded:
-			if bounces < 4:
+			if bounces < 5:
 				bounces += 1
 				yaw = target_yaw + (PI / 4.0 if (SM64RNG.random_u16() & 1) != 0 else -PI / 4.0)
 				speed = 0.3
@@ -359,7 +359,7 @@ func _simulate_tick() -> void:
 	if state == State.CHAINED and is_instance_valid(mario) and mario.id >= 0 and _damage_ticks == 0:
 		var offset := _mario_position() - global_position
 		# obj_set_hitbox multiplies radius/height by bhvChainChomp's scale 2.
-		if Vector2(offset.x, offset.z).length() < 1.97 and offset.y > -1.6 and offset.y < 3.2 and (int(mario.action) & LibSM64.ACT_FLAG_INTANGIBLE) == 0:
+		if Vector2(offset.x, offset.z).length() < 1.6 and offset.y > -1.6 and offset.y < 1.6 and (int(mario.action) & LibSM64.ACT_FLAG_INTANGIBLE) == 0:
 			mario.take_damage(3, 0, global_position)
 			_damage_ticks = 30
 	if not _freeze_animation:
@@ -403,6 +403,11 @@ func _move_native() -> void:
 
 func _mario_attacks() -> bool:
 	if state != State.CHAINED or not is_instance_valid(mario) or mario.id < 0:
+		return false
+	if mario.spin_attack_reaches(global_position + Vector3.UP * 1.6, 1.6):
+		if mario.claim_spin_hit(self):
+			_damage_ticks = 30
+			return true
 		return false
 	var offset := _mario_position() - global_position
 	if Vector2(offset.x, offset.z).length() >= 1.97 or offset.y <= -1.6 or offset.y >= 3.2:
@@ -450,4 +455,4 @@ func _update_chain() -> void:
 
 func _sound(sound: int) -> void:
 	if LibSM64Global.mario_texture != null:
-		LibSM64.play_sound_global(sound)
+		LibSM64.play_sound(sound, global_position, 1.0, get_instance_id())

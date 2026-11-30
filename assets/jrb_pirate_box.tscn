@@ -1,0 +1,109 @@
+[gd_scene format=4]
+
+[ext_resource type="Texture2D" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Jolly Roger Bay/Jolly Roger Bay/tex_7001800.png" id="1_3clwp"]
+[ext_resource type="Texture2D" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Jolly Roger Bay/Jolly Roger Bay/tex_7002000.png" id="2_4g3p2"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_78dnq"]
+resource_name = "Mat0"
+cull_mode = 2
+albedo_texture = ExtResource("1_3clwp")
+roughness = 1.0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_c0h00"]
+_surfaces = [{
+"aabb": AABB(-1.01, 0, -0.76, 2.03, 1.54, 1.53),
+"format": 34896613377,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAADAAEABAAAAAIAAwAFAAEABAACAAYAAwAHAAUABwAEAAYABwAGAAUA"),
+"name": "Mat0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("//8AAP//AAAAAP////8AAP///////wAAAAAAAP//AAD//wAAAAAAAAAA//8AAAAA/////wAAAAAAAAAAAAAAAA==")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_4ldqb"]
+resource_name = "Mesh"
+_surfaces = [{
+"aabb": AABB(-1.01, 0, -0.76, 2.03, 1.54, 1.53),
+"attribute_data": PackedByteArray("f/d/9wAAAAB/9wAAAAB/93/3f/cAAH/3AAAAAH/3AAB/93/3AAB/9wAAAAB/9wAAf/d/9wAAAAB/9wAAAAB/9w=="),
+"format": 34896613399,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAPAA0A"),
+"material": SubResource("StandardMaterial3D_78dnq"),
+"name": "Mat0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("//8AAP//45IAAP/////jkv///////xutAAAAAP//G63//wAAAADj0v//AAD//+OS////////G63/////AAAb7QAAAAAAABvt//8AAAAA49L/////AAAb7QAA//8AAOPSAAAAAP//G60AAP//AADj0gAA/////+OSAAAAAAAAG+3/fwAA/3////9/AAD/f////38AAP9/AAD/fwAA/38AAP9/////fwAA/38AAP9/////f////3////9/////f///")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_c0h00")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w26ox"]
+resource_name = "Mat0"
+cull_mode = 2
+albedo_texture = ExtResource("1_3clwp")
+roughness = 1.0
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hwq35"]
+resource_name = "Mat1"
+cull_mode = 2
+albedo_texture = ExtResource("2_4g3p2")
+roughness = 1.0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_pujkd"]
+_surfaces = [{
+"aabb": AABB(-1.01, 0, -0.76, 2.03, 1.54, 1.53),
+"format": 34896613377,
+"index_count": 12,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAHAAUA"),
+"name": "Mat1",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("AAAAAP//AAD//wAA//8AAP//AAAAAAAAAAAAAAAAAAD///////8AAAAA//8AAAAA/////wAAAAAAAP////8AAA==")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_my6ur"]
+resource_name = "Mesh2"
+_surfaces = [{
+"aabb": AABB(-1.01, 0, -0.76, 2.03, 1.54, 1.53),
+"attribute_data": PackedByteArray("AAAAAH/3AAB/93/3AAB/93/3f/cAAAAAf/cAAAAAf/c="),
+"format": 34896613399,
+"index_count": 12,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAAFAAYABAAHAAUA"),
+"material": SubResource("StandardMaterial3D_hwq35"),
+"name": "Mat1",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("AAAAAP///7///wAA////v///AAAAAP+/AAAAAAAA/7//////////vwAA//8AAP+//////wAA/78AAP//////vwAA/38AAP9/AAD/fwAA/3////9/////f////3////9/")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_pujkd")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fwygl"]
+resource_name = "Mat1"
+cull_mode = 2
+albedo_texture = ExtResource("2_4g3p2")
+roughness = 1.0
+
+[node name="JRBPirateBox" type="Node3D" unique_id=674115277]
+
+[node name="Node0_culling" type="Node3D" parent="." unique_id=939441037]
+
+[node name="Node1_display" type="Node3D" parent="Node0_culling" unique_id=753818464]
+
+[node name="Node2_display" type="Node3D" parent="Node0_culling/Node1_display" unique_id=1907236025]
+
+[node name="Mesh0" type="MeshInstance3D" parent="Node0_culling/Node1_display/Node2_display" unique_id=2017287665]
+mesh = SubResource("ArrayMesh_4ldqb")
+surface_material_override/0 = SubResource("StandardMaterial3D_w26ox")
+
+[node name="Mesh1" type="MeshInstance3D" parent="Node0_culling/Node1_display/Node2_display" unique_id=1850970446]
+mesh = SubResource("ArrayMesh_my6ur")
+surface_material_override/0 = SubResource("StandardMaterial3D_fwygl")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1747983985]

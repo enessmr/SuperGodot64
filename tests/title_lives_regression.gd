@@ -134,6 +134,21 @@ func _run() -> void:
 	var released: Array[int] = [0]
 	title.head.face_released.connect(func() -> void: released[0] += 1)
 	var camera: Camera3D = title.get_node("Camera3D")
+	title._tick_title_camera(true, false, false, false)
+	check(is_equal_approx(title._camera_angles.y, 4.0) and title._camera_offset.x > 0.0, "C-left orbits the title camera by four native degrees")
+	title._render_title_camera(0.0)
+	check(camera.position.is_equal_approx(Vector3(0, 2, 20)), "camera interpolation begins at the previous title frame")
+	title._render_title_camera(1.0)
+	check(camera.position.x > 0.0 and (-camera.basis.z).is_equal_approx((title.CAMERA_FOCUS - camera.position).normalized()), "title camera orbits while looking at Mario")
+	title._tick_title_camera(false, true, false, false)
+	check(is_zero_approx(title._camera_angles.y), "C-right reverses the title camera orbit")
+	for tick in 30:
+		title._tick_title_camera(false, false, true, false)
+	check(is_equal_approx(title._camera_angles.x, 80.0), "C-up stops at the native pitch limit")
+	title._camera_angles = Vector2.ZERO
+	title._camera_offset = Vector3(0, 0, title.CAMERA_DISTANCE)
+	title._previous_camera_offset = title._camera_offset
+	title._render_title_camera(1.0)
 	for region in title.head.GRABBERS.size():
 		var pair: Array = title.head.GRABBERS[region]
 		var point := camera.unproject_position(pair[0] * 0.01)

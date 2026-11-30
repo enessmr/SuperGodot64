@@ -116,6 +116,8 @@ func _set_visibility(node_path: String, enabled: bool) -> void:
 @export var requires_key := false
 @export_enum("Basement:1", "Upstairs:2") var key_id := 1
 @export_file("*.tscn") var destination_scene := ""
+## Which side of this door an arriving player should stand on; zero uses the scene spawn.
+@export_range(-1, 1, 1) var arrival_side := 0
 signal opened
 signal closed
 signal locked
@@ -458,6 +460,7 @@ func _update_warp() -> void:
 			_change_destination()
 
 func _begin_warp_fade() -> void:
+	CustomGlobals.prepare_scene(destination_scene)
 	CustomGlobals.transition.start("circle", DoorAnimationData.WARP_DELAY_TICKS, Color.BLACK)
 	_warp_overlay = CustomGlobals.transition.rect
 
@@ -466,11 +469,13 @@ func _change_destination() -> void:
 	CustomGlobals.pending_door_origin = get_tree().current_scene.scene_file_path
 	CustomGlobals.pending_door_second_panel = str(name).ends_with("2") or str(get_parent().name).ends_with("2")
 	CustomGlobals.pending_reveal = {"shape": "circle", "ticks": 16, "color": Color.BLACK}
-	get_tree().change_scene_to_file.call_deferred(destination_scene)
+	CustomGlobals.change_scene_async(destination_scene)
 
 func tick_mario(_inputs: LibSM64MarioInputs) -> Array:
 	var frame := _frame
-	LibSM64.set_mario_position(_mario.id, _start if _arriving else _door_mario_position(frame))
+	var scripted_position := _start if _arriving else _door_mario_position(frame)
+	var departing_warp := not _arriving and not double_star_door and not destination_scene.is_empty()
+	LibSM64.set_mario_position(_mario.id, _start if departing_warp else scripted_position)
 	var animation := LibSM64.MARIO_ANIM_PULL_DOOR_WALK_IN if _side > 0 else LibSM64.MARIO_ANIM_PUSH_DOOR_WALK_IN
 	var animation_frame := frame
 	if _arriving:
@@ -486,6 +491,14 @@ func tick_mario(_inputs: LibSM64MarioInputs) -> Array:
 	if int(output[0].action) != LibSM64.ACT_READING_AUTOMATIC_DIALOG:
 		_finish(true)
 		return output
+	if departing_warp:
+		var offset: Vector3 = scripted_position - output[0].position
+		var vertices: PackedVector3Array = output[1][Mesh.ARRAY_VERTEX]
+		for vertex_index in vertices.size():
+			vertices[vertex_index] += offset
+		output[1][Mesh.ARRAY_VERTEX] = vertices
+		output[0].position = scripted_position
+		LibSM64.set_mario_position(_mario.id, scripted_position)
 	if _side < 0.0 and not double_star_door and not _arriving:
 		_correct_push_pose_geometry(output[1], output[0].position)
 	output[0].face_angle = _aligned_yaw
@@ -506,7 +519,7 @@ func arrive_from_warp(mario: LibSM64Mario) -> void:
 		return
 	_mario = mario
 	var local := to_local(mario.global_position)
-	_side = 1.0 if local.z >= _bounds.get_center().z else -1.0
+	_side = float(arrival_side) if arrival_side != 0 else (1.0 if local.z >= _bounds.get_center().z else -1.0)
 	var at := to_global(Vector3(_bounds.get_center().x, _bounds.position.y, _bounds.get_center().z))
 	at += global_basis.z.normalized() * _side * 300.0 / LibSM64.scale_factor
 	var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.5, at - Vector3.UP * 200.0, LibSM64SurfaceHandlerBase.OBJECT_COLLISION_LAYER)

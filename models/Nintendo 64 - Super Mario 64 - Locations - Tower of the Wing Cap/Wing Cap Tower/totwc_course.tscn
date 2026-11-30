@@ -10,7 +10,9 @@
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rv7ke"]
 resource_name = "Mat0"
-cull_mode = 2
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("2_u14sb")
 
@@ -48,7 +50,6 @@ shadow_mesh = SubResource("ArrayMesh_u2p27")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pfat2"]
 resource_name = "Mat1"
-cull_mode = 2
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("3_nck28")
 
@@ -86,9 +87,9 @@ shadow_mesh = SubResource("ArrayMesh_pswbj")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_62n46"]
 resource_name = "Mat2"
-cull_mode = 2
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("4_fx38d")
+texture_filter = 5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ya1hj"]
 _surfaces = [{
@@ -124,7 +125,6 @@ shadow_mesh = SubResource("ArrayMesh_ya1hj")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bt06t"]
 resource_name = "Mat3"
-cull_mode = 2
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("5_vy7io")
 
@@ -202,7 +202,7 @@ shadow_mesh = SubResource("ArrayMesh_vyljv")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tx1v2"]
 resource_name = "Mat0"
-cull_mode = 2
+transparency = 1
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("2_u14sb")
 
@@ -240,7 +240,7 @@ shadow_mesh = SubResource("ArrayMesh_51kfo")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s4t50"]
 resource_name = "Mat2"
-cull_mode = 2
+transparency = 1
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("4_fx38d")
 

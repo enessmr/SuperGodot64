@@ -1,0 +1,40 @@
+--- a/src/decomp/audio/external.c
++++ b/src/decomp/audio/external.c
+@@ -2308,11 +2308,6 @@
+         return;
+     }
+ 
+-    // Abort if the queue is already full.
+-    if (sBackgroundMusicQueueSize == MAX_BACKGROUND_MUSIC_QUEUE_SIZE) {
+-        return;
+-    }
+-
+     // If already in the queue, abort, after first restarting the sequence if
+     // it is first, and handling disabled music somehow.
+     // (That handling probably ought to occur even when the queue is full...)
+@@ -2325,6 +2320,11 @@
+             }
+             return;
+         }
++    }
++
++    // Abort if the queue is already full.
++    if (sBackgroundMusicQueueSize == MAX_BACKGROUND_MUSIC_QUEUE_SIZE) {
++        return;
+     }
+ 
+     // Find the next sequence slot by priority.
+@@ -2393,9 +2393,10 @@
+         sBackgroundMusicQueue[i].seqId = sBackgroundMusicQueue[i + 1].seqId;
+     }
+ 
+-    // @bug? If the sequence queue is full and we attempt to stop a sequence
+-    // that isn't in the queue, this writes out of bounds. Can that happen?
+-    sBackgroundMusicQueue[i].priority = 0;
++    // A missing sequence leaves i at the queue size, which may be full.
++    if (i < MAX_BACKGROUND_MUSIC_QUEUE_SIZE) {
++        sBackgroundMusicQueue[i].priority = 0;
++    }
+ }
+ 
+ /**

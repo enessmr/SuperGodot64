@@ -17,6 +17,9 @@ vertex_color_use_as_albedo = true
 albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
 albedo_texture = ExtResource("3_2olag")
 emission_enabled = true
+uv1_triplanar_sharpness = 0.5185447
+uv1_world_triplanar = true
+texture_filter = 5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ce2ns"]
 _surfaces = [{

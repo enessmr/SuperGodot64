@@ -41,4 +41,4 @@ corrected with a 180-degree X rotation. Rendering interpolates independent
 stars, shells, and the existing custom Bob-Omb choice. No level placement or
 star destination markers need to move.
 
-Verification: `godot --headless --path /mnt/nvme/SuperGodot64 res://tests/box_behavior_regression.tscn`.
+Verification: `godot --headless --path . res://tests/box_behavior_regression.tscn`.

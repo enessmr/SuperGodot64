@@ -45,6 +45,9 @@ var _pipe: Node3D
 var _dialog_started := false
 var _door_direction := Vector3.FORWARD
 
+func _ready() -> void:
+	PhysicsInterpolationSetting.apply_to(self, false)
+
 func play(mario: LibSM64Mario) -> void:
 	if _active or not is_instance_valid(mario) or mario.id < 0:
 		return
@@ -60,20 +63,19 @@ func play(mario: LibSM64Mario) -> void:
 	_lakitu = _attach_actor("lakitu_cameraman", "Lakitu")
 	_peach.call("pose", 99.0)
 	_lakitu.visible = false
-	# Five opaque, depth-tested 3D cloud lobes; no camera-facing overlay.
-	var cloud_material := ShaderMaterial.new()
-	cloud_material.shader = preload("res://assets/new_game_intro/actor_material.gdshader")
-	cloud_material.set_shader_parameter("ambient_color", Color(0.85, 0.85, 0.85))
-	cloud_material.set_shader_parameter("diffuse_color", Color(0.15, 0.15, 0.15))
+	# MODEL_MIST is five camera-facing, transparent quads around Lakitu.
+	var cloud_material := StandardMaterial3D.new()
+	cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cloud_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	cloud_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cloud_material.albedo_texture = preload("res://assets/new_game_intro/mist.ia16.png")
 	for i in 5:
 		var cloud := MeshInstance3D.new()
-		var lobe := SphereMesh.new()
-		lobe.radius = 1.0 / 3.0
-		lobe.height = 2.0 / 3.0
-		lobe.radial_segments = 16
-		lobe.rings = 8
-		lobe.material = cloud_material
-		cloud.mesh = lobe
+		var mist := QuadMesh.new()
+		mist.size = Vector2.ONE * (2.0 / 3.0)
+		mist.material = cloud_material
+		cloud.mesh = mist
 		cloud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		cloud.visible = false
 		add_child(cloud)
@@ -254,8 +256,7 @@ func _castle_door_direction() -> Vector3:
 	if scene != null:
 		for node in scene.find_children("*", "Node3D", true, false):
 			if node is SM64Door3D and node.castle_door and not node.destination_scene.is_empty():
-				var destination := load(node.destination_scene) as PackedScene
-				if destination != null and destination.resource_path == "res://assets/castle_interior.tscn":
+				if CustomGlobals.canonical_scene_path(node.destination_scene) == "res://assets/castle_interior.tscn":
 					var toward: Vector3 = node.global_position - _mario.global_position
 					toward.y = 0.0
 					if toward.length_squared() > 0.001:
@@ -263,7 +264,7 @@ func _castle_door_direction() -> Vector3:
 	return Vector3.FORWARD
 
 func _frame_door_side() -> void:
-	# Keep the authored flyover, then orbit to the door side before dialog 33.
+	# Keep the authored flyover, then orbit behind Mario before dialog 33.
 	# Rotate around Mario rather than cutting through him with a straight lerp.
 	var frame := _camera_fly_frame - INTRO_FLY_TO_PIPE_FRAMES
 	if frame < 200:
@@ -271,7 +272,7 @@ func _frame_door_side() -> void:
 	var weight := smoothstep(0.0, 1.0, minf(1.0, (frame - 200) / 50.0))
 	var center := _mario.global_position + Vector3.UP * 1.25
 	var offset := (_rig.get("camera") as Camera3D).global_position - center
-	var yaw := lerp_angle(atan2(offset.x, offset.z), atan2(_door_direction.x, _door_direction.z), weight)
+	var yaw := lerp_angle(atan2(offset.x, offset.z), atan2(-_door_direction.x, -_door_direction.z), weight)
 	var radius := lerpf(Vector2(offset.x, offset.z).length(), 3.53, weight)
 	var eye := center + Vector3(sin(yaw) * radius, lerpf(offset.y, 1.0, weight), cos(yaw) * radius)
 	var focus: Vector3 = (_rig.get("_current_focus") + _world_offset).lerp(center, weight)

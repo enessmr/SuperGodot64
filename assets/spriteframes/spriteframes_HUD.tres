@@ -211,9 +211,13 @@
 [ext_resource type="Texture2D" uid="uid://8ly54a18cyso" path="res://assets/textures/special/character_00C1.ia4.png" id="224_character_00c1_ia4"]
 [ext_resource type="Texture2D" uid="uid://buu042hnfsr7o" path="res://assets/textures/special/character_00C2.ia4.png" id="225_character_00c2_ia4"]
 [ext_resource type="Texture2D" uid="uid://drsnb43shlxy" path="res://assets/textures/special/character_00C3.ia4.png" id="226_character_00c3_ia4"]
+[ext_resource type="Texture2D" uid="uid://cd0vx1bmdd482" path="res://assets/textures/segment2/luigi.rgba16.png" id="226_h4oid"]
+[ext_resource type="Texture2D" uid="uid://bjbnvj4kcqpki" path="res://assets/textures/segment2/luigi_capless.rgba32.png" id="227_5lchg"]
 [ext_resource type="Texture2D" uid="uid://c7ur5xrdxuofi" path="res://assets/textures/special/character_00C4.ia4.png" id="227_character_00c4_ia4"]
+[ext_resource type="Texture2D" uid="uid://d3856pmc6nq2d" path="res://assets/textures/segment2/luigi_normal.rgba32.png" id="228_1sj00"]
 [ext_resource type="Texture2D" uid="uid://bo05qkbc03555" path="res://assets/textures/special/character_00C5.ia4.png" id="228_character_00c5_ia4"]
 [ext_resource type="Texture2D" uid="uid://bu827ntcxhamr" path="res://assets/textures/special/character_00C6.ia4.png" id="229_character_00c6_ia4"]
+[ext_resource type="Texture2D" uid="uid://8oychovqtu35" path="res://assets/textures/segment2/luigi_pressed.rgba16.png" id="229_ihaow"]
 [ext_resource type="Texture2D" uid="uid://c2jq7oorkwwpe" path="res://assets/textures/special/character_00C7.ia4.png" id="230_character_00c7_ia4"]
 [ext_resource type="Texture2D" uid="uid://boupxi50tsvvs" path="res://assets/textures/special/character_00C8.ia4.png" id="231_character_00c8_ia4"]
 [ext_resource type="Texture2D" uid="uid://doy3bpdvufeop" path="res://assets/textures/special/character_00C9.ia4.png" id="232_character_00c9_ia4"]
@@ -303,6 +307,7 @@
 [ext_resource type="Texture2D" uid="uid://b1yqo3sqkv5wf" path="res://assets/textures/special/main.00BF.rgba16.png" id="316_main_00bf_rgba16"]
 [ext_resource type="Texture2D" uid="uid://dx5xhi57d3wqg" path="res://assets/textures/special/main.00C0.rgba16.png" id="317_main_00c0_rgba16"]
 [ext_resource type="Texture2D" uid="uid://bpdp8xs56rsep" path="res://assets/textures/special/main.00C1.rgba16.png" id="318_main_00c1_rgba16"]
+[ext_resource type="Texture2D" uid="uid://b8djy2xmppy7x" path="res://assets/textures/segment2/mario_capless.rgba32.png" id="319_l3ae2"]
 [ext_resource type="Texture2D" uid="uid://n4imcl0p11eq" path="res://assets/textures/special/main.00C2.rgba16.png" id="319_main_00c2_rgba16"]
 [ext_resource type="Texture2D" uid="uid://cgddv3vdlbu41" path="res://assets/textures/special/main.00C3.rgba16.png" id="320_main_00c3_rgba16"]
 [ext_resource type="Texture2D" uid="uid://dralfb5bf0dg" path="res://assets/textures/special/main.00C4.rgba16.png" id="321_main_00c4_rgba16"]
@@ -2224,6 +2229,38 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": ExtResource("226_h4oid")
+}],
+"loop": 1,
+"name": &"luigi.rgba16",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("227_5lchg")
+}],
+"loop": 1,
+"name": &"luigi_capless.rgba32",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("228_1sj00")
+}],
+"loop": 1,
+"name": &"luigi_normal.rgba32",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("229_ihaow")
+}],
+"loop": 1,
+"name": &"luigi_pressed.rgba16",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": ExtResource("315_main_00a1_rgba16")
 }],
 "loop": 1,
@@ -2932,6 +2969,14 @@ animations = [{
 }],
 "loop": 1,
 "name": &"mario_cam.rgba32",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("319_l3ae2")
+}],
+"loop": 1,
+"name": &"mario_capless.rgba32",
 "speed": 5.0
 }, {
 "frames": [{

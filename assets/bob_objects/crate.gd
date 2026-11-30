@@ -31,6 +31,10 @@ func _ready() -> void:
 	if small:
 		visual.scale *= 0.4
 		coin_count = 3
+		collider = SURFACE.collider(self, "box", true)
+		collider.scale = Vector3.ONE * 0.4
+		handler = get_tree().current_scene.find_child("LibSM64SurfaceObjectsHandler", true, false) as LibSM64SurfaceObjectsHandler
+		_bind.call_deferred()
 	else:
 		collider = SURFACE.collider(self, "box", true)
 		handler = get_tree().current_scene.find_child("LibSM64SurfaceObjectsHandler", true, false) as LibSM64SurfaceObjectsHandler
@@ -103,12 +107,14 @@ func _is_attacked() -> bool:
 	if absf(offset.x) > 1.37 or absf(offset.z) > 1.37 or offset.y < -1.8 or offset.y > 2.3:
 		return false
 	var action := int(mario.action)
+	if mario.is_spin_punch_active():
+		return true
 	var forward := Vector3(-cos(mario.face_angle), 0, sin(mario.face_angle))
 	var to_box := Vector3(-offset.x, 0, -offset.z).normalized()
 	if action in [LibSM64.ACT_PUNCHING, LibSM64.ACT_MOVE_PUNCHING, LibSM64.ACT_JUMP_KICK]:
 		var flags := int(mario.flags)
 		return ((flags & (LibSM64.MARIO_PUNCHING | LibSM64.MARIO_KICKING)) != 0 and forward.dot(to_box) >= 0.5) or ((flags & LibSM64.MARIO_TRIPPING) != 0 and forward.dot(to_box) >= 0)
-	if action in [LibSM64.ACT_GROUND_POUND, LibSM64.ACT_GROUND_POUND_LAND, LibSM64.ACT_TWIRLING, LibSM64.ACT_TWIRL_LAND]:
+	if action in [LibSM64.ACT_GROUND_POUND, LibSM64.ACT_GROUND_POUND_LAND]:
 		return offset.y > 1.5 and mario.velocity.y <= 0
 	if action in [LibSM64.ACT_SLIDE_KICK, LibSM64.ACT_SLIDE_KICK_SLIDE] or (action & LibSM64.ACT_FLAG_RIDING_SHELL) != 0:
 		return true
@@ -124,6 +130,7 @@ func grab(holder: LibSM64Mario = null) -> bool:
 		return false
 	mario.set_meta(OWNER_META, self)
 	held = true
+	_set_solid(false)
 	thrown = false
 	throwing = false
 	hold_timer = 0
@@ -188,6 +195,7 @@ func _release() -> void:
 	_release_owner()
 	visual.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.4), Vector3.ZERO)
 	history.reset()
+	_set_solid(true)
 
 func _release_owner() -> void:
 	if is_instance_valid(mario) and mario.has_meta(OWNER_META) and mario.get_meta(OWNER_META) == self:
@@ -261,6 +269,7 @@ func _respawn() -> void:
 	released = false
 	released_ticks = 0
 	visual.show()
+	_set_solid(true)
 	history.reset()
 
 func _exit_tree() -> void:

@@ -42,6 +42,7 @@ var drag_joint := ""
 var drag_origin := Vector2.ZERO
 var drag_offset := Vector3.ZERO
 var cursor := Vector2(160, 120)
+var touch_drags: Dictionary = {}
 
 func _ready() -> void:
 	# Mesh deformation and light transforms use our 30 Hz snapshots.
@@ -66,6 +67,7 @@ func _ready() -> void:
 			light.name = "RedStarLight" if "Red" in node.sprite else "SilverStarLight"
 			light.light_color = Color.RED if "Red" in node.sprite else Color.WHITE
 			light.light_energy = 1.0
+			light.light_intensity_lux = 1.3
 			light.shadow_enabled = false
 			add_child(light)
 			star_lights[node.name] = light
@@ -249,7 +251,7 @@ func _limit_pull(offset: Vector3, region: int) -> Vector3:
 	return (offset / bounds).limit_length(1.0) * bounds
 
 func begin_drag(point: Vector2, camera: Camera3D) -> void:
-	var closest := 40.0 * get_viewport().get_visible_rect().size.y / 480.0
+	var closest := maxf(40.0 * get_viewport().get_visible_rect().size.y / 480.0, 56.0 if OS.has_feature("mobile") else 0.0)
 	_drag_camera = camera
 	drag_joint = ""
 	for region in GRABBERS.size():
@@ -278,8 +280,13 @@ func tick_grabbers(freeze: bool) -> void:
 	for i in GRABBERS.size():
 		var spring := springs[i]
 		var offset: Vector3 = spring.offset
-		if drag_joint == GRABBERS[i][1][0]:
-			offset = _limit_pull(drag_offset, i)
+		var active_offset: Variant = null
+		for touch in touch_drags.values():
+			if touch.region == i:
+				active_offset = touch.offset
+				break
+		if active_offset != null or drag_joint == GRABBERS[i][1][0]:
+			offset = _limit_pull(active_offset if active_offset != null else drag_offset, i)
 			spring.velocity = offset * -0.25
 			spring.pulled = true
 		elif freeze:
@@ -305,3 +312,30 @@ func end_drag() -> void:
 	# Release is resolved on the simulation tick, after checking R.
 	drag_joint = ""
 	drag_offset = Vector3.ZERO
+
+func begin_touch_drag(index: int, point: Vector2, camera: Camera3D) -> void:
+	var closest := maxf(56.0, get_viewport().get_visible_rect().size.y * 0.09)
+	var chosen := -1
+	for region in GRABBERS.size():
+		if touch_drags.values().any(func(touch): return touch.region == region):
+			continue
+		var distance := camera.unproject_position(GRABBERS[region][0] * 0.01).distance_to(point)
+		if distance < closest:
+			closest = distance
+			chosen = region
+	if chosen < 0:
+		return
+	touch_drags[index] = {"region": chosen, "origin": point, "start": springs[chosen].offset, "offset": springs[chosen].offset, "camera": camera}
+	if LibSM64Global.mario_texture != null:
+		LibSM64.play_sound_global(LibSM64.SOUND_MENU_PINCH_MARIO_FACE)
+
+func move_touch_drag(index: int, point: Vector2) -> void:
+	if not touch_drags.has(index):
+		return
+	var touch: Dictionary = touch_drags[index]
+	var camera: Camera3D = touch.camera
+	var offset: Vector3 = touch.start + (camera.project_position(point, 20.0) - camera.project_position(touch.origin, 20.0)) * 100.0
+	touch.offset = _limit_pull(offset, touch.region)
+
+func end_touch_drag(index: int) -> void:
+	touch_drags.erase(index)

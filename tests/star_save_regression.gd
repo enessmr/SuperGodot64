@@ -43,12 +43,12 @@ func _run() -> void:
 	var hud = preload("res://assets/power_meter/hud_healthbar.tscn").instantiate()
 	hud._mario = mario
 	add_child(hud)
-	check(hud.get_node("%Counter1S").animation == hud.DIGIT_ANIMATIONS[0], "late HUD attachment renders current star total")
+	check(hud.get_node("%Counter1S").texture == hud.DIGIT_TEXTURES[0], "late HUD attachment renders current star total")
 	var loaded_counts: Array[int] = []
 	mario.stars_loaded.connect(func(): loaded_counts.append(mario.stars_collected))
 	mario.load_star_count(123)
 	check(loaded_counts == [123], "star loading signal observes the updated total")
-	check(hud.get_node("%Counter1S").animation == hud.DIGIT_ANIMATIONS[3] and hud.get_node("%Counter2S").animation == hud.DIGIT_ANIMATIONS[2] and hud.get_node("%Counter3S").animation == hud.DIGIT_ANIMATIONS[1], "star loading signal refreshes every HUD digit")
+	check(hud.get_node("%Counter1S").texture == hud.DIGIT_TEXTURES[1] and hud.get_node("%Counter2S").texture == hud.DIGIT_TEXTURES[2] and hud.get_node("%Counter3S").texture == hud.DIGIT_TEXTURES[3], "star loading signal refreshes every HUD digit")
 	mario.load_star_count(0)
 	CustomGlobals.course_number = 1
 	var star = STAR.instantiate()
@@ -82,7 +82,7 @@ func _run() -> void:
 	check(SaveManager.select_file("c"), "reload file from disk")
 	mario.create()
 	check(mario.stars_collected == 2, "new Mario restores total after scene change/reload")
-	check(loaded_counts.back() == 2 and hud.get_node("%Counter1S").animation == hud.DIGIT_ANIMATIONS[2], "saved star reload emits loading signal and updates HUD")
+	check(loaded_counts.back() == 2 and hud.get_node("%Counter1S").texture == hud.DIGIT_TEXTURES[2], "saved star reload emits loading signal and updates HUD")
 	SaveManager.active_save.clear()
 	mario.stars_collected = 0
 	mario.create()
@@ -93,9 +93,9 @@ func _run() -> void:
 	interface.add_child(late_hud)
 	check(late_hud._mario == null, "castle-style HUD starts before Mario is assigned")
 	late_hud._mario = mario
-	check(late_hud.get_node("%Counter1S").animation == late_hud.DIGIT_ANIMATIONS[2] and mario.stars_loaded.is_connected(late_hud._render_stars), "assigning Mario after HUD ready connects signals and immediately renders saved count")
+	check(late_hud.get_node("%Counter1S").texture == late_hud.DIGIT_TEXTURES[2] and mario.stars_loaded.is_connected(late_hud._render_stars), "assigning Mario after HUD ready connects signals and immediately renders saved count")
 	mario.load_star_count(1)
-	check(late_hud.get_node("%Counter1S").animation == late_hud.DIGIT_ANIMATIONS[1], "late-bound HUD receives subsequent star loading events")
+	check(late_hud.get_node("%Counter1S").texture == late_hud.DIGIT_TEXTURES[1], "late-bound HUD receives subsequent star loading events")
 	late_hud._find_mario()
 	check(mario.stars_changed.is_connected(late_hud._render_stars), "repeated HUD binding keeps a single signal connection")
 	interface.queue_free()

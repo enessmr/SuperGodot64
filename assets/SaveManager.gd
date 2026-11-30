@@ -4,6 +4,8 @@ var active_slot := "a"
 var active_save: Dictionary = {}
 var _pending_save := false
 var selected_new_game := false
+signal save_selected
+signal save_committed
 
 const SAVE_DIR := "user://saves/"
 const ROM_PATH := SAVE_DIR + "resource.z64"
@@ -146,11 +148,14 @@ func load_file(slot: String) -> Variant:
 
 
 func empty_record() -> Dictionary:
-	return {"empty": true, "stars": 0, "coins": 0, "lives": 4, "course_stars": {}, "castle_welcome_seen": false}
+	return {"empty": true, "stars": 0, "coins": 0, "lives": 4, "course_stars": {}, "castle_welcome_seen": false, "no_hat": false, "selected_character": CustomGlobals.Character.MARIO}
 
 func _record_or_empty(slot: String) -> Dictionary:
 	var data: Variant = load_file(slot)
-	return data.duplicate(true) if data is Dictionary else empty_record()
+	var record: Dictionary = data.duplicate(true) if data is Dictionary else empty_record()
+	if bool(record.get("force_no_hat_on_reload", false)):
+		record["no_hat"] = true
+	return record
 
 func ensure_save_file(slot: String) -> bool:
 	slot = slot.to_lower()
@@ -159,7 +164,8 @@ func ensure_save_file(slot: String) -> bool:
 		push_error("SaveManager: Invalid save slot: " + slot)
 		return false
 
-	# An unused slot exists only in memory until a progress save is accepted.
+	# Progress stays in memory until accepted. A character choice may have
+	# created an empty record without marking the slot as a started game.
 	return true
 
 
@@ -169,6 +175,9 @@ func delete_file(slot: String) -> bool:
 	if path.is_empty():
 		push_error("SaveManager: Invalid save slot: " + slot)
 		return false
+	var luigi_coins_path := SAVE_DIR + "luigi_coins_%s.dat" % slot.to_lower()
+	if FileAccess.file_exists(luigi_coins_path):
+		DirAccess.remove_absolute(luigi_coins_path)
 
 	if not FileAccess.file_exists(path):
 		return true
@@ -247,6 +256,9 @@ func _apply_star_to_data(data: Dictionary, course: int, star_id: int) -> void:
 func stage_star_collected(slot: String, course: int, star_id: int, coin_score: int) -> bool:
 	if not _stage_star_collected(slot, course, star_id):
 		return false
+	# Keep a saved lifetime coin total separate from the current course counter.
+	# The pending save is discarded if the player chooses not to save the star.
+	active_save["coins"] = maxi(0, int(active_save.get("coins", 0))) + maxi(0, coin_score)
 	var scores: Dictionary = active_save.get("course_coin_scores", {})
 	var score := clampi(coin_score, 0, 255)
 	if score > int(scores.get(course, 0)):
@@ -257,8 +269,7 @@ func stage_star_collected(slot: String, course: int, star_id: int, coin_score: i
 func commit_pending_save() -> bool:
 	if not _pending_save:
 		return true
-	# Selecting an unused file is only a session choice. Persist it only after
-	# the player explicitly accepts a progress save (for example, a star save).
+	# Mark a new game as started only after the player accepts a progress save.
 	if selected_new_game:
 		active_save["empty"] = false
 	var previous: Variant = load_file(active_slot)
@@ -277,13 +288,13 @@ func commit_pending_save() -> bool:
 			_touch_score_age(active_slot, course)
 	_save_score_ages()
 	_pending_save = false
+	save_committed.emit()
 	return true
 
 func discard_pending_save() -> void:
 	if not _pending_save:
 		return
-	var data: Variant = load_file(active_slot)
-	active_save = data.duplicate(true) if data is Dictionary else empty_record()
+	active_save = _record_or_empty(active_slot)
 	_pending_save = false
 
 # Load progress into the session. Opening an empty file creates a new game.
@@ -293,8 +304,26 @@ func select_file(slot: String) -> bool:
 		return false
 	selected_new_game = not has_save_data(slot)
 	active_slot = slot
-	active_save = empty_record() if selected_new_game else _record_or_empty(slot)
+	active_save = _record_or_empty(slot)
 	_pending_save = false
+	var saved_character := int(active_save.get("selected_character", CustomGlobals.Character.MARIO))
+	if saved_character != CustomGlobals.Character.LUIGI:
+		saved_character = CustomGlobals.Character.MARIO
+	CustomGlobals.select_character(saved_character, false)
+	save_selected.emit()
+	return true
+
+func set_selected_character(character: int) -> bool:
+	if character != CustomGlobals.Character.MARIO and character != CustomGlobals.Character.LUIGI:
+		return false
+	if active_save.is_empty():
+		return true
+	# Write only the committed record so a pending star save stays pending.
+	var committed := _record_or_empty(active_slot)
+	committed["selected_character"] = character
+	if not save_file(active_slot, committed):
+		return false
+	active_save["selected_character"] = character
 	return true
 
 func apply_to_mario(mario: LibSM64Mario) -> void:
@@ -303,9 +332,25 @@ func apply_to_mario(mario: LibSM64Mario) -> void:
 	# numLives is initialized by init_mario_from_save_file once per game.
 	# Course loading restores progress without replacing session lives.
 	mario.load_star_count(int(active_save.get("stars", 0)))
-	mario.coin_count = clampi(int(active_save.get("coins", 0)), 0, 999)
+	mario.coin_count = 0
 	mario.lives_changed.emit()
 	mario.coins_changed.emit()
+
+signal no_hat_changed(lost: bool)
+
+func no_hat() -> bool:
+	return bool(active_save.get("no_hat", false))
+
+func set_no_hat(lost: bool) -> bool:
+	if no_hat() == lost:
+		return true
+	var previous := no_hat()
+	active_save["no_hat"] = lost
+	if file_exists(active_slot) and not _pending_save and not save_file(active_slot, active_save):
+		active_save["no_hat"] = previous
+		return false
+	no_hat_changed.emit(lost)
+	return true
 
 # Decomp save flags: Wing, Metal, Vanish, plus per-course cannon access.
 signal cap_switch_changed(kind: int)
@@ -313,6 +358,51 @@ signal cannon_unlocked(course: int)
 
 func cap_enabled(kind: int) -> bool:
 	return (int(active_save.get("cap_switches", 0)) & (1 << kind)) != 0
+
+func yoshi_interacted() -> bool:
+	return bool(active_save.get("yoshi_interacted", false))
+
+func yoshi_ride_unlocked() -> bool:
+	return yoshi_ride_requirements_met()
+
+func yoshi_ride_requirements_met() -> bool:
+	# 120 original stars plus the planned 18 Purple Coin stars. The two
+	# Purple Coin missions currently playable are also checked explicitly.
+	return int(active_save.get("stars", 0)) >= 138 \
+		and int(active_save.get("coins", 0)) >= 100 \
+		and (int(active_save.get("cap_switches", 0)) & 0b111) == 0b111 \
+		and is_star_collected(active_slot, 1, 8) \
+		and is_star_collected(active_slot, 21, 2)
+
+func mark_yoshi_interacted() -> bool:
+	if yoshi_interacted():
+		return true
+	return _stage_unlock("yoshi_interacted", true) and commit_pending_save()
+
+func bowser_defeated(index: int) -> bool:
+	return index in active_save.get("bowser_defeats", [])
+
+func mark_bowser_defeated(index: int) -> bool:
+	if index < 1 or index > 3:
+		return false
+	if bowser_defeated(index):
+		return true
+	var defeats: Array = active_save.get("bowser_defeats", []).duplicate()
+	defeats.append(index)
+	return _stage_unlock("bowser_defeats", defeats) and commit_pending_save()
+
+func purple_switch_entry_unlocked() -> bool:
+	return int(active_save.get("stars", 0)) >= 120 \
+		and yoshi_interacted() \
+		and bowser_defeated(1) and bowser_defeated(2) and bowser_defeated(3)
+
+func purple_switch_enabled() -> bool:
+	return bool(active_save.get("purple_switch_enabled", false))
+
+func enable_purple_switch() -> bool:
+	if purple_switch_enabled():
+		return true
+	return _stage_unlock("purple_switch_enabled", true) and commit_pending_save()
 
 func unlock_cap(kind: int) -> bool:
 	if kind < 0 or kind > 2:
@@ -391,13 +481,16 @@ func copy_file(source: String, destination: String) -> bool:
 	if destination == active_slot:
 		active_save = data.duplicate(true)
 		_pending_save = false
+		CustomGlobals.select_character(
+			CustomGlobals.Character.LUIGI if int(data.get("selected_character", 0)) == CustomGlobals.Character.LUIGI else CustomGlobals.Character.MARIO,
+			false)
 	return true
 
 func erase_save(slot: String) -> bool:
 	slot = slot.to_lower()
 	if not is_valid_slot(slot) or not has_save_data(slot):
 		return false
-	var empty := {"empty": true, "stars": 0, "coins": 0, "lives": 4, "course_stars": {}, "castle_welcome_seen": false}
+	var empty := empty_record()
 	if not delete_file(slot):
 		return false
 	_touch_high_score_ages(slot)
@@ -405,6 +498,7 @@ func erase_save(slot: String) -> bool:
 		active_save = empty.duplicate(true)
 		selected_new_game = true
 		_pending_save = false
+		CustomGlobals.select_character(CustomGlobals.Character.MARIO, false)
 	return true
 
 const SCORE_AGES_PATH := SAVE_DIR + "menu_coin_score_ages.dat"

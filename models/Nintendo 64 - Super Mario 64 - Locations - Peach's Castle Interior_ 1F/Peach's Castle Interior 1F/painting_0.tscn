@@ -101,6 +101,7 @@ _surfaces = [{
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_42wyt"]
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("6_twddm")
+texture_repeat = false
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ibsvq"]
 _surfaces = [{
@@ -118,6 +119,7 @@ _surfaces = [{
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ibhrc"]
 albedo_texture = ExtResource("6_twddm")
+texture_repeat = false
 
 [sub_resource type="Animation" id="Animation_vo2ip"]
 length = 0.001

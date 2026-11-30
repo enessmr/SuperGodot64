@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://bu5b2d5qbra3s"]
+
+[ext_resource type="Script" uid="uid://do0n0f4u40kwk" path="res://assets/castle_environment/yoshi_3d.gd" id="1_5kjga"]
+
+[node name="Yoshi3D" type="Node3D" unique_id=279439742]
+script = ExtResource("1_5kjga")
+animation_index = null
+autoplay = null
+animation_speed = null
+ride_interaction_enabled = null
+debug_ride_without_unlock = null
+rider_height = null
+rider_back_offset = null
+managed_by_npc = null
+ride_run_speed = null
+ride_jump_speed = null
+gravity = null
+terminal_fall_speed = null
+side_flip_duration = null
+side_flip_pivot_height = null
+flutter_enabled = null
+flutter_duration_ticks = null
+flutter_lift_per_tick = null
+water_allergy_enabled = null
+water_damage = null
+water_hurt_sound_id = null
+walk_reference_speed = null
+walk_animation_speed_scale = null
+metadata/_custom_type_script = "uid://do0n0f4u40kwk"

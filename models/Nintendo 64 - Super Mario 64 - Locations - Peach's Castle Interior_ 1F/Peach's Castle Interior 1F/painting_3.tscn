@@ -339,22 +339,6 @@ mesh = SubResource("ArrayMesh_qnqyp")
 [node name="Mesh2" type="MeshInstance3D" parent="Node0_root2/Node1_scale" index="2" unique_id=1715710656]
 visible = false
 mesh = SubResource("ArrayMesh_muonf")
-script = ExtResource("6_aqox1")
-painting_size = 8.0
-painting_width = 8.0
-painting_height = 8.0
-passive_ripple_magnitude = 8.0
-passive_ripple_decay = 0.96
-passive_ripple_rate = 0.08
-passive_dispersion_factor = 12.0
-entry_ripple_magnitude = 25.0
-entry_ripple_decay = 0.96
-entry_ripple_rate = 0.08
-entry_dispersion_factor = 12.0
-trigger_distance = 70.0
-entry_distance = 10.0
-auto_enter = false
-material = SubResource("StandardMaterial3D_yi2ro")
 
 [node name="Mesh3" type="MeshInstance3D" parent="Node0_root2/Node1_scale" index="3" unique_id=1403755589]
 mesh = SubResource("ArrayMesh_pogsb")
@@ -364,6 +348,12 @@ painting_size = 6.11
 painting_width = 6.11
 painting_height = 6.11
 material = SubResource("StandardMaterial3D_5gn3j")
+level_id_warp = 3
+_course_id = 3
+_course_name = "JOLLY ROGER BAY"
+_course_number = 3
+_star_amount = 0
+scene_to_warp = "res://assets/jolly_roger_bay.tscn"
 
 [node name="AnimationPlayer2" type="AnimationPlayer" parent="." index="3" unique_id=663788304]
 libraries/ = SubResource("AnimationLibrary_aqox1")

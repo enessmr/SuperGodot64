@@ -5,14 +5,20 @@ extends Node3D
 @onready var lib_sm_64_mario: LibSM64Mario = $LibSM64Mario
 
 var _libsm64_was_init := false
-var musik: int = 8
+var musik: int = LibSM64.SEQ_LEVEL_SLIDE
 
 
 func _ready() -> void:
-		# DiscordRPC.app_id = 1544689931560026183
-	# DiscordRPC.large_image = "game"
-	# DiscordRPC.start_timestamp = int(Time.get_unix_time_from_system())
-	# DiscordRPC.refresh()
+	var was_slide := CustomGlobals.course_number == 19 and CustomGlobals.scene == scene_file_path
+	CustomGlobals.course_id = 19
+	CustomGlobals.course_number = 19
+	CustomGlobals.course_name = "THE PRINCESS'S SECRET SLIDE"
+	CustomGlobals.scene = scene_file_path
+	CustomGlobals.star_amount = 2
+	CustomGlobals.star_ids = [1, 2]
+	CustomGlobals.star_names = []
+	if not was_slide or CustomGlobals.selected_star_id == null or not CustomGlobals.star_ids.has(int(CustomGlobals.selected_star_id)):
+		CustomGlobals.selected_star_id = 1
 	if %RomPickerDialog and not %RomPickerDialog.rom_loaded.is_connected(_on_rom_picker_dialog_rom_loaded):
 		%RomPickerDialog.rom_loaded.connect(_on_rom_picker_dialog_rom_loaded)
 	
@@ -80,7 +86,7 @@ func _init_libsm64() -> void:
 
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
-	%LevelGlobals.music = musik
+	%LevelGlobals.music_index = musik
 	%LevelGlobals.play_musik()
 	%LibSM64AudioStreamPlayer.play()
 	# LibSM64.play_sound_global(LibSM64.SOUND_AIR_CASTLE_OUTDOORS_AMBIENT)

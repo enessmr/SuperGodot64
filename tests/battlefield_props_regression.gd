@@ -102,7 +102,7 @@ func _run_checks() -> void:
 		event.pressed = true
 		prop._input(event)
 		var dialog := get_tree().get_first_node_in_group("sm64_dialog")
-		check(dialog != null and mario.play_mode == LibSM64Mario.PlayMode.PAUSED, "Actual read input starts dialog before Mario can punch")
+		check(dialog != null and mario.play_mode == LibSM64Mario.PlayMode.DIALOG, "Actual read input starts dialog before Mario can punch")
 		if dialog != null:
 			dialog.free()
 

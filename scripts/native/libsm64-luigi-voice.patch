@@ -1,0 +1,18 @@
+diff --git a/src/play_sound.c b/src/play_sound.c
+--- a/src/play_sound.c
++++ b/src/play_sound.c
+@@ -8,6 +8,13 @@
+ void play_sound_with_pitch(uint32_t soundBits, f32 *pos, f32 pitch) {
+     if (!isfinite(pitch) || pitch <= 0.0f) pitch = 1.0f;
+-    if ( g_is_audio_initialized ) {
++    // Let Luigi's voice callback replace Mario voice requests in the mixer.
++    // Route character voice lines from both the Mario and Peach banks through
++    // Luigi's samples; leave unused IDs 0x29-0x2A native.
++    const uint32_t sound_id = (soundBits & 0x00FF0000) >> 16;
++    const int is_mario_voice = ((soundBits >> 28) & 0xF) == 2
++        && ((sound_id < 0x38 && (sound_id < 0x29 || sound_id > 0x2A))
++            || (sound_id >= 0x38 && sound_id <= 0x3F));
++    if ( g_is_audio_initialized && !(g_play_sound_func != NULL && is_mario_voice) ) {
+         // sSoundRequests is a fixed 0x100 ring; the u8 counter wraps past it.
+         if (sSoundRequestCount >= 0x100) {
+             return;

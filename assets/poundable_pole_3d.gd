@@ -31,6 +31,11 @@ func _ready() -> void:
 	PhysicsInterpolationSetting.apply_to(self, false)
 	var model := get_node_or_null("Model") as Node3D
 	if model != null:
+		# Keep the imported mesh at the native 0.5 scale on every platform.
+		# Its source scene uses 0.3, which buries the visual after two pounds.
+		var mesh := model.get_node_or_null("poundable_pole_seg6_dl_06002410_mesh") as MeshInstance3D
+		if mesh != null:
+			mesh.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.5), Vector3.ZERO)
 		_visual_interpolator.add_visual(model)
 	_home = global_position
 	collider = MeshInstance3D.new()

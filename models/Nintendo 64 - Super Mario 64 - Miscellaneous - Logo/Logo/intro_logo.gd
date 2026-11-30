@@ -2,7 +2,7 @@ extends Node3D
 
 var _libsm64_was_init := false
 
-const SM64_TO_GODOT := 0.1
+const SM64_TO_GODOT := 10.0
 const FPS := 29.97
 const FRAME_TIME := 1.0 / FPS
 
@@ -64,25 +64,9 @@ var next_scale := Vector3.ZERO
 func _ready() -> void:
 	CustomGlobals.TitleWindow = false
 	logo_meshes = [
-		$meshMesh0_1,
-		$meshMesh1_1,
-		$meshMesh2_1,
-		$meshMesh3_1,
-		$meshMesh4_1,
-		$meshMesh5_1,
-		$meshMesh6_1,
-		$meshMesh7_1,
-		$meshMesh14_1,
-		$meshMesh13_1,
-		$meshMesh8_1,
-		$meshMesh9_1,
-		$meshMesh10_1,
-		$meshMesh11_1,
-		$meshMesh12_1,
-		$meshMesh15_1,
-		$meshMesh16_1,
-		$meshMesh17_1,
-		$meshMesh18_1
+		$Mesh0,
+		$Mesh1,
+		$Mesh2
 	]
 
 	print("Logo meshes: ", logo_meshes.size())
@@ -118,9 +102,11 @@ func _process(delta: float) -> void:
 
 	frame_timer += delta
 
-	while frame_timer >= FRAME_TIME:
+	while playing and frame_timer >= FRAME_TIME:
 		frame_timer -= FRAME_TIME
 		advance_frame()
+	if not playing:
+		return
 
 	var interpolation := frame_timer / FRAME_TIME
 
@@ -157,6 +143,8 @@ func stop() -> void:
 
 
 func advance_frame() -> void:
+	if not playing:
+		return
 	if frame >= 91:
 		playing = false
 
@@ -165,8 +153,8 @@ func advance_frame() -> void:
 		print("SM64 LOGO FINISHED")
 
 		await get_tree().create_timer(2.0 / 30.0).timeout
-
-		get_tree().change_scene_to_file("res://assets/title_screen/title_screen.tscn")
+		if is_inside_tree() and get_tree().current_scene == self:
+			get_tree().change_scene_to_file("res://assets/title_screen/title_screen.tscn")
 
 		return
 

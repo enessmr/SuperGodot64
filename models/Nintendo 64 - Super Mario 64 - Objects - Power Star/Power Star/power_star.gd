@@ -190,15 +190,20 @@ func _mario_in_hitbox(player: LibSM64Mario) -> bool:
 
 
 func _find_mactors_and_camera() -> void:
+	var scene: Node = get_tree().current_scene
+	if scene == null:
+		scene = self
+		while scene.get_parent() != null and scene.get_parent() != get_tree().root:
+			scene = scene.get_parent()
 	if not is_instance_valid(_mario):
-		_mario = get_tree().current_scene.find_child(
+		_mario = scene.find_child(
 			"LibSM64Mario",
 			true,
 			false
 		) as LibSM64Mario
 
 	if not is_instance_valid(_camera_rig):
-		_camera_rig = get_tree().current_scene.find_child(
+		_camera_rig = scene.find_child(
 			"CameraRig",
 			true,
 			false
@@ -212,7 +217,7 @@ func _find_mactors_and_camera() -> void:
 		) as Camera3D
 
 	if not is_instance_valid(_camera_star_grab):
-		_camera_star_grab = get_tree().current_scene.find_child(
+		_camera_star_grab = scene.find_child(
 			"Camera_StarGrab",
 			true,
 			false
@@ -280,17 +285,16 @@ func _on_collection_tick() -> void:
 		return
 	_dance_frame = frame
 	_update_celebration(frame)
-	if no_exit and frame >= 80 and not _save_prompt_requested:
+	if no_exit and LibSM64.mario_save_dialog_state(_mario.id) == 1 and not _save_prompt_requested:
 		_save_prompt_requested = true
 		CustomGlobals.show_star_save_prompt(_mario, func(option: int) -> void:
-			if option < 2:
-				SaveManager.commit_pending_save()
-			if option == 1:
-				get_tree().change_scene_to_file.call_deferred(CustomGlobals.TITLE_SCENE)
+			if option == 0 and not SaveManager.commit_pending_save():
+				_save_prompt_requested = false
+				return
+			LibSM64.mario_save_dialog_state(_mario.id, 1)
 			# Continue retains progress in RAM and lets the native dance
 			# finish its return action, including the underwater return pose.
-			_save_prompt_requested = false
-		)
+		, star_id)
 	if not no_exit and frame >= 80:
 		_update_exit_fade(frame)
 		if frame >= 112:
@@ -401,13 +405,7 @@ func _finish_collection() -> void:
 	var target := CustomGlobals.course_return_scene
 	if target.is_empty():
 		target = "res://assets/castle_interior.tscn"
-	CustomGlobals.pending_course_exit = {
-		"scene": target, "secret": true, "success": true, "lives": _mario.lives,
-		"falling_exit": CustomGlobals.star_exit_falls_straight(CustomGlobals.course_number)
-			or course.scene_file_path == "res://assets/vcutm.tscn",
-		"marker": "", "use_entry_pose": true, "pose": CustomGlobals.course_return_pose,
-	}
-	get_tree().change_scene_to_file.call_deferred(target)
+	CustomGlobals.begin_course_exit(_mario, false, target, "", true, 0, true)
 
 
 func _on_area_3d_area_entered(area: Area3D) -> void:

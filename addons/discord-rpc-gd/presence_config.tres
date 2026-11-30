@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3 uid="uid://dnjv8my082jpl"]
+
+[ext_resource type="Script" uid="uid://dpj2sqyin8fyj" path="res://addons/discord-rpc-gd/presence_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+application_id = "1544689931560026183"
+editor_enabled = true
+editor_details = "Developing SG64"
+game_details = "Play(test)ing SG64"
+large_image = "game"

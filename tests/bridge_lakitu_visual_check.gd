@@ -50,11 +50,31 @@ func _run() -> void:
 	for i in 12:
 		bridge.tick()
 		bridge.dialog._tick()
+		mario._tick()
+		mario._update_non_lerped_members_from_mario_state()
 	mario._update_lerped_members_from_mario_state(1.0)
 	mario._update_mesh(1.0)
 	bridge.render_pose(1.0)
 	await capture("/tmp/sm64-bridge-dialog.png")
 	var dialog = bridge.dialog
+	for i in 90:
+		if dialog.state == dialog.State.OPEN and dialog.page == 0:
+			dialog._confirm = true
+		dialog._tick()
+		bridge.tick()
+		if dialog.page >= 1 and dialog.state == dialog.State.OPEN:
+			break
+	if dialog.page != 1:
+		push_error("Bridge dialog did not reach its second page")
+		get_tree().quit(1)
+		return
+	for i in 24:
+		bridge.tick()
+	mario._update_lerped_members_from_mario_state(1.0)
+	mario._update_mesh(1.0)
+	bridge.render_pose(1.0)
+	dialog._view.queue_redraw()
+	await capture("/tmp/sm64-bridge-dialog-page-two.png")
 	for i in 600:
 		dialog._confirm = true
 		dialog._tick()
@@ -63,6 +83,11 @@ func _run() -> void:
 	await get_tree().process_frame
 	for i in 15:
 		bridge.tick()
+	for i in 2:
+		mario._tick()
+		mario._update_non_lerped_members_from_mario_state()
+	mario._update_lerped_members_from_mario_state(1.0)
+	mario._update_mesh(1.0)
 	bridge.render_pose(1.0)
 	await capture("/tmp/sm64-bridge-finished.png")
 	print("Bridge visual check completed")

@@ -7,7 +7,9 @@ extends MeshInstance3D
 @export_category("Death Plane")
 @export var secret_course := false
 @export var infinite_plane := false
-@export_range(0.0, 5.0, 0.05) var exit_delay := 0.67
+# Render96ex triggers death warps immediately on SURFACE_DEATH_PLANE contact;
+# the exit animation owns the timing, so no extra trigger delay by default.
+@export_range(0.0, 5.0, 0.05) var exit_delay := 0.0
 
 @export_category("Scene Warp")
 ## Empty uses the scene remembered when entering the course.
@@ -96,11 +98,7 @@ func _die() -> void:
 	if target.is_empty() or not ResourceLoader.exists(target):
 		push_warning("DeathPlane3D: enter through a course entrance or assign Destination Scene.")
 		return
-	var destination := load(target) as PackedScene
-	if destination == null:
-		push_warning("DeathPlane3D: Destination Scene must be a scene.")
-		return
-	target = destination.resource_path
+	target = CustomGlobals.canonical_scene_path(target)
 	_used = true
 	CustomGlobals.begin_course_exit(_mario, _mario.health < 0x100, target,
 		spawn_marker_name, secret_course, 0 if is_zero_approx(exit_delay) else -1)

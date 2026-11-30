@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://da07nygw3fa26"]
 
+[ext_resource type="Script" path="res://assets/mobile_screen_space/roughness_capture.gd" id="ssx_capture"]
+[ext_resource type="Compositor" path="res://assets/mobile_screen_space/mobile_screen_space.tres" id="ssx_mobile"]
 [ext_resource type="Script" uid="uid://bsrm11mlsi0su" path="res://assets/vcutm.gd" id="1_pfipr"]
 [ext_resource type="Script" uid="uid://b4n6vr1utqly6" path="res://addons/libsm64_godot/libsm64_mario/libsm64_mario.gd" id="5_4khne"]
 [ext_resource type="Script" uid="uid://deb21puohi7a6" path="res://assets/death_plane_3d.gd" id="5_pfipr"]
@@ -34,9 +36,12 @@ ambient_light_color = Color(1, 1, 1, 1)
 reflected_light_source = 2
 tonemap_mode = 2
 tonemap_exposure = 0.4
-ssr_enabled = true
-ssao_enabled = true
-ssil_enabled = true
+ssr_enabled = false
+ssr_max_steps = 24
+ssao_enabled = false
+ssao_intensity = 0.65
+ssil_enabled = false
+ssil_intensity = 0.2
 glow_enabled = true
 fog_mode = 1
 fog_light_energy = 0.62
@@ -87,6 +92,8 @@ shadow_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=686835774]
 environment = SubResource("Environment_wxohf")
+compositor = ExtResource("ssx_mobile")
+script = ExtResource("ssx_capture")
 
 [node name="BattlefieldMesh" type="MeshInstance3D" parent="." unique_id=987904975]
 unique_name_in_owner = true

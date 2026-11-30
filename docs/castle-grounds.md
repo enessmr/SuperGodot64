@@ -42,8 +42,8 @@ His departure and special jump reward last until a new game session starts.
 Regenerate local assets with:
 
 ```
-python3 scripts/assets/extract_castle_environment.py /home/lfsuser/sm64
-python3 scripts/assets/extract_castle_actors.py /home/lfsuser/sm64
+python3 scripts/assets/extract_castle_environment.py /path/to/sm64
+python3 scripts/assets/extract_castle_actors.py /path/to/sm64
 ```
 
 Run `castle_environment_regression.tscn` with a temporary `XDG_DATA_HOME` for

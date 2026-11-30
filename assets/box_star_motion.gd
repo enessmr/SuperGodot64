@@ -91,7 +91,7 @@ func _tick() -> void:
 	if phase < 2:
 		_star._spawn_sparkle(position_sim)
 		if phase == 0:
-			LibSM64.play_sound(LibSM64.SOUND_ENV_STAR, position_sim)
+			LibSM64.play_sound(LibSM64.SOUND_ENV_STAR, position_sim, 1.0, get_instance_id())
 	velocity_y += gravity
 	position_sim.y += velocity_y / LibSM64.scale_factor
 	_rotation_current += float(spin) * TAU / 65536.0

@@ -137,14 +137,21 @@ func _is_attacking_box() -> bool:
 	var bounds := global_transform * mesh.get_aabb()
 	var point := state.position
 	var center := bounds.get_center()
-	var near_xz := absf(point.x - center.x) <= bounds.size.x * 0.5 + 0.35 and absf(point.z - center.z) <= bounds.size.z * 0.5 + 0.35
+	var reach := 1.2 if _mario.is_spin_punch_active() else 0.35
+	var near_xz := absf(point.x - center.x) <= bounds.size.x * 0.5 + reach and absf(point.z - center.z) <= bounds.size.z * 0.5 + reach
 	if not near_xz:
 		return false
 	var action := int(_mario.action)
 	var previous: LibSM64MarioState = _mario._mario_interpolator.mario_state_previous
 	var rising := state.velocity.y > 0.0 or (previous != null and previous.velocity.y > 0.0)
-	var hit_from_below := rising and point.y < bounds.position.y and point.y + 1.6 >= bounds.position.y - 0.05
-	var pound := action in [LibSM64.ACT_GROUND_POUND, LibSM64.ACT_GROUND_POUND_LAND, LibSM64.ACT_TWIRLING] and point.y >= center.y and point.y <= bounds.end.y + 0.3
+	# Mario's head, rather than his feet, strikes the underside. Check both
+	# native poses so a 30 Hz jump cannot pass through the contact window.
+	var previous_head := previous.position.y + 1.6 if previous != null else point.y + 1.6
+	var current_head := point.y + 1.6
+	var underside := bounds.position.y
+	var airborne := (action & LibSM64.ACT_FLAG_AIR) != 0
+	var hit_from_below := (rising or airborne) and point.y < underside and current_head >= underside - 0.2 and previous_head <= underside + 0.35
+	var pound := action in [LibSM64.ACT_GROUND_POUND, LibSM64.ACT_GROUND_POUND_LAND] and point.y >= center.y and point.y <= bounds.end.y + 0.3
 	var attack := false
 	var to_box := Vector3(center.x - point.x, 0.0, center.z - point.z).normalized()
 	var forward := Vector3(-cos(state.face_angle), 0.0, sin(state.face_angle))
@@ -158,6 +165,8 @@ func _is_attacking_box() -> bool:
 	elif (action & LibSM64.ACT_FLAG_ATTACKING) != 0:
 		attack = absf(state.forward_velocity) >= 26.0 / (LibSM64.scale_factor * STEP)
 	attack = attack and point.y + 1.6 >= bounds.position.y and point.y <= bounds.end.y
+	if _mario.is_spin_punch_active():
+		attack = point.y + 1.6 >= bounds.position.y and point.y <= bounds.end.y
 	if hit_from_below:
 		var velocity := _mario.velocity
 		velocity.y = 0.0
@@ -180,6 +189,14 @@ func _spawn_obj() -> void:
 func _spawn_contents() -> void:
 	if object_spawnable != null:
 		obj_matching_spawning(object_spawnable)
+	elif cap_kind >= 0:
+		_spawn_cap(_contents_position(), cap_kind)
+
+func _spawn_cap(at: Vector3, kind: int) -> void:
+	match kind:
+		0: _spawn_pickup(at, LibSM64.MARIO_WING_CAP, 60.0)
+		1: _spawn_pickup(at, LibSM64.MARIO_METAL_CAP, 20.0)
+		2: _spawn_pickup(at, LibSM64.MARIO_VANISH_CAP, 20.0)
 
 func _contents_position() -> Vector3:
 	return get_parent().to_global(_position_sim) if get_parent() is Node3D else _position_sim
@@ -188,6 +205,8 @@ func obj_matching_spawning(contents: ExclamationBoxSpawnableObjects) -> void:
 	var at := _contents_position()
 	var parent := get_tree().current_scene
 	match contents.object_type:
+		"Wing Cap", "Metal Cap", "Vanish Cap":
+			_spawn_cap(at, {"Wing Cap": 0, "Metal Cap": 1, "Vanish Cap": 2}[contents.object_type])
 		"Star":
 			var star := YellowBoxStar as PowerStar3D
 			if star == null:

@@ -1,0 +1,17 @@
+--- a/extension/src/libsm64.cpp
++++ b/extension/src/libsm64.cpp
+@@ -331,6 +331,14 @@
+ 
+ 	ret.append(mario_state);
+ 	ret.append(array_mesh_triangles);
++	float hand_positions[6];
++	godot::PackedVector3Array palms;
++	if (sm64_get_render_hand_positions(hand_positions)) {
++		palms.resize(2);
++		palms.set(0, sm64_3d_to_godot(hand_positions, scale_factor));
++		palms.set(1, sm64_3d_to_godot(hand_positions + 3, scale_factor));
++	}
++	ret.append(palms);
+ 
+ 	return ret;
+ }

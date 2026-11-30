@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://1yeo04ilrsso" path="res://models/Nintendo 64 - Super Mario 64 - Objects - Cap Block/Cap Block/tex_8025168.png" id="3_bovmu"]
 [ext_resource type="Texture2D" uid="uid://c0wft5wcdsgcj" path="res://models/Nintendo 64 - Super Mario 64 - Objects - Cap Block/Cap Block/tex_8025A80.png" id="4_v7jlq"]
 [ext_resource type="Script" uid="uid://6lige1vh0b60" path="res://models/rotating_mark.gd" id="5_bovmu"]
-[ext_resource type="Script" path="res://models/empty_cap_block.gd" id="6_empty_cap"]
+[ext_resource type="Script" uid="uid://tqa7h4esgukp" path="res://models/empty_cap_block.gd" id="6_empty_cap"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pk7wl"]
 resource_name = "vertexColors"
@@ -127,6 +127,7 @@ shadow_mesh = SubResource("ArrayMesh_f4hnd")
 resource_name = "vertexColors"
 transparency = 1
 cull_mode = 2
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("2_v7jlq")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_4xsj6"]
@@ -244,7 +245,6 @@ resource_name = "Mat0"
 transparency = 1
 cull_mode = 2
 albedo_texture = ExtResource("4_v7jlq")
-roughness = 0.07647059
 texture_filter = 5
 texture_repeat = false
 

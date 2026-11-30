@@ -45,6 +45,7 @@ func _run() -> void:
 	mario.add_child(rig)
 	mario.camera = rig
 	mario.create()
+	check(not mario.use_luigi_visual and not mario._luigi_voice_installed, "new games start as Mario with the native Peach voice cue")
 	mario.set_process(false)
 	mario.set_physics_process(false)
 	rig.set_process(false)
@@ -53,6 +54,7 @@ func _run() -> void:
 	add_child(intro)
 	intro.play(mario)
 	intro.set_process(false)
+	check(intro.physics_interpolation_mode == Node.PHYSICS_INTERPOLATION_MODE_OFF and rig.physics_interpolation_mode == Node.PHYSICS_INTERPOLATION_MODE_OFF, "manual intro and camera interpolation do not receive a second Godot pass")
 	check((-Basis(Vector3.UP, mario.face_angle).x).dot(intro._door_direction) > 0.999, "intro faces Mario toward the castle using local -X")
 	check(mario.external_motion_controller == intro, "intro owns native tick clock")
 	check((int(LibSM64.mario_intro_state(mario.id, 0)) & 0x40000000) == 0, "Mario enters decomp intro action")
@@ -89,7 +91,7 @@ func _run() -> void:
 	for material in intro._lakitu.materials:
 		lakitu_clamps = lakitu_clamps and not material.get_shader_parameter("wrap_s") and not material.get_shader_parameter("wrap_t")
 	check(lakitu_clamps, "every Lakitu surface disables texture repeat")
-	check(intro._cloud_parts.all(func(part): return part.mesh is SphereMesh), "cloud consists of depth-tested 3D lobes")
+	check(intro._cloud_parts.all(func(part): return part.mesh is QuadMesh and (part.mesh.material as StandardMaterial3D).billboard_mode == BaseMaterial3D.BILLBOARD_ENABLED), "cloud uses the original camera-facing mist quads")
 	for frame in 50:
 		mario._tick()
 		mario._update_non_lerped_members_from_mario_state()
@@ -123,11 +125,11 @@ func _run() -> void:
 			check((current.eye as Vector3).distance_to(previous.eye) > 0.00001, "interpolation test spans two distinct camera samples")
 			intro.render_intro(1.0)
 		seen_jump = seen_jump or (int(LibSM64.mario_intro_state(mario.id, 0)) & 255) == 3
-	check(largest_door_orbit_step < 0.5, "final orbit reaches the door side without a camera cut")
+	check(largest_door_orbit_step < 0.5, "final orbit reaches the rear view without a camera cut")
 	check(seen_jump, "native pipe exit runs during flyover")
 	check(is_instance_valid(intro._dialog), "Lakitu tutorial appears at pipe frame 250")
 	check(mario.action == LibSM64.ACT_INTRO_CUTSCENE, "Lakitu dialog preserves intro action and timers")
-	check(mario.play_mode == LibSM64Mario.PlayMode.PAUSED, "tutorial waits for player input")
+	check(mario.play_mode == LibSM64Mario.PlayMode.DIALOG, "tutorial waits for player input while the world stays active")
 	var dialog = intro._dialog
 	dialog.set_process(false)
 	for frame in 300:
@@ -144,8 +146,8 @@ func _run() -> void:
 		mario._update_non_lerped_members_from_mario_state()
 	var door_side: Vector3 = rig.camera.global_position - mario.global_position
 	door_side.y = 0.0
-	check(door_side.normalized().dot(intro._door_direction) > 0.999, "Lakitu finishes on the castle-door side of Mario")
-	check(is_equal_approx(door_side.length(), 3.53), "door-side shot keeps Mario at a readable camera distance")
+	check(door_side.normalized().dot(intro._door_direction) < -0.999, "Lakitu finishes behind Mario facing the castle door")
+	check(is_equal_approx(door_side.length(), 3.53), "rear shot keeps Mario at a readable camera distance")
 	var final_eye: Vector3 = rig.camera.global_position
 	var final_basis: Basis = rig.camera.global_basis
 	mario._tick()

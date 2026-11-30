@@ -6,14 +6,16 @@ reloadable = true
 
 [dependencies]
 
-windows.debug = {"res://addons/libsm64_godot/extension/bin/sm64.dll" : ""}
-windows.release = {"res://addons/libsm64_godot/extension/bin/sm64.dll" : ""}
+windows.debug = {"res://addons/libsm64_godot/extension/bin/sm64.dll" : "", "res://addons/libsm64_godot/extension/bin/libwinpthread-1.dll" : ""}
+windows.release = {"res://addons/libsm64_godot/extension/bin/sm64.dll" : "", "res://addons/libsm64_godot/extension/bin/libwinpthread-1.dll" : ""}
 
 macos.debug = {"res://addons/libsm64_godot/extension/bin/libsm64.framework" : "Contents/Frameworks"}
 macos.release = {"res://addons/libsm64_godot/extension/bin/libsm64.framework" : "Contents/Frameworks"}
 
 linux.debug = {"res://addons/libsm64_godot/extension/bin/libsm64.so" : ""}
 linux.release = {"res://addons/libsm64_godot/extension/bin/libsm64.so" : ""}
+android.debug.arm64 = {"res://addons/libsm64_godot/extension/bin/android/arm64/libsm64.so" : "", "res://addons/libsm64_godot/extension/bin/android/arm64/libc++_shared.so" : ""}
+android.release.arm64 = {"res://addons/libsm64_godot/extension/bin/android/arm64/libsm64.so" : "", "res://addons/libsm64_godot/extension/bin/android/arm64/libc++_shared.so" : ""}
 
 [libraries]
 
@@ -25,6 +27,8 @@ macos.release = "res://addons/libsm64_godot/extension/bin/libsm64gd.macos.templa
 
 linux.debug.x86_64 = "res://addons/libsm64_godot/extension/bin/libsm64gd.linux.template_debug.x86_64.so"
 linux.release.x86_64 = "res://addons/libsm64_godot/extension/bin/libsm64gd.linux.template_release.x86_64.so"
+android.debug.arm64 = "res://addons/libsm64_godot/extension/bin/libsm64gd.android.template_debug.arm64.so"
+android.release.arm64 = "res://addons/libsm64_godot/extension/bin/libsm64gd.android.template_release.arm64.so"
 
 web.debug = "res://addons/libsm64_godot/extension/bin/libsm64gd.web.template_debug.wasm32.wasm"
 web.release = "res://addons/libsm64_godot/extension/bin/libsm64gd.web.template_release.wasm32.wasm"

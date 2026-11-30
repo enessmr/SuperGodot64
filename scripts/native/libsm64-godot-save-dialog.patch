@@ -1,0 +1,28 @@
+--- a/extension/src/libsm64.hpp
++++ b/extension/src/libsm64.hpp
+@@ -1519,6 +1519,7 @@
+ 	void camera_set_r_mode(int mode);
+     bool mario_collect_star(int32_t mario_id, bool no_exit, int course, int star);
+     int mario_get_star_dance_frame(int32_t mario_id);
++    int mario_save_dialog_state(int32_t mario_id, int response = 0);
+     int mario_intro_state(int32_t mario_id, int flags);
+     int mario_take_warp_request(int32_t mario_id);
+ 	void mario_set_starting_cap(int32_t mario_id, godot::BitField<MarioFlags> cap_flag, double cap_time = 0.0, bool play_music = true);
+--- a/extension/src/libsm64.cpp
++++ b/extension/src/libsm64.cpp
+@@ -588,6 +588,7 @@
+ int LibSM64::mario_intro_state(int32_t id, int flags) { return sm64_mario_intro_state(id, flags); }
+ 
+ void LibSM64::_bind_methods() {
++    godot::ClassDB::bind_method(godot::D_METHOD("mario_save_dialog_state", "mario_id", "response"), &LibSM64::mario_save_dialog_state, DEFVAL(0));
+     godot::ClassDB::bind_method(godot::D_METHOD("mario_collect_star", "mario_id", "no_exit", "course", "star"), &LibSM64::mario_collect_star);
+     godot::ClassDB::bind_method(godot::D_METHOD("mario_get_star_dance_frame", "mario_id"), &LibSM64::mario_get_star_dance_frame);
+     godot::ClassDB::bind_method(godot::D_METHOD("mario_intro_state", "mario_id", "flags"), &LibSM64::mario_intro_state);
+@@ -1856,3 +1857,7 @@
+ int LibSM64::mario_get_star_dance_frame(int32_t id) {
+     return sm64_mario_get_star_dance_frame(id);
+ }
++
++int LibSM64::mario_save_dialog_state(int32_t id, int response) {
++    return sm64_mario_save_dialog_state(id, response);
++}

@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Jolly Roger Bay/Jolly Roger Bay/tex_9001800.png" id="1_cch3e"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p7iy2"]
+resource_name = "Mat0"
+cull_mode = 2
+albedo_texture = ExtResource("1_cch3e")
+roughness = 1.0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_3o0ic"]
+_surfaces = [{
+"aabb": AABB(-1.01, 0, -1.01, 2.03, 1.02, 2.03),
+"format": 34896613377,
+"index_count": 12,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 2, 0, 2, 0, 4, 0, 0, 0, 4, 0, 2, 0, 3, 0),
+"name": "Mat0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 5,
+"vertex_data": PackedByteArray(255, 255, 0, 0, 0, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 94, 127, 255, 255, 94, 127, 0, 0, 0, 0, 0, 0, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_7gpj7"]
+resource_name = "Mesh"
+_surfaces = [{
+"aabb": AABB(-1.01, 0, -1.01, 2.03, 1.02, 2.03),
+"attribute_data": PackedByteArray(255, 255, 0, 0, 255, 255, 57, 248, 27, 191, 255, 127, 255, 127, 57, 248, 255, 127, 0, 0),
+"format": 34896613399,
+"index_count": 12,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 2, 0, 2, 0, 4, 0, 0, 0, 4, 0, 2, 0, 3, 0),
+"material": SubResource("StandardMaterial3D_p7iy2"),
+"name": "Mat0",
+"primitive": 3,
+"uv_scale": Vector4(1.9648438, 2.0585938, 0, 0),
+"vertex_count": 5,
+"vertex_data": PackedByteArray(255, 255, 0, 0, 0, 0, 237, 210, 255, 255, 0, 0, 255, 255, 216, 177, 94, 127, 255, 255, 94, 127, 12, 192, 0, 0, 0, 0, 255, 255, 219, 177, 0, 0, 0, 0, 0, 0, 247, 210, 200, 220, 63, 108, 50, 208, 44, 108, 235, 255, 39, 128, 14, 236, 254, 175, 46, 236, 92, 163)
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_3o0ic")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4rdsh"]
+resource_name = "Mat0"
+cull_mode = 2
+albedo_texture = ExtResource("1_cch3e")
+roughness = 1.0
+
+[node name="JRBPillarBase" type="Node3D" unique_id=1486673916]
+
+[node name="Node0_culling" type="Node3D" parent="." unique_id=207546705]
+
+[node name="Node1_display" type="Node3D" parent="Node0_culling" unique_id=2065603874]
+
+[node name="Node2_display" type="Node3D" parent="Node0_culling/Node1_display" unique_id=1671289199]
+
+[node name="Mesh0" type="MeshInstance3D" parent="Node0_culling/Node1_display/Node2_display" unique_id=292087805]
+mesh = SubResource("ArrayMesh_7gpj7")
+surface_material_override/0 = SubResource("StandardMaterial3D_4rdsh")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=697258889]

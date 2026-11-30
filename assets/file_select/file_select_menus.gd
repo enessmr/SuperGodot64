@@ -39,8 +39,8 @@ var _background_materials: Array[StandardMaterial3D] = []
 var _files: Dictionary = {}
 var _score_rows: Array[Dictionary] = []
 var _font := FONT_RENDERER.new()
-var _idle_hand: ImageTexture
-var _grab_hand: ImageTexture
+var _idle_hand: Texture2D = preload("res://assets/file_select/native/hand_idle.png")
+var _grab_hand: Texture2D = preload("res://assets/file_select/native/hand_grab.png")
 var _cursor_click := 0
 var _base_alpha := 0
 var _layout_size := Vector2.ZERO
@@ -50,8 +50,6 @@ var _transition_tile: Node3D
 var _sound_effect: AudioEffectStereoEnhance
 
 func _ready() -> void:
-	_idle_hand = ImageTexture.create_from_image(Image.load_from_file("res://assets/file_select/native/hand_idle.png"))
-	_grab_hand = ImageTexture.create_from_image(Image.load_from_file("res://assets/file_select/native/hand_grab.png"))
 	var settings := ConfigFile.new()
 	if settings.load("user://saves/menu_sound.cfg") == OK:
 		_sound_mode = clampi(settings.get_value("audio", "mode", 0), 0, 2)
@@ -86,7 +84,7 @@ func _ready() -> void:
 	add_child(layer)
 	_view = Control.new()
 	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	layer.add_child(_view)
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_view.draw.connect(_draw)

@@ -1,6 +1,9 @@
 extends Node3D
 
-@export var start_cap := LibSM64.MarioFlags.MARIO_NORMAL_CAP
+# Render96ex src/game/mario.c:1922 init_mario_from_save_file sets flags = 0:
+# castle courtyard starts capless (Bowser stole it). 0 = no cap; native
+# sm64_mario_set_starting_cap ignores capFlag == 0 (libsm64.c interact_cap).
+@export var start_cap := 0
 
 @onready var lib_sm_64_mario: LibSM64Mario = $LibSM64Mario
 
@@ -16,7 +19,9 @@ func _ready() -> void:
 	# original collision mesh, with its native surface properties, instead.
 	for node in $castleSCALEVERTEX.find_children("*", "MeshInstance3D", true, false):
 		node.remove_from_group("libsm64_static_surfaces")
-	$Mesh12.remove_from_group("libsm64_static_surfaces")
+	var extra_mesh := get_node_or_null("Mesh12")
+	if extra_mesh != null:
+		extra_mesh.remove_from_group("libsm64_static_surfaces")
 	var collision := preload("res://assets/castle_collision.gd").new()
 	collision.name = "CastleCollision"
 	$castleSCALEVERTEX.add_child(collision)

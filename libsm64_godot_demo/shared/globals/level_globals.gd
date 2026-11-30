@@ -37,6 +37,9 @@ extends Node
 	"SEQ_EVENT_CUTSCENE_ENDING",
 	"SEQ_MENU_FILE_SELECT",
 	"SEQ_EVENT_CUTSCENE_LAKITU",
+	"SEQ_PURPLE_COMET",
+	"SEQ_METAL_CAP_PURPLE_COMET",
+	"SEQ_WING_CAP_PURPLE_COMET",
 	"SEQ_COUNT"
 )
 var music: int = 3
@@ -48,11 +51,12 @@ const VANISH_CAP_DURATION := 20.0
 # mario.c triggers the fade at 60 cap ticks; sound_init.c uses 600 audio updates.
 const CAP_MUSIC_FADE_UPDATES := 600
 const SHELL_MUSIC_SEQUENCE := (4 << 8) | LibSM64.SEQ_EVENT_POWERUP | LibSM64.SEQ_VARIATION
-
 var _cap_timer: Timer
 var shell_riding_music_active := false
 var _starting_cap_music := -1
+var _last_cap_music_flag := 0
 var _cap_music_fading := false
+var _music_suspended_for_star := false
 
 
 func _ready() -> void:
@@ -64,37 +68,97 @@ func _ready() -> void:
 	add_child(_cap_timer)
 
 
+
+func purple_coin_mission_active() -> bool:
+	return get_parent().get_node_or_null("PurpleCoinMission") != null
+
+
+func play_metal_cap_music() -> void:
+	if no_music or shell_riding_music_active or _music_suspended_for_star:
+		return
+	_stop_comet_stream()
+	LibSM64.stop_background_music(LibSM64.SEQ_EVENT_POWERUP)
+	var sequence := LibSM64.SEQ_METAL_CAP_PURPLE_COMET if purple_coin_mission_active() else LibSM64.SEQ_EVENT_METAL_CAP
+	_starting_cap_music = sequence
+	_cap_music_fading = false
+	LibSM64.play_music(LibSM64.SEQ_PLAYER_LEVEL, (4 << 8) | sequence)
+
+
+func _stop_comet_stream() -> void:
+	var player := get_parent().get_node_or_null("purple_comet") as AudioStreamPlayer
+	if player != null:
+		player.stop()
+
+
+func _stop_native_background_music() -> void:
+	# Leave environment jingles alone when switching to the course stream.
+	var sequence := LibSM64.get_current_background_music()
+	while sequence != 0xFFFF:
+		LibSM64.stop_background_music(sequence)
+		var next := LibSM64.get_current_background_music()
+		if next == sequence:
+			break
+		sequence = next
+
+
+func suspend_music_for_star() -> void:
+	_music_suspended_for_star = true
+	if _starting_cap_music in [LibSM64.SEQ_WING_CAP_PURPLE_COMET, LibSM64.SEQ_METAL_CAP_PURPLE_COMET]:
+		LibSM64.stop_background_music(_starting_cap_music)
+		_starting_cap_music = -1
+	_stop_comet_stream()
+
+
+func note_cap_pickup(cap: LibSM64.MarioFlags) -> void:
+	if (cap & LibSM64.MARIO_SPECIAL_CAPS) != 0:
+		_last_cap_music_flag = cap & LibSM64.MARIO_SPECIAL_CAPS
+
+
 func play_musik(
-	start_cap: LibSM64.MarioFlags = LibSM64.MarioFlags.MARIO_NORMAL_CAP
+	start_cap: LibSM64.MarioFlags = LibSM64.MarioFlags.MARIO_NORMAL_CAP,
+	collected_cap: LibSM64.MarioFlags = LibSM64.MarioFlags.MARIO_NORMAL_CAP
 ) -> void:
 	if no_music or shell_riding_music_active:
 		return
 
+	_music_suspended_for_star = false
 	_cap_music_fading = false
+	if _starting_cap_music >= 0:
+		LibSM64.stop_background_music(_starting_cap_music)
 	_starting_cap_music = -1
 	_cap_timer.stop()
+	if (start_cap & LibSM64.MARIO_SPECIAL_CAPS) != 0:
+		_stop_comet_stream()
+	if (collected_cap & LibSM64.MARIO_SPECIAL_CAPS) != 0:
+		note_cap_pickup(collected_cap)
+	elif (_last_cap_music_flag & start_cap) == 0:
+		_last_cap_music_flag = 0
+		for cap in [LibSM64.MARIO_METAL_CAP, LibSM64.MARIO_WING_CAP, LibSM64.MARIO_VANISH_CAP]:
+			if (start_cap & cap) != 0:
+				_last_cap_music_flag = cap
+				break
 
-	if (start_cap & LibSM64.MarioFlags.MARIO_METAL_CAP) != 0:
-		_starting_cap_music = LibSM64.SEQ_EVENT_METAL_CAP
-		LibSM64.play_music(
-			LibSM64.SEQ_PLAYER_LEVEL,
-			LibSM64.SEQ_EVENT_METAL_CAP
-		)
+	if (_last_cap_music_flag & LibSM64.MARIO_METAL_CAP) != 0:
+		play_metal_cap_music()
 		_cap_timer.stop()
 
-	elif (start_cap & LibSM64.MarioFlags.MARIO_WING_CAP) != 0:
+	elif (_last_cap_music_flag & LibSM64.MARIO_WING_CAP) != 0:
+		if purple_coin_mission_active():
+			_starting_cap_music = LibSM64.SEQ_WING_CAP_PURPLE_COMET
+			LibSM64.play_music(LibSM64.SEQ_PLAYER_LEVEL, (4 << 8) | _starting_cap_music)
+		else:
+			_starting_cap_music = LibSM64.SEQ_EVENT_POWERUP
+			LibSM64.play_music(
+				LibSM64.SEQ_PLAYER_LEVEL,
+				(4 << 8) | LibSM64.SEQ_EVENT_POWERUP
+			)
+		_cap_timer.stop()
+
+	elif (_last_cap_music_flag & LibSM64.MARIO_VANISH_CAP) != 0:
 		_starting_cap_music = LibSM64.SEQ_EVENT_POWERUP
 		LibSM64.play_music(
 			LibSM64.SEQ_PLAYER_LEVEL,
-			LibSM64.SEQ_EVENT_POWERUP
-		)
-		_cap_timer.stop()
-
-	elif (start_cap & LibSM64.MarioFlags.MARIO_VANISH_CAP) != 0:
-		_starting_cap_music = LibSM64.SEQ_EVENT_POWERUP
-		LibSM64.play_music(
-			LibSM64.SEQ_PLAYER_LEVEL,
-			LibSM64.SEQ_EVENT_POWERUP
+			(4 << 8) | LibSM64.SEQ_EVENT_POWERUP
 		)
 		# Expiry follows Mario ticks, including pauses during dialogue.
 
@@ -105,6 +169,7 @@ func play_musik(
 func play_shell_riding_music() -> void:
 	if shell_riding_music_active:
 		return
+	_stop_comet_stream()
 	shell_riding_music_active = true
 	_starting_cap_music = -1
 	_cap_music_fading = false
@@ -115,24 +180,41 @@ func play_shell_riding_music() -> void:
 	# later fade/stop callbacks then have no queued cap music to act on.
 	LibSM64.stop_background_music(LibSM64.SEQ_EVENT_POWERUP)
 	LibSM64.stop_background_music(LibSM64.SEQ_EVENT_METAL_CAP)
+	LibSM64.stop_background_music(LibSM64.SEQ_METAL_CAP_PURPLE_COMET)
+	LibSM64.stop_background_music(LibSM64.SEQ_WING_CAP_PURPLE_COMET)
 	LibSM64.play_music(LibSM64.SEQ_PLAYER_LEVEL, SHELL_MUSIC_SEQUENCE)
 
 
-func stop_shell_riding_music() -> void:
+func stop_shell_riding_music(mario: LibSM64Mario = null) -> void:
 	if not shell_riding_music_active:
 		return
 	shell_riding_music_active = false
 	LibSM64.stop_background_music(SHELL_MUSIC_SEQUENCE)
-	play_level_music()
+	if _music_suspended_for_star:
+		return
+	if is_instance_valid(mario) and mario._cap_timer_ticks > 0 and (mario.flags & LibSM64.MARIO_SPECIAL_CAPS) != 0:
+		play_musik(mario.flags)
+		update_cap_music(mario._cap_timer_ticks, mario.flags)
+	else:
+		play_level_music()
 
 
 func play_level_music() -> void:
-	if no_music or shell_riding_music_active:
+	if no_music or shell_riding_music_active or _music_suspended_for_star:
 		return
 	_cap_timer.stop()
 	_starting_cap_music = -1
 	_cap_music_fading = false
+	# A Purple Coin mission replaces the usual course track. Bob-omb
+	# Battlefield resumes its own audio player on the next physics tick.
+	if purple_coin_mission_active():
+		if get_parent().get_node_or_null("purple_comet") is AudioStreamPlayer:
+			_stop_native_background_music()
+		else:
+			LibSM64.play_music(LibSM64.SEQ_PLAYER_LEVEL, LibSM64.SEQ_PURPLE_COMET)
+		return
 
+	LibSM64.stop_background_music(LibSM64.SEQ_PURPLE_COMET)
 	var sequences: Array[int] = [
 		LibSM64.SEQ_SOUND_PLAYER,
 		LibSM64.SEQ_EVENT_CUTSCENE_COLLECT_STAR,
@@ -168,7 +250,10 @@ func play_level_music() -> void:
 		LibSM64.SEQ_EVENT_CUTSCENE_VICTORY,
 		LibSM64.SEQ_EVENT_CUTSCENE_ENDING,
 		LibSM64.SEQ_MENU_FILE_SELECT,
-		LibSM64.SEQ_EVENT_CUTSCENE_LAKITU
+		LibSM64.SEQ_EVENT_CUTSCENE_LAKITU,
+		LibSM64.SEQ_PURPLE_COMET,
+		LibSM64.SEQ_METAL_CAP_PURPLE_COMET,
+		LibSM64.SEQ_WING_CAP_PURPLE_COMET
 	]
 
 	var selected_music_index: int = clampi(music_index, 0, sequences.size() - 1)
@@ -181,7 +266,7 @@ func play_level_music() -> void:
 
 
 func update_cap_music(remaining_ticks: int, cap_flags: int) -> void:
-	if no_music or shell_riding_music_active:
+	if no_music or shell_riding_music_active or _music_suspended_for_star:
 		return
 	if remaining_ticks <= 0 or (cap_flags & LibSM64.MARIO_SPECIAL_CAPS) == 0:
 		_cap_music_fading = false
@@ -189,11 +274,21 @@ func update_cap_music(remaining_ticks: int, cap_flags: int) -> void:
 			LibSM64.stop_background_music(_starting_cap_music)
 			play_level_music()
 		return
+	if (_last_cap_music_flag & cap_flags) == 0:
+		play_musik(cap_flags as LibSM64.MarioFlags)
+	if _last_cap_music_flag == LibSM64.MARIO_WING_CAP and purple_coin_mission_active():
+		if _starting_cap_music != LibSM64.SEQ_WING_CAP_PURPLE_COMET:
+			play_musik(cap_flags as LibSM64.MarioFlags)
 	if remaining_ticks > 60:
 		_cap_music_fading = false
 		return
 	var sequence := LibSM64.get_current_background_music() & 0xFF
-	if sequence not in [LibSM64.SEQ_EVENT_POWERUP, LibSM64.SEQ_EVENT_METAL_CAP]:
+	if sequence not in [
+		LibSM64.SEQ_EVENT_POWERUP,
+		LibSM64.SEQ_EVENT_METAL_CAP,
+		LibSM64.SEQ_METAL_CAP_PURPLE_COMET,
+		LibSM64.SEQ_WING_CAP_PURPLE_COMET
+	]:
 		return
 	if not _cap_music_fading:
 		# The wrapper divides by tick_delta_time before calling the audio API.

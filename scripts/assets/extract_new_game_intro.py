@@ -15,7 +15,11 @@ def export(actor,geo_name, animated=True):
  for name,body in re.findall(r'(?:static\s+)?const\s+Vtx\s+(\w+)\[\]\s*=\s*\{(.*?)\n\};',text,re.S):
   arrays[name]=[nums(line) for line in body.splitlines() if '{{{' in line]
  for name,path in re.findall(r'(\w+)\[\]\s*=\s*\{\s*SOURCE_TEXTURE\("([^"]+)"\)',text):
-  path=path.replace('.inc.c','.png'); im=Image.open(src/path).convert('RGBA'); target=Path(path).name;im.save(out/target);textures[name]=[target,*im.size]
+  path=path.replace('.inc.c','.png'); im=Image.open(src/path).convert('RGBA'); target=Path(path).name
+  if actor=='warp_pipe':
+   intensity=Image.frombytes('L',im.size,bytes(max(px[0],px[1],px[2]) for px in im.getdata()))
+   im=Image.merge('LA',(intensity,im.getchannel('A')));target=Path(path).stem+'.ia16.png'
+  im.save(out/target);textures[name]=[target,*im.size]
  for name,args in re.findall(r'Lights1\s+(\w+)\s*=\s*gdSPDefLights1\((.*?)\)',text,re.S): lights[name]={'ambient':nums(args)[:3],'diffuse':nums(args)[3:6],'direction':nums(args)[6:9]}
  for name,body in re.findall(r'(?:static\s+)?const\s+Gfx\s+(\w+)\[\]\s*=\s*\{(.*?)\n\};',text,re.S): lists[name]=body
  def dl(name):

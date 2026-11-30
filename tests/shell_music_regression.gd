@@ -98,11 +98,37 @@ func _run() -> void:
 		actor._update_riding_state()
 		Input.action_release(mario.mario_inputs_button_z)
 		check(actor._shell_consumed and not music.shell_riding_music_active, "Z dismount consumes shell and relinquishes music")
-		check(LibSM64.get_current_background_music() == LibSM64.SEQ_LEVEL_GRASS, "Z dismount restores level music without resuming the cap track")
+		check((LibSM64.get_current_background_music() & 0xFF) == cap_track, "Z dismount restores the active cap theme (cap %d)" % cap)
 		await get_tree().process_frame
 		for frame in 150:
-			native_tick()
+			pose = native_tick()
+			music.update_cap_music(0 if (int(pose.flags) & cap) == 0 else 90, pose.flags)
 		check(LibSM64.get_current_background_music() == LibSM64.SEQ_LEVEL_GRASS, "later cap expiry does not restart music after dismount")
+	var purple_mission := Node.new()
+	purple_mission.name = "PurpleCoinMission"
+	add_child(purple_mission)
+	mario.interact_cap(LibSM64.MARIO_WING_CAP, 3.0)
+	check((LibSM64.get_current_background_music() & 255) == LibSM64.SEQ_WING_CAP_PURPLE_COMET, "Purple Coin Wing Cap pickup starts its native theme immediately")
+	native_tick()
+	var wing_shell := shell()
+	check((LibSM64.get_current_background_music() & 255) == (LevelGlobals.SHELL_MUSIC_SEQUENCE & 255), "shell ride replaces Wing Cap music")
+	wing_shell._consume_ridden_shell()
+	check((LibSM64.get_current_background_music() & 255) == LibSM64.SEQ_WING_CAP_PURPLE_COMET, "dismount with Wing Cap restores its theme")
+	music.update_cap_music(0, LibSM64.MARIO_NORMAL_CAP)
+	purple_mission.free()
+	await get_tree().process_frame
+	mario.flags = LibSM64.MARIO_NORMAL_CAP | LibSM64.MARIO_CAP_ON_HEAD
+	mario._cap_timer_ticks = 0
+	var comet_player := AudioStreamPlayer.new()
+	comet_player.name = "purple_comet"
+	comet_player.stream = AudioStreamGenerator.new()
+	add_child(comet_player)
+	comet_player.play()
+	check(comet_player.playing, "Purple Coin audio player starts")
+	var comet_shell := shell()
+	check(not comet_player.playing, "mounting a shell stops Purple Coin audio immediately")
+	comet_shell._consume_ridden_shell()
+	comet_player.free()
 	var bonk_shell := shell()
 	mario.action = LibSM64.ACT_SOFT_BONK
 	bonk_shell._update_riding_state()

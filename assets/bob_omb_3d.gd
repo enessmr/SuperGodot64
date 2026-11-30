@@ -517,6 +517,10 @@ func _check_mario_interaction() -> void:
 	var mario_feet: Vector3 = mario._mario_interpolator.mario_state_current.position + mario.collision_position_offset
 	var offset := mario_feet - global_position
 	var radius := (65.0 + 37.0) / LibSM64.scale_factor
+	if mario.spin_attack_reaches(global_position + Vector3.UP * 0.5, 0.65):
+		if mario.claim_spin_hit(self):
+			kick(mario.face_angle)
+		return
 	if Vector2(offset.x, offset.z).length() >= radius or offset.y < -160.0 / LibSM64.scale_factor or offset.y > 113.0 / LibSM64.scale_factor:
 		return
 	var action := int(mario.action)

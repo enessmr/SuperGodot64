@@ -54,6 +54,7 @@ func _run() -> void:
 	add_child(bridge)
 	bridge.configure(mario, Transform3D.IDENTITY)
 	bridge.set_process(false)
+	check(bridge.physics_interpolation_mode == Node.PHYSICS_INTERPOLATION_MODE_OFF and rig.physics_interpolation_mode == Node.PHYSICS_INTERPOLATION_MODE_OFF, "manual bridge and camera interpolation do not receive a second Godot pass")
 	bridge.set_physics_process(false)
 	CustomGlobals.new_game_intro = true
 	check(not bridge.can_trigger(), "bridge cannot interrupt Peach's intro")
@@ -66,7 +67,16 @@ func _run() -> void:
 	mario.action = LibSM64.ACT_IDLE
 	check(bridge.can_trigger(), "grounded Mario on the bridge can trigger automatically")
 	bridge.tick()
-	check(bridge.state == BRIDGE.State.LOOK_UP and mario.play_mode == LibSM64Mario.PlayMode.PAUSED and rig._locked, "bridge interrupts Mario and owns the camera")
+	check(bridge.state == BRIDGE.State.LOOK_UP and mario.play_mode == LibSM64Mario.PlayMode.DIALOG and rig._locked, "bridge locks Mario for dialog and owns the camera")
+	check(mario.action == LibSM64.ACT_WAITING_FOR_DIALOG and mario.dialog_look_up, "Mario starts the look-up pose before Lakitu arrives")
+	var held_position := mario.global_position
+	var initial_focus: Vector3 = bridge._focus
+	bridge.tick()
+	check(bridge._focus.distance_to(initial_focus) > 0.01, "look-up phase starts moving the camera focus before Lakitu appears")
+	for i in BRIDGE.LOOK_UP_TICKS - 1:
+		bridge.tick()
+	check(bridge.state == BRIDGE.State.APPROACH and bridge._focus.distance_to(mario.global_position + Vector3.UP * 6.0) < 0.001, "camera finishes looking up as Lakitu appears")
+	check(mario.action == LibSM64.ACT_WAITING_FOR_DIALOG and mario.global_position.distance_to(held_position) < 0.001, "Mario looks up without moving before the bridge dialog")
 	var arrival_ticks := 0
 	for i in 1500:
 		bridge.tick()
@@ -88,6 +98,14 @@ func _run() -> void:
 	check(bridge.actor.global_position.distance_to((previous.actor as Transform3D).origin.lerp(current.actor.origin, 0.5)) < 0.0001, "Lakitu interpolates between native-rate samples")
 	var dialog = bridge.dialog
 	dialog.set_process(false)
+	var handoff_position: Vector3 = bridge.actor.global_position
+	for i in 24:
+		bridge.tick()
+	check(bridge.actor.global_position.distance_to(handoff_position) < 0.001, "Lakitu holds his fly-in position when dialog opens")
+	var toward_lakitu := bridge.actor.global_position - mario.global_position
+	toward_lakitu.y = 0.0
+	var mario_forward := -Basis(Vector3.UP, mario.face_angle).x
+	check(mario_forward.dot(toward_lakitu.normalized()) > 0.95, "Mario faces Lakitu during the bridge dialog")
 	for i in 600:
 		dialog._confirm = true
 		dialog._tick()
@@ -98,6 +116,7 @@ func _run() -> void:
 	for i in 15:
 		bridge.tick()
 	check(mario.play_mode == LibSM64Mario.PlayMode.NORMAL and not rig._locked, "camera returns smoothly and Mario regains control")
+	check(not mario.dialog_look_up, "bridge cutscene restores Mario's normal head pose")
 	check((rig._current_view.position as Vector3).distance_to(bridge._saved_eye) < 0.0001, "camera history preserves the returned view")
 	check(not SaveManager.file_exists("d"), "bridge encounter does not create a save file")
 	for i in 300:

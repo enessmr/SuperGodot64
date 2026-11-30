@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bcww7b2li6njs" path="res://libsm64_godot_demo/demo_scenes/bob_omb_battlefield/WCBox.gd" id="3_ivhab"]
 [ext_resource type="Texture2D" uid="uid://iciud4yc2j0n" path="res://assets/Backgrounds/selected_sprites_10/sprite-1-1.png" id="4_nqi6m"]
 [ext_resource type="Script" uid="uid://b4n6vr1utqly6" path="res://addons/libsm64_godot/libsm64_mario/libsm64_mario.gd" id="5_03wp6"]
+[ext_resource type="Compositor" uid="uid://cdlk5yvk54v8g" path="res://assets/mobile_screen_space/mobile_screen_space.tres" id="5_kl81j"]
 [ext_resource type="Texture2D" uid="uid://dwqqxrof1by6x" path="res://assets/sprite-7-4.png" id="6_4ggh5"]
 [ext_resource type="PackedScene" uid="uid://yt8kbrfd41gi" path="res://libsm64_godot_demo/shared/camera_rig/camera_rig.tscn" id="7_uuf7v"]
 [ext_resource type="Script" uid="uid://bcya1lu4scue6" path="res://libsm64_godot_demo/workaround.gd" id="8_yqm7g"]
@@ -28,27 +29,25 @@
 [ext_resource type="PackedScene" uid="uid://cdu0w7ct7p533" path="res://models/moat_grates.tscn" id="26_edl7e"]
 [ext_resource type="PackedScene" uid="uid://108b5nogkxbj" path="res://models/cannon_grate.tscn" id="27_edl7e"]
 [ext_resource type="Script" uid="uid://dw1eldpluvr31" path="res://libsm64_godot_demo/shared/globals/level_globals.gd" id="37_fedet"]
+[ext_resource type="Script" uid="uid://cwgpt8rqyup46" path="res://assets/mobile_screen_space/roughness_capture.gd" id="ssx_capture"]
 
-[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_qo70i"]
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_glrxw"]
 panorama = ExtResource("4_nqi6m")
+energy_multiplier = 1.2
 
-[sub_resource type="Sky" id="Sky_fjdmo"]
-sky_material = SubResource("PanoramaSkyMaterial_qo70i")
+[sub_resource type="Sky" id="Sky_0im2b"]
+sky_material = SubResource("PanoramaSkyMaterial_glrxw")
+process_mode = 3
 
-[sub_resource type="Environment" id="Environment_wxohf"]
+[sub_resource type="Environment" id="Environment_u1q13"]
 background_mode = 2
-sky = SubResource("Sky_fjdmo")
+background_intensity = 1.0
+sky = SubResource("Sky_0im2b")
+ambient_light_source = 3
+reflected_light_source = 2
 tonemap_mode = 2
-tonemap_exposure = 0.78
-ssr_enabled = true
-ssao_enabled = true
-ssil_enabled = true
+tonemap_white = 3.25
 glow_enabled = true
-fog_mode = 1
-fog_light_energy = 0.62
-fog_density = 0.7209
-fog_sky_affect = 0.0
-fog_depth_curve = 41.423645
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_3yayu"]
 emission_shape = 1
@@ -70,17 +69,14 @@ height = 1.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_84846"]
 resource_name = "f3dlite_material.011"
-transparency = 4
 albedo_texture = ExtResource("19_o0pxt")
-roughness = 0.5
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4lhc1"]
 resource_name = "f3dlite_material.012"
-transparency = 4
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("20_0mg8a")
-roughness = 0.5
+roughness = 0.56
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ofmd5"]
@@ -249,22 +245,28 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_c33au")
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_ubht0"]
+size = Vector3(153.62396, 17.426392, 153.56131)
+
 [node name="Peach\'s Castle Grounds" type="Node3D" unique_id=394103755]
 script = ExtResource("1_i7ph2")
 
 [node name="WCBox3D" type="MeshInstance3D" parent="." unique_id=1986788146 node_paths=PackedStringArray("meshwc") groups=["libsm64_static_objects"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.64058876, 22.920351, -35.94684)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.966, 21.895, -34.857)
 mesh = ExtResource("2_vd4n6")
 script = ExtResource("3_ivhab")
 meshwc = NodePath(".")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1440695222]
 transform = Transform3D(1.0000001, 0, 0, 0, 0.5, 0.86602545, 0, -0.86602557, 0.49999997, 0, 0, 0)
+light_intensity_lux = 5.0
 shadow_enabled = true
 sky_mode = 1
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=686835774]
-environment = SubResource("Environment_wxohf")
+environment = SubResource("Environment_u1q13")
+compositor = ExtResource("5_kl81j")
+script = ExtResource("ssx_capture")
 
 [node name="BattlefieldMesh" type="MeshInstance3D" parent="." unique_id=987904975]
 unique_name_in_owner = true
@@ -362,13 +364,13 @@ offset_bottom = 136.0
 
 [node name="HUD" parent="Interface" unique_id=723167950 instance=ExtResource("11_pulmn")]
 unique_name_in_owner = true
+show_coin_counter = false
 
 [node name="RomPickerDialog" parent="Interface" unique_id=2031306569 instance=ExtResource("12_tx7pf")]
 unique_name_in_owner = true
 oversampling_override = 1.0
 position = Vector2i(0, 36)
 size = Vector2i(515, 180)
-visible = false
 always_on_top = true
 mode_overrides_title = true
 
@@ -492,7 +494,7 @@ script = ExtResource("37_fedet")
 no_music = true
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=103853270 groups=["libsm64_surface_objects"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.855957, -18.65, 1.1669208)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.855957, -19.334846, 1.1669208)
 mesh = SubResource("BoxMesh_jov5m")
 script = ExtResource("20_x1kpf")
 WARP_NODE_B = ExtResource("21_c33au")
@@ -508,14 +510,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.040195, -28.881992, -36.7
 mesh = SubResource("BoxMesh_bpq0s")
 
 [node name="Node3D" parent="." unique_id=1414896338 instance=ExtResource("21_kl2pj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77071714, -4.8932304, -9.681407)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.83112943, -4.8397365, -9.681407)
 full_game_required = false
 destination_scene = "uid://brlfx5hwbggvr"
+arrival_side = 1
 
 [node name="Node3D2" parent="." unique_id=1054641365 instance=ExtResource("21_kl2pj")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.77071714, -4.8932304, -9.691443)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.82522154, -4.8397365, -9.695191)
 full_game_required = false
 destination_scene = "uid://brlfx5hwbggvr"
+arrival_side = -1
 
 [node name="MeshInstance3D2" type="CSGBox3D" parent="." unique_id=1275047006]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.61409, 2.5715027, -23.274693)
@@ -535,8 +539,7 @@ visible = false
 mesh = SubResource("ArrayMesh_x1kpf")
 
 [node name="yoshi_egg" parent="." unique_id=2119096712 instance=ExtResource("23_wmw5l")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.580475, -6.5761843, -16.697245)
-visible = false
+transform = Transform3D(-0.07999386, 0, -0.69541425, 0, 0.7, 0, 0.69541425, 0, -0.07999386, -50.580475, -7.5015345, -16.697245)
 
 [node name="Objects" type="Node3D" parent="." unique_id=1195591119]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, -21.459988, 0)
@@ -827,10 +830,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, -31.55, -8.03)
 transform = Transform3D(-1, -8.742278e-08, 0, 8.742278e-08, -1, 0, 0, 0, 1, 0.77, -31.55, -8.03)
 
 [node name="Node3D4" parent="." unique_id=2016479317 instance=ExtResource("21_kl2pj")]
-transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 34.265335, -18.035213, -8.123687)
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 34.354446, -18.035213, -8.148485)
 castle_door = false
 metal_door = true
 destination_scene = "uid://brlfx5hwbggvr"
+arrival_side = 1
 
 [node name="VCUTMDeath" type="Marker3D" parent="." unique_id=773931475]
 transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -33.79, -5, -20.25)
@@ -846,7 +850,7 @@ transform = Transform3D(0.018, 0, 0, 0, 0.01, 0, 0, 0, 0.01, 0.70749474, -11.262
 mesh = SubResource("ArrayMesh_edl7e")
 
 [node name="MoatGrates" parent="." unique_id=842450271 instance=ExtResource("26_edl7e")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5954895, -12.537934, 21.479237)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.90899277, -12.537934, 21.479237)
 
 [node name="CannonGrate" parent="." unique_id=37982176 instance=ExtResource("27_edl7e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6274166, -12.878796, 21.373274)
@@ -856,6 +860,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8358469, -12.865334, 21.603
 
 [node name="Marker3D" type="Marker3D" parent="." unique_id=773365488]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -11.830746, -10.412609, 69.338745)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=2128463553 groups=["water_group"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66776276, -12.870232, 21.403645)
+collision_layer = 16
+collision_mask = 16
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=2069504738 groups=["water_group"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.903778, -9.497074, 4.7656403)
+shape = SubResource("BoxShape3D_ubht0")
+debug_color = Color(0, 0.6, 0.69803923, 1)
+
+[node name="0x89_[!]_Box" type="Node3D" parent="." unique_id=1991391752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.966, 21.895, -34.857)
 
 [connection signal="tree_exiting" from="." to="." method="_on_tree_exiting"]
 [connection signal="pressed" from="Interface/CanvasLayer/PauseMenuPanel/Panel/Button" to="Interface/CanvasLayer" method="_on_button_pressed"]

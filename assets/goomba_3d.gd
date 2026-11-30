@@ -6,7 +6,7 @@ const History = preload("res://assets/sm64_visual_interpolator.gd")
 signal defeated
 signal blink_changed(closed: bool)
 enum Size { REGULAR, HUGE, TINY }
-enum State { WALK = 0, ATTACKED_MARIO = 1, JUMP = 2, KNOCKBACK = 100, SQUISHED = 102 }
+enum State { WALK = 0, ATTACKED_MARIO = 1, JUMP = 2, STUNNED = 3, KNOCKBACK = 100, SQUISHED = 102 }
 enum Attack { PUNCH, KICK, STOMP, GROUND_POUND, FAST, FROM_BELOW }
 const STEP := 1.0 / 30.0
 const ANGLE_UNIT := TAU / 65536.0
@@ -16,6 +16,8 @@ const WORLD_MASK: int = 1 | LibSM64SurfaceHandlerBase.OBJECT_COLLISION_LAYER
 const SCALES := [1.5, 3.5, 0.5]
 const DRAW_DISTANCES := [4000.0, 4000.0, 1500.0]
 const DAMAGES := [1, 2, 0]
+const HUGE_SPIN_STUN_TICKS := 90
+const STUN_FINISH_SPEED := 2.0
 @export var goomba_size: Size = Size.REGULAR
 @export var interpolate := true
 @export var coin_scene: PackedScene = preload("res://assets/coin.tscn")
@@ -45,6 +47,7 @@ var _marked_dead := false
 var _finished := false
 var _blue_reward := false
 var _knockback_vertical := false
+var _normal_model_scale := Vector3.ONE
 var _accumulator := 0.0
 var _floor_initialized: bool = false
 var _previous_pose := Transform3D.IDENTITY
@@ -69,6 +72,7 @@ func _ready() -> void:
 	# Imported geometry is in metres; geo.inc.c adds a 0.25 scale. The
 	# existing model has an authored 0.2 armature scale, so compensate here.
 	model.scale *= size_scale * 0.25 / 0.2
+	_normal_model_scale = model.scale
 	model.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	move_yaw = global_rotation.y
 	target_yaw = move_yaw
@@ -200,6 +204,11 @@ func _step() -> void:
 					state = State.WALK
 				else:
 					move_yaw = rotate_toward(move_yaw, target_yaw, 0x800 * ANGLE_UNIT)
+			State.STUNNED:
+				forward_speed = 0.0
+				if _state_timer >= HUGE_SPIN_STUN_TICKS:
+					model.scale = _normal_model_scale
+					state = State.WALK
 		_check_mario_interaction()
 		_check_object_attacks()
 	if _finished:
@@ -317,7 +326,23 @@ func _check_mario_interaction() -> void:
 	var offset := _mario_position() - global_position
 	var radius := (72.0 * size_scale + 37.0) / LibSM64.scale_factor
 	var top := 50.0 * size_scale / LibSM64.scale_factor
+	if mario.spin_attack_reaches(global_position + Vector3.UP * (0.25 * size_scale), 0.42 * size_scale):
+		if mario.claim_spin_hit(self):
+			if goomba_size == Size.HUGE:
+				_stun_from_spin()
+			else:
+				receive_attack(Attack.PUNCH)
+		return
 	if Vector2(offset.x, offset.z).length() >= radius or offset.y < -1.6 or offset.y > top:
+		return
+	if state == State.STUNNED:
+		if mario.is_spin_punch_active():
+			return
+		var horizontal_speed := Vector2(mario.velocity.x, mario.velocity.z).length()
+		var finish_radius := (40.0 * size_scale + 37.0) / LibSM64.scale_factor
+		if Vector2(offset.x, offset.z).length() < finish_radius and horizontal_speed >= STUN_FINISH_SPEED \
+				and (int(mario.action) & LibSM64.ACT_FLAG_AIR) == 0 and mario.kick_stunned_enemy(global_position):
+			receive_attack(Attack.STOMP)
 		return
 	var action := int(mario.action)
 	var flags := int(mario.flags)
@@ -327,7 +352,7 @@ func _check_mario_interaction() -> void:
 	if (flags & LibSM64.MARIO_METAL_CAP) != 0:
 		receive_attack(Attack.FAST)
 		return
-	if descending and action in [LibSM64.ACT_GROUND_POUND, LibSM64.ACT_TWIRLING]:
+	if descending and action == LibSM64.ACT_GROUND_POUND:
 		receive_attack(Attack.GROUND_POUND)
 		return
 	if (action & LibSM64.ACT_FLAG_AIR) != 0 and descending and offset.y > 0.0:
@@ -359,12 +384,14 @@ func _check_mario_interaction() -> void:
 func receive_attack(attack: Attack) -> void:
 	if state >= 100 or _finished:
 		return
+	if state == State.STUNNED and attack not in [Attack.STOMP, Attack.GROUND_POUND]:
+		return
+	if goomba_size == Size.HUGE and attack not in [Attack.STOMP, Attack.GROUND_POUND]:
+		state = State.ATTACKED_MARIO
+		_state_timer = 0
+		return
 	_mark_dead()
 	_state_timer = 0
-	if goomba_size == Size.HUGE and attack not in [Attack.STOMP, Attack.GROUND_POUND]:
-		# The decomp marks spawner death flags even on a surviving huge weak hit.
-		state = State.ATTACKED_MARIO
-		return
 	if attack in [Attack.STOMP, Attack.GROUND_POUND]:
 		state = State.SQUISHED
 		_blue_reward = goomba_size == Size.HUGE and attack == Attack.GROUND_POUND
@@ -376,6 +403,15 @@ func receive_attack(attack: Attack) -> void:
 		vertical_speed = 50.0 if _knockback_vertical else 30.0
 		move_yaw = _yaw_to(_mario_position()) + PI if is_instance_valid(mario) else move_yaw
 		grounded = false
+
+func _stun_from_spin() -> void:
+	if state == State.STUNNED:
+		return
+	state = State.STUNNED
+	_state_timer = 0
+	forward_speed = 0.0
+	model.scale = Vector3(_normal_model_scale.x * 1.1, _normal_model_scale.y * 0.7, _normal_model_scale.z * 1.1)
+	_sound(LibSM64.SOUND_OBJ_GOOMBA_ALERT)
 
 func receive_object_attack() -> void:
 	receive_attack(Attack.FAST)

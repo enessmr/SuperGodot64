@@ -117,7 +117,7 @@ shadow_mesh = SubResource("ArrayMesh_ya6u3")
 
 [node name="castle_courtyard_course" unique_id=552120453 instance=ExtResource("1_hugv4")]
 
-[node name="Mesh15" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node11_list" parent_id_path=PackedInt32Array(2046425063) index="0" unique_id=663694421 groups=["libsm64_static_surfaces"]]
+[node name="Mesh15" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node11_list" parent_id_path=PackedInt32Array(2046425063) index="0" unique_id=663694421]
 mesh = SubResource("ArrayMesh_ndp1p")
 
 [node name="Mesh0" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_display/Node7_display" parent_id_path=PackedInt32Array(639884810) index="0" unique_id=2069002657 groups=["libsm64_static_surfaces"]]

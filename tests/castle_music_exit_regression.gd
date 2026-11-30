@@ -32,7 +32,9 @@ func _run() -> void:
 	check(pump_audio(90) < 0.000001, "level and environment music become silent")
 	LibSM64.stop_background_music(LibSM64.SEQ_EVENT_POWERUP | LibSM64.SEQ_VARIATION)
 	check(LibSM64.get_current_background_music() == 0xFFFF, "stopping old cap music cannot resume a queued track")
+	LibSM64.play_music(LibSM64.SEQ_PLAYER_LEVEL, LibSM64.SEQ_EVENT_POWERUP)
 	LibSM64Global.terminate()
+	check(LibSM64.get_current_background_music() == 0xFFFF, "global termination clears music even when the scene has no music cleanup")
 	for path in ["res://assets/peachcastle.tscn", "res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Courtyard/Peach's Castle Courtyard/castle_courtyard.tscn"]:
 		var scene := (load(path) as PackedScene).instantiate()
 		add_child(scene)

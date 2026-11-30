@@ -1,0 +1,22 @@
+[gd_resource type="Compositor" format=3 uid="uid://cdlk5yvk54v8g"]
+
+[ext_resource type="Script" uid="uid://o3q0yuk35s17" path="res://assets/mobile_screen_space/mobile_screen_space.gd" id="1_83cfe"]
+
+[sub_resource type="CompositorEffect" id="CompositorEffect_w6e8f"]
+resource_local_to_scene = false
+resource_name = ""
+enabled = true
+effect_callback_type = 3
+access_resolved_color = true
+access_resolved_depth = true
+needs_motion_vectors = false
+needs_normal_roughness = false
+script = ExtResource("1_83cfe")
+ssao_strength = 1.0
+ssao_bias = 0.09
+ssil_enabled = true
+ssr_enabled = true
+mobile_only = false
+
+[resource]
+compositor_effects = Array[CompositorEffect]([SubResource("CompositorEffect_w6e8f")])

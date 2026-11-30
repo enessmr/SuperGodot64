@@ -10,13 +10,17 @@ energy_multiplier = 0.1
 
 [sub_resource type="Sky" id="Sky_d3o6b"]
 sky_material = SubResource("PanoramaSkyMaterial_ojve3")
+process_mode = 3
 
 [sub_resource type="Environment" id="Environment_title"]
 background_mode = 3
+background_energy_multiplier = 1.2
+background_intensity = 1.7
 sky = SubResource("Sky_d3o6b")
 ambient_light_source = 3
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_sky_contribution = 0.21
+ambient_light_energy = 1.7
 reflected_light_source = 2
 
 [node name="TitleScreen" type="Node3D" unique_id=476216846]
@@ -37,4 +41,4 @@ environment = SubResource("Environment_title")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1954652294]
 transform = Transform3D(0.90630776, 0.1786062, -0.38302222, 0, 0.90630776, 0.42261827, 0.42261827, -0.38302222, 0.8213937, 0, 0, 0)
-light_energy = 1.1
+light_intensity_lux = 1.3

@@ -10,6 +10,7 @@ var top: MeshInstance3D
 var visual: Node3D
 var height_scale := 0.5
 var handler: LibSM64SurfaceObjectsHandler
+var _dialog_pending := false
 
 func _ready() -> void:
 	super._ready()
@@ -85,15 +86,19 @@ func _tick() -> void:
 			_update_scale()
 		else:
 			state = 3
-			if show_dialog:
-				var dialog := preload("res://assets/sm64_dialog.gd").new()
-				add_child(dialog)
-				dialog.response_chosen.connect(func(response: int):
-					if response == 1:
-						SaveManager.commit_pending_save()
-				)
-				dialog.show_dialog(mario, 10 + kind, {"response": true})
+			_dialog_pending = show_dialog
 		timer += 1
+	elif state == 3 and _dialog_pending and preload("res://assets/sm64_dialog.gd").mario_ready_to_speak(mario):
+		var dialog := preload("res://assets/sm64_dialog.gd").new()
+		add_child(dialog)
+		if dialog.show_dialog(mario, 10 + kind, {"response": true}):
+			_dialog_pending = false
+			dialog.response_chosen.connect(func(response: int):
+				if response == 1:
+					SaveManager.commit_pending_save()
+			)
+		else:
+			dialog.queue_free()
 
 func _update_scale() -> void:
 	visual.scale.y = height_scale

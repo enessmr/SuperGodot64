@@ -62,6 +62,16 @@ func _run() -> void:
 	var mario := Node3D.new()
 	get_tree().root.add_child(mario)
 	painting.mario = mario
+	var action_mario := LibSM64Mario.new()
+	painting.mario = action_mario
+	check(painting._can_enter_painting(), "tangible Mario can enter a painting")
+	action_mario._action = LibSM64.ACT_EXIT_AIRBORNE
+	check(not painting._can_enter_painting(), "star ejection cannot re-enter a painting")
+	action_mario._action = LibSM64.ACT_IDLE
+	CustomGlobals._exit_in_progress = true
+	check(not painting._can_enter_painting(), "painting entry is locked during course exit")
+	CustomGlobals._exit_in_progress = false
+	painting.mario = mario
 	mario.position = Vector3(3, 1, 0.5)
 	painting._process(0.0)
 	check(painting.state == painting.PaintingState.RIPPLE and is_equal_approx(painting.curr_ripple_mag, 0.2), "Approaching starts passive ripple rather than entry ripple")
@@ -84,8 +94,9 @@ func _run() -> void:
 	check(painting._body_enters_painting(Vector3(3, 2, -1), Vector3(3, 2, 1), true), "Fast crossing cannot skip the front trigger")
 	check(painting._body_enters_painting(Vector3(3, 2, 0.3), Vector3(3, 2, 0.5), true), "Mario body contacts before feet reach the plane")
 	check(not painting._body_enters_painting(Vector3(3, 2, 0.3), Vector3(3, 2, 0.2), true), "Moving away does not enter")
-	check(not painting._body_enters_painting(Vector3(3, 2, 0.1), Vector3(3, 2, -1), true), "Back-to-front crossing does not enter")
-	check(not painting._body_enters_painting(Vector3(3, 2, -0.1), Vector3.ZERO, false), "Initial backside overlap does not enter")
+	check(painting._body_enters_painting(Vector3(3, 2, 0.1), Vector3(3, 2, -1), true), "Back-to-front crossing enters")
+	check(painting._body_enters_painting(Vector3(3, 2, -0.1), Vector3.ZERO, false), "Initial backside overlap enters")
+	check(not painting._body_enters_painting(Vector3(3, 2, -0.3), Vector3(3, 2, -0.2), true), "Moving away from backside does not enter")
 	check(not painting._body_enters_painting(Vector3(3, 2, 0.3), Vector3(3, 2, 0.3), true), "Stationary nearby Mario does not enter repeatedly")
 	check(not painting._body_enters_painting(Vector3(-0.1, 2, -1), Vector3(-0.1, 2, 1), true), "Left frame outside is not a hit")
 	check(not painting._body_enters_painting(Vector3(6.24, 2, -1), Vector3(6.24, 2, 1), true), "Right frame outside is not a hit")
@@ -103,7 +114,7 @@ func _run() -> void:
 	painting.reset_painting()
 	mario.position = Vector3(3, 1, -0.5)
 	painting._process(0.0)
-	check(not painting.is_inside and not painting.is_in_entry_zone, "Painting backside does not trigger ripple or entry")
+	check(painting.is_inside and painting.is_in_entry_zone, "Painting backside triggers entry")
 	for i in range(4):
 		var packed: PackedScene = load("res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/painting_%d.tscn" % i)
 		var scene := packed.instantiate()
@@ -118,5 +129,6 @@ func _run() -> void:
 		scene.free()
 	painting.free()
 	mario.free()
+	action_mario.free()
 	print("Painting regression: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)

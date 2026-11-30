@@ -242,9 +242,14 @@ func _tick() -> void:
 			global_position += return_velocity
 			if return_velocity.y < 0 and global_position.y <= home.y:
 				global_position = home
-				state = 2
+				state = 9
 				return_started = false
-				dialog(128, func(): timer = 0)
+		9:
+			animation = 7
+			if home.y - mario_position().y > 12.0:
+				state = 0
+			elif distance < 5.0 and absf(toward.y) < 1.0:
+				dialog(128, func(): state = 2; timer = 0)
 		6:
 			animation = 2 if timer < 4 * int(actor.data.animations[2].frames) else 10
 			if timer > 4 * int(actor.data.animations[2].frames) + int(actor.data.animations[10].frames):

@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ci3xnqvckckdj"]
+
+[ext_resource type="Shader" uid="uid://bvt3cdg2iwgvf" path="res://assets/title_screen/uv_extend_y.gdshader" id="1_it0j6"]
+[ext_resource type="Texture2D" uid="uid://diib4vt8vnvos" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Exterior/Peach's Castle Exterior/tex_9002000.png" id="2_io6fk"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_it0j6")
+shader_parameter/mountain_texture = ExtResource("2_io6fk")

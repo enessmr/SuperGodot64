@@ -1,0 +1,100 @@
+--- a/src/libsm64.c
++++ b/src/libsm64.c
+@@ -39,6 +39,7 @@
+ #include "load_tex_data.h"
+ #include "obj_pool.h"
+ #include "fake_interaction.h"
++#include "yoshi_rider_animations.h"
+ 
+ static struct AllocOnlyPool *s_mario_geo_pool = NULL;
+ static struct GraphNode *s_mario_graph_node = NULL;
+@@ -51,6 +52,9 @@
+ {
+     struct GlobalState *globalState;
+     int32_t handStateOverride;
++    int32_t yoshiPoseOverride;
++    int32_t yoshiPosePrevious;
++    int32_t yoshiPoseFrame;
+ };
+ struct ObjPool s_mario_instance_pool = { 0, 0 };
+ 
+@@ -181,6 +185,9 @@
+     struct MarioInstance *newInstance = s_mario_instance_pool.objects[marioIndex];
+ 
+     newInstance->handStateOverride = -1;
++    newInstance->yoshiPoseOverride = -1;
++    newInstance->yoshiPosePrevious = -1;
++    newInstance->yoshiPoseFrame = 0;
+     newInstance->globalState = global_state_create();
+     global_state_bind( newInstance->globalState );
+ 
+@@ -254,6 +261,38 @@
+     struct MarioInstance *instance = s_mario_instance_pool.objects[marioId];
+     if (instance->handStateOverride >= 0)
+         gMarioState->marioBodyState->handState = instance->handStateOverride;
++    struct AnimInfo gameplayAnim = gMarioState->marioObj->header.gfx.animInfo;
++    struct MarioBodyState gameplayBody = *gMarioState->marioBodyState;
++    Vec3s gameplayAngle;
++    vec3s_copy(gameplayAngle, gMarioState->marioObj->header.gfx.angle);
++    if (instance->yoshiPoseOverride >= 0) {
++        // Actions such as finishing a turnaround depend on the native clip ending.
++        // Advance that clip normally, but use the rider clip only for rendering.
++        gameplayAnim.animFrame = geo_update_animation_frame(&gameplayAnim, &gameplayAnim.animFrameAccelAssist);
++        gameplayAnim.animTimer = gAreaUpdateCounter;
++        const int32_t pose = instance->yoshiPoseOverride;
++        struct Animation *anim = yoshi_rider_animations[pose];
++        if (pose != instance->yoshiPosePrevious) {
++            instance->yoshiPoseFrame = 0;
++            instance->yoshiPosePrevious = pose;
++        } else if (instance->yoshiPoseFrame + 1 < anim->loopEnd) {
++            instance->yoshiPoseFrame++;
++        } else if (!(anim->flags & ANIM_FLAG_NOLOOP)) {
++            instance->yoshiPoseFrame = anim->loopStart;
++        }
++        gMarioState->marioObj->header.gfx.animInfo.curAnim = anim;
++        gMarioState->marioObj->header.gfx.animInfo.animID = YOSHI_RIDER_ANIM_BASE + pose;
++        gMarioState->marioObj->header.gfx.animInfo.animFrame = instance->yoshiPoseFrame;
++        gMarioState->marioObj->header.gfx.animInfo.animAccel = 0;
++        gMarioState->marioObj->header.gfx.animInfo.animTimer = gAreaUpdateCounter;
++        // The ordinary turnaround and side flip add a visual half turn. Yoshi
++        // supplies the shared flip transform; Mario must keep facing his mount.
++        vec3s_set(gMarioState->marioObj->header.gfx.angle, 0, gMarioState->faceAngle[1], 0);
++        vec3s_set(gMarioState->marioBodyState->torsoAngle, 0, 0, 0);
++        vec3s_set(gMarioState->marioBodyState->headAngle, 0, 0, 0);
++    } else {
++        instance->yoshiPosePrevious = -1;
++    }
+     update_mario_platform(); // TODO platform grabbed here and used next tick could be a use-after-free
+ 
+     gfx_adapter_bind_output_buffers( outBuffers );
+@@ -276,6 +315,11 @@
+     outState->flags = gMarioState->flags;
+     outState->particleFlags = gMarioState->particleFlags;
+     outState->invincTimer = gMarioState->invincTimer;
++    if (instance->yoshiPoseOverride >= 0) {
++        gMarioState->marioObj->header.gfx.animInfo = gameplayAnim;
++        *gMarioState->marioBodyState = gameplayBody;
++        vec3s_copy(gMarioState->marioObj->header.gfx.angle, gameplayAngle);
++    }
+ }
+ 
+ SM64_LIB_FN void sm64_mario_delete( int32_t marioId )
+@@ -366,7 +410,17 @@
+         return;
+     }
+ 
+-    struct GlobalState *globalState = ((struct MarioInstance *)s_mario_instance_pool.objects[ marioId ])->globalState;
++    struct MarioInstance *instance = s_mario_instance_pool.objects[marioId];
++    if (animID >= YOSHI_RIDER_ANIM_BASE && animID < YOSHI_RIDER_ANIM_BASE + (int32_t)YOSHI_RIDER_ANIM_COUNT) {
++        instance->yoshiPoseOverride = animID - YOSHI_RIDER_ANIM_BASE;
++        return;
++    }
++    if (animID == -1) {
++        instance->yoshiPoseOverride = -1;
++        return;
++    }
++    instance->yoshiPoseOverride = -1;
++    struct GlobalState *globalState = instance->globalState;
+     global_state_bind( globalState );
+ 
+     set_mario_animation(gMarioState, animID);

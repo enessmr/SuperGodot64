@@ -83,12 +83,17 @@ func _run() -> void:
 		close_dialog(other)
 		await get_tree().process_frame
 		check(not welcome.try_show(), "automatic welcome waits eight native frames after arrival")
+		check(mario.action == LibSM64.ACT_WAITING_FOR_DIALOG and mario.dialog_look_up, "first-arrival greeting locks Mario in the look-up pose")
+		var held_position := mario.global_position
+		Input.action_press(mario.mario_inputs_stick_right)
 		for i in 8:
 			mario._tick()
 			mario._update_non_lerped_members_from_mario_state()
+		Input.action_release(mario.mario_inputs_stick_right)
+		check(mario.global_position.distance_to(held_position) < 0.001, "Mario cannot move before the first Bowser greeting")
 		camera.position = Vector3(1, 2, 3)
 		var camera_before := camera.transform
-		check(welcome.try_show(), "first arrival opens Bowser greeting at " + str(position))
+		check(is_instance_valid(welcome.dialog) and welcome.dialog.dialog_id == 21, "first arrival opens Bowser greeting at " + str(position))
 		check(welcome.dialog.lines == ["Welcome.", "No one's home!", "Now scram--", "and don't come back!", "Gwa ha ha!"], "original US dialog 21 text is used")
 		check(welcome.dialog.dialog_id == 21, "welcome uses shared Bowser dialog speaker handling")
 		check(not CustomGlobals.castle_welcome_pending and SaveManager.active_save.castle_welcome_seen, "successful display consumes the first-entry flag")
@@ -96,6 +101,7 @@ func _run() -> void:
 		var before := completions
 		close_dialog(welcome.dialog)
 		check(completions == before + 1 and mario.play_mode == LibSM64Mario.PlayMode.NORMAL, "completion resumes Mario and releases castle music once")
+		check(not mario.dialog_look_up, "Bowser greeting restores Mario's normal head pose")
 		check(camera.transform == camera_before, "closing welcome preserves the camera view")
 		await get_tree().process_frame
 		var reentry := welcome_for(mario)

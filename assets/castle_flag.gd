@@ -7,6 +7,8 @@ var previous_frame := 0.0
 
 func _ready() -> void:
 	super._ready()
+	if act_enabled:
+		process_mode = Node.PROCESS_MODE_ALWAYS
 	actor = preload("res://assets/new_game_intro/native_actor.gd").new()
 	actor.asset_folder = "res://assets/castle_flag/"
 	add_child(actor)
@@ -21,7 +23,7 @@ func _ready() -> void:
 
 func _tick() -> void:
 	previous_frame = frame
-	if is_instance_valid(mario) and mario.play_mode != LibSM64Mario.PlayMode.NORMAL:
+	if is_instance_valid(mario) and mario.play_mode == LibSM64Mario.PlayMode.PAUSED:
 		return
 	frame = fposmod(frame + 1.0, float(actor.data.frames))
 

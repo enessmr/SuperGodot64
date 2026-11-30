@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://bmvixd23f22y0"]
+
+[ext_resource type="PackedScene" uid="uid://ckhxh4emnelml" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 2F+/Peach's Castle Interior 2F/PaintingA.dae" id="1_wupni"]
+
+[node name="PaintingA" unique_id=45213399 instance=ExtResource("1_wupni")]
+
+[node name="Mesh1" parent="Node0_root/Node1_scale" parent_id_path=PackedInt32Array(1593528061) index="1" unique_id=1294112267]
+visible = false
+
+[node name="Mesh2" parent="Node0_root/Node1_scale" parent_id_path=PackedInt32Array(1593528061) index="2" unique_id=984233221]
+visible = false

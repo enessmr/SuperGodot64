@@ -1,0 +1,307 @@
+<?xml version="1.0"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+    <asset>
+        <contributor>
+            <authoring_tool>Supear Mardian SixDaeFour</authoring_tool>
+        </contributor>
+        <created>2026-03-10T20:21:43.228Z</created>
+        <modified>2026-03-10T20:21:43.228Z</modified>
+		<unit meter="0.01" name="centimeter" />
+        <up_axis>Y_UP</up_axis>
+    </asset>
+    <library_images>
+        <image id="tex_0">
+            <init_from>tex_9007000.png</init_from>
+        </image>
+        <image id="tex_1">
+            <init_from>tex_0.png</init_from>
+        </image>
+    </library_images>
+    <library_effects>
+        <effect id="effect0">
+            <profile_COMMON>
+                <newparam sid="surface0">
+                    <surface type="2D">
+                        <init_from>tex_0</init_from>
+                    </surface>
+                </newparam>
+                <newparam sid="sampler0">
+                    <sampler2D>
+                        <source>surface0</source>
+                    </sampler2D>
+                </newparam>
+                <technique sid="COMMON">
+                    <blinn>
+                        <diffuse>
+                            <texture texture="sampler0" texcoord="UVSET0"></texture>
+                        </diffuse>
+                    </blinn>
+                </technique>
+            </profile_COMMON>
+        </effect>
+        <effect id="effect1">
+            <profile_COMMON>
+                <newparam sid="surface1">
+                    <surface type="2D">
+                        <init_from>tex_1</init_from>
+                    </surface>
+                </newparam>
+                <newparam sid="sampler1">
+                    <sampler2D>
+                        <source>surface1</source>
+                    </sampler2D>
+                </newparam>
+                <technique sid="COMMON">
+                    <blinn>
+                        <diffuse>
+                            <texture texture="sampler1" texcoord="UVSET0"></texture>
+                        </diffuse>
+                    </blinn>
+                </technique>
+            </profile_COMMON>
+        </effect>
+    </library_effects>
+    <library_materials>
+        <material id="mat0" name="Mat0">
+            <instance_effect url="#effect0"/>
+        </material>
+        <material id="mat1" name="Mat1">
+            <instance_effect url="#effect1"/>
+        </material>
+    </library_materials>
+    <library_geometries>
+        <geometry id="meshMesh0_1">
+            <mesh>
+                <source id="pointsMesh0_1">
+                    <float_array id="pointarrayMesh0_1" count="24">-9 -183 -9 -9 10 10 -9 10 -9 -9 -183 10 10 -183 -9 10 10 -9 10 10 10 10 -183 10</float_array>
+                    <technique_common>
+                        <accessor count="8" source="#pointarrayMesh0_1" stride="3">
+                            <param name="X" type="float"/>
+                            <param name="Y" type="float"/>
+                            <param name="Z" type="float"/>
+                        </accessor>
+                    </technique_common>
+                </source>
+                <source id="uvsMesh0_1">
+                    <float_array id="uvarrayMesh0_1" count="16">0.91015625 0.017578125 0.439453125 1 0.91015625 1 0.439453125 0.017578125 0.439453125 0.017578125 0.439453125 1 0 1 0 0.017578125</float_array>
+                    <technique_common>
+                        <accessor count="8" source="#uvarrayMesh0_1" stride="2">
+                            <param name="S" type="float"/>
+                            <param name="T" type="float"/>
+                        </accessor>
+                    </technique_common>
+                </source>
+                <source id="colorsMesh0_1">
+                    <float_array id="colorarrayMesh0_1" count="32">0.6745098039215687 0.4980392156862745 0.3215686274509804 1 0.6745098039215687 0.4980392156862745 0.3215686274509804 1 0.6745098039215687 0.4980392156862745 0.3215686274509804 1 0.6745098039215687 0.4980392156862745 0.3215686274509804 1 0.6745098039215687 0.4980392156862745 0.3215686274509804 1 0.6745098039215687 0.4980392156862745 0.3215686274509804 1 0.6745098039215687 0.4980392156862745 0.3215686274509804 1 0.6745098039215687 0.4980392156862745 0.3215686274509804 1</float_array>
+                    <technique_common>
+                        <accessor count="8" source="#colorarrayMesh0_1" stride="4">
+                            <param name="R" type="float"/>
+                            <param name="G" type="float"/>
+                            <param name="B" type="float"/>
+                            <param name="A" type="float"/>
+                        </accessor>
+                    </technique_common>
+                </source>
+                <vertices id="verticesMesh0_1">
+                    <input semantic="POSITION" source="#pointsMesh0_1"/>
+                </vertices>
+                <polylist count="6" material="Material1">
+                    <input offset="0" semantic="VERTEX" source="#verticesMesh0_1"/>
+                    <input offset="1" semantic="TEXCOORD" source="#uvsMesh0_1" set="0"/>
+                    <input offset="2" semantic="COLOR" source="#colorsMesh0_1" set="0"/>
+                    <vcount>3 3 3 3 3 3</vcount>
+                    <p>0 0 0 1 1 1 2 2 2 0 0 0 3 3 3 1 1 1 2 2 2 4 4 4 0 0 0 2 2 2 5 5 5 4 4 4 5 5 5 6 6 6 7 7 7 5 5 5 7 7 7 4 4 4</p>
+                </polylist>
+            </mesh>
+        </geometry>
+        <geometry id="meshMesh0_2">
+            <mesh>
+                <source id="pointsMesh0_2">
+                    <float_array id="pointarrayMesh0_2" count="24">-9 -183 -9 -9 10 10 -9 10 -9 -9 -183 10 10 -183 -9 10 10 -9 10 10 10 10 -183 10</float_array>
+                    <technique_common>
+                        <accessor count="8" source="#pointarrayMesh0_2" stride="3">
+                            <param name="X" type="float"/>
+                            <param name="Y" type="float"/>
+                            <param name="Z" type="float"/>
+                        </accessor>
+                    </technique_common>
+                </source>
+                <source id="uvsMesh0_2">
+                    <float_array id="uvarrayMesh0_2" count="16">0.91015625 0.017578125 0.439453125 1 0.91015625 1 0.439453125 0.017578125 0.439453125 0.017578125 0.439453125 1 0 1 0 0.017578125</float_array>
+                    <technique_common>
+                        <accessor count="8" source="#uvarrayMesh0_2" stride="2">
+                            <param name="S" type="float"/>
+                            <param name="T" type="float"/>
+                        </accessor>
+                    </technique_common>
+                </source>
+                <source id="colorsMesh0_2">
+                    <float_array id="colorarrayMesh0_2" count="32">0.25098039215686274 0.1843137254901961 0.11764705882352941 1 0.25098039215686274 0.1843137254901961 0.11764705882352941 1 0.25098039215686274 0.1843137254901961 0.11764705882352941 1 0.25098039215686274 0.1843137254901961 0.11764705882352941 1 0.25098039215686274 0.1843137254901961 0.11764705882352941 1 0.25098039215686274 0.1843137254901961 0.11764705882352941 1 0.25098039215686274 0.1843137254901961 0.11764705882352941 1 0.25098039215686274 0.1843137254901961 0.11764705882352941 1</float_array>
+                    <technique_common>
+                        <accessor count="8" source="#colorarrayMesh0_2" stride="4">
+                            <param name="R" type="float"/>
+                            <param name="G" type="float"/>
+                            <param name="B" type="float"/>
+                            <param name="A" type="float"/>
+                        </accessor>
+                    </technique_common>
+                </source>
+                <vertices id="verticesMesh0_2">
+                    <input semantic="POSITION" source="#pointsMesh0_2"/>
+                </vertices>
+                <polylist count="6" material="Material1">
+                    <input offset="0" semantic="VERTEX" source="#verticesMesh0_2"/>
+                    <input offset="1" semantic="TEXCOORD" source="#uvsMesh0_2" set="0"/>
+                    <input offset="2" semantic="COLOR" source="#colorsMesh0_2" set="0"/>
+                    <vcount>3 3 3 3 3 3</vcount>
+                    <p>0 0 0 1 1 1 2 2 2 0 0 0 3 3 3 1 1 1 2 2 2 4 4 4 0 0 0 2 2 2 5 5 5 4 4 4 5 5 5 6 6 6 7 7 7 5 5 5 7 7 7 4 4 4</p>
+                </polylist>
+            </mesh>
+        </geometry>
+        <geometry id="meshMesh1_1">
+            <mesh>
+                <source id="pointsMesh1_1">
+                    <float_array id="pointarrayMesh1_1" count="84">-19 -286 -50 -40 -265 -50 -40 -224 -50 20 -286 -50 31 -306 -30 41 -265 -50 -19 -204 -50 20 -204 -50 41 -224 -50 -30 -306 -30 -60 -275 -30 -60 -214 -30 -30 -183 -30 31 -183 -30 31 -183 31 61 -214 31 61 -275 -30 61 -214 -30 -30 -306 31 -60 -275 31 -30 -183 31 61 -275 31 -60 -214 31 31 -306 31 10 -183 -9 -9 -183 10 -9 -183 -9 10 -183 10</float_array>
+                    <technique_common>
+                        <accessor count="28" source="#pointarrayMesh1_1" stride="3">
+                            <param name="X" type="float"/>
+                            <param name="Y" type="float"/>
+                            <param name="Z" type="float"/>
+                        </accessor>
+                    </technique_common>
+                </source>
+                <source id="uvsMesh1_1">
+                    <float_array id="uvarrayMesh1_1" count="56">0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</float_array>
+                    <technique_common>
+                        <accessor count="28" source="#uvarrayMesh1_1" stride="2">
+                            <param name="S" type="float"/>
+                            <param name="T" type="float"/>
+                        </accessor>
+                    </technique_common>
+                </source>
+                <source id="colorsMesh1_1">
+                    <float_array id="colorarrayMesh1_1" count="112">0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1 0.6745098039215687 0.615686274509804 0.3215686274509804 1</float_array>
+                    <technique_common>
+                        <accessor count="28" source="#colorarrayMesh1_1" stride="4">
+                            <param name="R" type="float"/>
+                            <param name="G" type="float"/>
+                            <param name="B" type="float"/>
+                            <param name="A" type="float"/>
+                        </accessor>
+                    </technique_common>
+                </source>
+                <vertices id="verticesMesh1_1">
+                    <input semantic="POSITION" source="#pointsMesh1_1"/>
+                </vertices>
+                <polylist count="40" material="Material1">
+                    <input offset="0" semantic="VERTEX" source="#verticesMesh1_1"/>
+                    <input offset="1" semantic="TEXCOORD" source="#uvsMesh1_1" set="0"/>
+                    <input offset="2" semantic="COLOR" source="#colorsMesh1_1" set="0"/>
+                    <vcount>3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3</vcount>
+                    <p>0 0 0 1 1 1 2 2 2 0 0 0 3 3 3 4 4 4 0 0 0 5 5 5 3 3 3 0 0 0 2 2 2 6 6 6 0 0 0 6 6 6 7 7 7 0 0 0 7 7 7 8 8 8 0 0 0 8 8 8 5 5 5 0 0 0 4 4 4 9 9 9 0 0 0 9 9 9 10 10 10 1 1 1 0 0 0 10 10 10 2 2 2 1 1 1 10 10 10 2 2 2 10 10 10 11 11 11 6 6 6 2 2 2 11 11 11 7 7 7 6 6 6 12 12 12 6 6 6 11 11 11 12 12 12 3 3 3 5 5 5 4 4 4 13 13 13 14 14 14 15 15 15 7 7 7 12 12 12 13 13 13 8 8 8 7 7 7 13 13 13 16 16 16 5 5 5 8 8 8 16 16 16 8 8 8 17 17 17 17 17 17 8 8 8 13 13 13 5 5 5 16 16 16 4 4 4 12 12 12 14 14 14 13 13 13 13 13 13 15 15 15 17 17 17 9 9 9 18 18 18 19 19 19 12 12 12 20 20 20 14 14 14 17 17 17 15 15 15 21 21 21 17 17 17 21 21 21 16 16 16 22 22 22 20 20 20 12 12 12 11 11 11 22 22 22 12 12 12 10 10 10 19 19 19 22 22 22 10 10 10 22 22 22 11 11 11 9 9 9 19 19 19 10 10 10 4 4 4 18 18 18 9 9 9 4 4 4 23 23 23 18 18 18 16 16 16 23 23 23 4 4 4 16 16 16 21 21 21 23 23 23 24 24 24 25 25 25 26 26 26 24 24 24 27 27 27 25 25 25</p>
+                </polylist>
+            </mesh>
+        </geometry>
+        <geometry id="meshMesh1_2">
+            <mesh>
+                <source id="pointsMesh1_2">
+                    <float_array id="pointarrayMesh1_2" count="84">-19 -286 -50 -40 -265 -50 -40 -224 -50 20 -286 -50 31 -306 -30 41 -265 -50 -19 -204 -50 20 -204 -50 41 -224 -50 -30 -306 -30 -60 -275 -30 -60 -214 -30 -30 -183 -30 31 -183 -30 31 -183 31 61 -214 31 61 -275 -30 61 -214 -30 -30 -306 31 -60 -275 31 -30 -183 31 61 -275 31 -60 -214 31 31 -306 31 10 -183 -9 -9 -183 10 -9 -183 -9 10 -183 10</float_array>
+                    <technique_common>
+                        <accessor count="28" source="#pointarrayMesh1_2" stride="3">
+                            <param name="X" type="float"/>
+                            <param name="Y" type="float"/>
+                            <param name="Z" type="float"/>
+                        </accessor>
+                    </technique_common>
+                </source>
+                <source id="uvsMesh1_2">
+                    <float_array id="uvarrayMesh1_2" count="56">0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</float_array>
+                    <technique_common>
+                        <accessor count="28" source="#uvarrayMesh1_2" stride="2">
+                            <param name="S" type="float"/>
+                            <param name="T" type="float"/>
+                        </accessor>
+                    </technique_common>
+                </source>
+                <source id="colorsMesh1_2">
+                    <float_array id="colorarrayMesh1_2" count="112">0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1 0.25098039215686274 0.22745098039215686 0.11764705882352941 1</float_array>
+                    <technique_common>
+                        <accessor count="28" source="#colorarrayMesh1_2" stride="4">
+                            <param name="R" type="float"/>
+                            <param name="G" type="float"/>
+                            <param name="B" type="float"/>
+                            <param name="A" type="float"/>
+                        </accessor>
+                    </technique_common>
+                </source>
+                <vertices id="verticesMesh1_2">
+                    <input semantic="POSITION" source="#pointsMesh1_2"/>
+                </vertices>
+                <polylist count="40" material="Material1">
+                    <input offset="0" semantic="VERTEX" source="#verticesMesh1_2"/>
+                    <input offset="1" semantic="TEXCOORD" source="#uvsMesh1_2" set="0"/>
+                    <input offset="2" semantic="COLOR" source="#colorsMesh1_2" set="0"/>
+                    <vcount>3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3</vcount>
+                    <p>0 0 0 1 1 1 2 2 2 0 0 0 3 3 3 4 4 4 0 0 0 5 5 5 3 3 3 0 0 0 2 2 2 6 6 6 0 0 0 6 6 6 7 7 7 0 0 0 7 7 7 8 8 8 0 0 0 8 8 8 5 5 5 0 0 0 4 4 4 9 9 9 0 0 0 9 9 9 10 10 10 1 1 1 0 0 0 10 10 10 2 2 2 1 1 1 10 10 10 2 2 2 10 10 10 11 11 11 6 6 6 2 2 2 11 11 11 7 7 7 6 6 6 12 12 12 6 6 6 11 11 11 12 12 12 3 3 3 5 5 5 4 4 4 13 13 13 14 14 14 15 15 15 7 7 7 12 12 12 13 13 13 8 8 8 7 7 7 13 13 13 16 16 16 5 5 5 8 8 8 16 16 16 8 8 8 17 17 17 17 17 17 8 8 8 13 13 13 5 5 5 16 16 16 4 4 4 12 12 12 14 14 14 13 13 13 13 13 13 15 15 15 17 17 17 9 9 9 18 18 18 19 19 19 12 12 12 20 20 20 14 14 14 17 17 17 15 15 15 21 21 21 17 17 17 21 21 21 16 16 16 22 22 22 20 20 20 12 12 12 11 11 11 22 22 22 12 12 12 10 10 10 19 19 19 22 22 22 10 10 10 22 22 22 11 11 11 9 9 9 19 19 19 10 10 10 4 4 4 18 18 18 9 9 9 4 4 4 23 23 23 18 18 18 16 16 16 23 23 23 4 4 4 16 16 16 21 21 21 23 23 23 24 24 24 25 25 25 26 26 26 24 24 24 27 27 27 25 25 25</p>
+                </polylist>
+            </mesh>
+        </geometry>
+    </library_geometries>
+    <library_visual_scenes>
+        <visual_scene id="VisualSceneNode">
+            <node id="node_Node0" name="Node0_culling">
+                <node id="node_Node1" name="Node1_display">
+                    <node id="node_Node2" name="Node2_display">
+                        <node id="node_Mesh0_1" name="Mesh0_light">
+                            <instance_geometry url="#meshMesh0_1">
+                                <bind_material>
+                                    <technique_common>
+                                        <instance_material symbol="Material1" target="#mat0">
+                                            <bind_vertex_input semantic="UVSET0" input_semantic="TEXCOORD" input_set="0"/>
+                                        </instance_material>
+                                    </technique_common>
+                                </bind_material>
+                            </instance_geometry>
+                        </node>
+                        <node id="node_Mesh0_2" name="Mesh0_dark">
+                            <instance_geometry url="#meshMesh0_2">
+                                <bind_material>
+                                    <technique_common>
+                                        <instance_material symbol="Material1" target="#mat0">
+                                            <bind_vertex_input semantic="UVSET0" input_semantic="TEXCOORD" input_set="0"/>
+                                        </instance_material>
+                                    </technique_common>
+                                </bind_material>
+                            </instance_geometry>
+                        </node>
+                        <node id="node_Mesh1_1" name="Mesh1_light">
+                            <instance_geometry url="#meshMesh1_1">
+                                <bind_material>
+                                    <technique_common>
+                                        <instance_material symbol="Material1" target="#mat1">
+                                            <bind_vertex_input semantic="UVSET0" input_semantic="TEXCOORD" input_set="0"/>
+                                        </instance_material>
+                                    </technique_common>
+                                </bind_material>
+                            </instance_geometry>
+                        </node>
+                        <node id="node_Mesh1_2" name="Mesh1_dark">
+                            <instance_geometry url="#meshMesh1_2">
+                                <bind_material>
+                                    <technique_common>
+                                        <instance_material symbol="Material1" target="#mat1">
+                                            <bind_vertex_input semantic="UVSET0" input_semantic="TEXCOORD" input_set="0"/>
+                                        </instance_material>
+                                    </technique_common>
+                                </bind_material>
+                            </instance_geometry>
+                        </node>
+                    </node>
+                </node>
+            </node>
+        </visual_scene>
+    </library_visual_scenes>
+    <scene>
+        <instance_visual_scene url="#VisualSceneNode"/>
+    </scene>
+</COLLADA>

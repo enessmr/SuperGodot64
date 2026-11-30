@@ -22,9 +22,6 @@ albedo_color = Color(1, 1, 1, 0)
 albedo_texture = ExtResource("2_bdfjr")
 roughness = 0.5
 billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sobdh"]
@@ -135,18 +132,18 @@ _surfaces = [{
 }]
 blend_shape_mode = 0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ph4o0"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5fgwv"]
 transparency = 2
 alpha_scissor_threshold = 0.5
 alpha_antialiasing_mode = 0
-shading_mode = 2
 albedo_texture = ExtResource("5_bdfjr")
 billboard_mode = 1
 billboard_keep_scale = true
 
-[sub_resource type="QuadMesh" id="QuadMesh_pxfdq"]
-material = SubResource("StandardMaterial3D_ph4o0")
-size = Vector2(2.8, 2.8)
+[sub_resource type="PlaneMesh" id="PlaneMesh_m4krn"]
+material = SubResource("StandardMaterial3D_5fgwv")
+size = Vector2(2.5, 2.5)
+orientation = 2
 
 [node name="bob_omb" unique_id=1901458411 instance=ExtResource("1_d7u6e")]
 
@@ -167,4 +164,5 @@ mesh = SubResource("ArrayMesh_ewlno")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="ArmatureObj/Skeleton3D" index="1" unique_id=1052708257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0727914, -1.633676, -1.428205e-07)
-mesh = SubResource("QuadMesh_pxfdq")
+cast_shadow = 2
+mesh = SubResource("PlaneMesh_m4krn")

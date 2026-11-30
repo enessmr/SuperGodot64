@@ -35,6 +35,8 @@ var _hold_index := 0
 var _hold_timer := 0
 var _confirm_queued := false
 var _target_scene: PackedScene
+var _load_path := ""
+var _confirm_was_pressed := false
 
 func _ready() -> void:
 	_save_slot = SaveManager.active_slot
@@ -48,6 +50,7 @@ func _ready() -> void:
 	else:
 		_libsm64_was_init = LibSM64Global.init()
 	_configure_course()
+	CustomGlobals.prepare_scene(level_path if not level_path.is_empty() else String(CustomGlobals.scene))
 	if _libsm64_was_init:
 		%LibSM64AudioStreamPlayer.play()
 
@@ -83,6 +86,10 @@ func _configure_course() -> void:
 		var title := String(CustomGlobals.star_names[index]) if CustomGlobals.star_names is Array and index < CustomGlobals.star_names.size() else String(native.acts[index])
 		_star_names.append(title.to_upper())
 		_collected.append(SaveManager.is_star_collected(_save_slot, course_number, id))
+	if course_number == 1 and SaveManager.purple_switch_enabled():
+		_star_ids.append(8)
+		_star_names.append("PURPLE COINS ON THE BATTLEFIELD")
+		_collected.append(SaveManager.is_star_collected(_save_slot, course_number, 8))
 	_compute_progress()
 	_build_stars()
 	_update_hover()
@@ -95,14 +102,18 @@ func _configure_course() -> void:
 
 func _compute_progress() -> void:
 	_selectable.clear()
-	# Keep all six mission IDs visible in the demo selector. Native progress
-	# rules still control which stars can be selected below.
+	# Keep the course's missions visible. Native progress rules control the
+	# standard acts; the unlocked Purple Coin mission is always selectable.
 	_visible_count = _collected.size()
 	_initial_index = _collected.find(false)
 	if _initial_index < 0:
 		_initial_index = _collected.size() - 1
 	for index in _visible_count:
-		if _collected[index] or index == _initial_index:
+		var purple_mission_unlocked := SaveManager.purple_switch_enabled() and (
+			(course_number == 1 and _star_ids[index] == 8)
+			or (course_number == 21 and _star_ids[index] == 2)
+		)
+		if _collected[index] or index == _initial_index or purple_mission_unlocked:
 			_selectable.append(index)
 	_selected_index = _initial_index
 
@@ -174,6 +185,14 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not _libsm64_was_init:
 		return
+	var confirm_pressed := false
+	for action in menu_actions_confirm:
+		if InputMap.has_action(action) and Input.is_action_pressed(action):
+			confirm_pressed = true
+			break
+	if _ready_for_input and confirm_pressed and not _confirm_was_pressed:
+		_confirm_queued = true
+	_confirm_was_pressed = confirm_pressed
 	_accumulator += delta
 	while _accumulator + 0.0000001 >= STEP:
 		_accumulator -= STEP
@@ -182,6 +201,16 @@ func _process(delta: float) -> void:
 func _tick_menu() -> void:
 	_frame += 1
 	if _loading:
+		if _target_scene == null:
+			if CustomGlobals.scene_loader.failed(_load_path):
+				push_error("Star select: unable to load course " + _load_path)
+				_loading = false
+				_update_hover()
+				return
+			_target_scene = CustomGlobals.scene_loader.loaded(_load_path)
+			if _target_scene == null: return
+			LibSM64.play_sound_global(LibSM64.SOUND_MENU_STAR_SOUND_LETS_A_GO)
+			LibSM64.fadeout_background_music(LibSM64.SEQ_MENU_STAR_SELECT, 190.0 / 60.0)
 		_exit_frame += 1
 		%Fade.color.a = minf(1.0, float(_exit_frame) / FADE_FRAMES)
 		if _exit_frame == FADE_FRAMES:
@@ -231,12 +260,13 @@ func _enter_level() -> void:
 	if _loading or not _ready_for_input:
 		return
 	var path := level_path if not level_path.is_empty() else String(CustomGlobals.scene)
-	_target_scene = load(path) as PackedScene if not path.is_empty() else null
-	if _target_scene == null:
+	if path.is_empty() or CustomGlobals.prepare_scene(path) != OK:
 		push_error("Star select: unable to load course " + path)
 		return
+	_load_path = path
+	_target_scene = null
 	_loading = true
+	%StarLabel.text = "LOADING..."
+	_center_label(%StarLabel, 163, 81)
 	# Native sLoadedActNum is capped at the first uncompleted mission.
 	CustomGlobals.selected_star_id = _star_ids[_selected_index]
-	LibSM64.play_sound_global(LibSM64.SOUND_MENU_STAR_SOUND_LETS_A_GO)
-	LibSM64.fadeout_background_music(LibSM64.SEQ_MENU_STAR_SELECT, 190.0 / 60.0)

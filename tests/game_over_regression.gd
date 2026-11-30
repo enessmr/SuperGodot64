@@ -38,6 +38,11 @@ func _run() -> void:
 	start.keycode = KEY_ENTER
 	start.pressed = true
 	title._input(start)
+	for frame in 600:
+		if CustomGlobals.transition.active and not CustomGlobals.transition.opening and CustomGlobals.transition.kind == "color":
+			break
+		await get_tree().process_frame
+	check(CustomGlobals.transition.active and not CustomGlobals.transition.opening and CustomGlobals.transition.kind == "color", "file-select cover starts after preload")
 	for tick in 16:
 		CustomGlobals.transition.step()
 	await get_tree().scene_changed

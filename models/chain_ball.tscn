@@ -11,7 +11,6 @@ alpha_antialiasing_mode = 0
 cull_mode = 2
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("2_4v84l")
-roughness = 0.5
 texture_filter = 5
 billboard_mode = 1
 billboard_keep_scale = true

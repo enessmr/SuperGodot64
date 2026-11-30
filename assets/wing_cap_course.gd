@@ -8,11 +8,15 @@ var initialized := false
 var red_star_spawned := false
 var return_scene := "res://assets/castle_interior.tscn"
 var previous_course := 1
+var previous_course_name := ""
 var red_star: PowerStar3D
 var returning := false
+var _comet_paused_for_cap = true
+var _comet_stopped_for_star = false
 
 func _ready() -> void:
 	previous_course = CustomGlobals.course_number
+	previous_course_name = CustomGlobals.course_name
 	CustomGlobals.course_number = 21
 	CustomGlobals.course_name = "TOWER OF THE WING CAP"
 	CustomGlobals.red_coin_count = 0
@@ -51,6 +55,22 @@ func _ready() -> void:
 	add_child(cap_switch)
 	for data in MACROS:
 		_spawn_macro(data)
+	if SaveManager.purple_switch_enabled() and CustomGlobals.selected_star_id == 8:
+		var purple_mission := preload("res://assets/purple_coin_mission.gd").new()
+		purple_mission.name = "PurpleCoinMission"
+		add_child(purple_mission)
+		purple_mission.configure(
+			self,
+			mario,
+			8,
+			"Purple Coins in the Tower"
+		)
+		_comet_paused_for_cap = false
+		_comet_stopped_for_star = false
+		$purple_comet.play()
+	else:
+		%LevelGlobals.play_musik(LibSM64.MARIO_WING_CAP)
+
 	if not %RomPickerDialog.rom_loaded.is_connected(_init_libsm64):
 		%RomPickerDialog.rom_loaded.connect(_init_libsm64)
 	if LibSM64Global.rom.is_empty() and not SaveManager.has_cached_rom():
@@ -152,10 +172,21 @@ func return_after_star() -> void:
 		"lives": mario.lives, "marker": "TOTWCSuccess", "use_entry_pose": true,
 		"pose": CustomGlobals.course_return_pose,
 	}
-	get_tree().change_scene_to_file(CustomGlobals.course_return_scene)
+	CustomGlobals.change_scene_async(CustomGlobals.course_return_scene)
 
 func _exit_tree() -> void:
-	CustomGlobals.course_number = previous_course
+	var previous: Variant = CustomGlobals.get_meta("wing_cap_selection_previous", {})
+	if previous is Dictionary and not previous.is_empty():
+		CustomGlobals.course_number = int(previous.course_number)
+		CustomGlobals.course_name = String(previous.course_name)
+		CustomGlobals.scene = String(previous.scene)
+		CustomGlobals.star_amount = previous.star_amount
+		CustomGlobals.star_ids = previous.star_ids
+		CustomGlobals.star_names = previous.star_names
+		CustomGlobals.remove_meta("wing_cap_selection_previous")
+	else:
+		CustomGlobals.course_number = previous_course
+		CustomGlobals.course_name = previous_course_name
 	if initialized:
 		mario.delete()
 		LibSM64Global.terminate()

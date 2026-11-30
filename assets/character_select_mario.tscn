@@ -1,0 +1,55 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" uid="uid://b4n6vr1utqly6" path="res://addons/libsm64_godot/libsm64_mario/libsm64_mario.gd" id="1_mario"]
+[ext_resource type="Texture2D" uid="uid://dwqqxrof1by6x" path="res://assets/sprite-7-4.png" id="2_sparkle"]
+[ext_resource type="PackedScene" uid="uid://yt8kbrfd41gi" path="res://libsm64_godot_demo/shared/camera_rig/camera_rig.tscn" id="3_camera"]
+[ext_resource type="Script" uid="uid://bcya1lu4scue6" path="res://libsm64_godot_demo/workaround.gd" id="4_rigidbody"]
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_3yayu"]
+emission_shape = 1
+emission_sphere_radius = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x8n0f"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("2_sparkle")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="QuadMesh_b1gkn"]
+material = SubResource("StandardMaterial3D_x8n0f")
+size = Vector2(0.5, 0.5)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pxfdq"]
+height = 1.5
+
+[node name="LibSM64Mario" type="Node3D" node_paths=PackedStringArray("camera")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.13867188, 1.2265968, 0.042669296)
+script = ExtResource("1_mario")
+camera = NodePath("CameraRig")
+
+[node name="Sparkles" type="GPUParticles3D" parent="." unique_name_in_owner=true]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+emitting = false
+amount = 20
+lifetime = 0.2
+fixed_fps = 144
+process_material = SubResource("ParticleProcessMaterial_3yayu")
+draw_pass_1 = SubResource("QuadMesh_b1gkn")
+
+[node name="CameraRig" parent="." unique_name_in_owner=true instance=ExtResource("3_camera")]
+transform = Transform3D(1, 0, 0, 0, 0.969872, -0.24361502, 0, 0.24361502, 0.969872, 0, 0, 0)
+
+[node name="Camera3D" parent="CameraRig" index="0"]
+transform = Transform3D(1, 0, 0, 0, 0.86602503, 0.4999998, 0, -0.4999998, 0.86602503, 0, 2.4, 1.7)
+
+[node name="MarioRB" type="RigidBody3D" parent="." node_paths=PackedStringArray("mario")]
+script = ExtResource("4_rigidbody")
+mario = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MarioRB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_pxfdq")
+
+[node name="Camera_StarGrab" type="Marker3D" parent="." unique_name_in_owner=true]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8240013, 5.1871567)

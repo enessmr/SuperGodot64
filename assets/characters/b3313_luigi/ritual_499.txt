@@ -1,0 +1,499 @@
+I remember the courtyard fountain.
+I remember the old castle stones.
+I remember the silent green cap.
+I remember the moon above the moat.
+I remember the blue coins below the bridge.
+I remember the star behind the cloud.
+I remember the shadow beside the tower.
+I remember the ripples at the gate.
+I remember the lantern at the wall.
+I remember the wind through the trees.
+I remember the secret under the water.
+I remember the echo in the courtyard.
+I remember the bell beyond the roof.
+I remember the mist around the fountain.
+I remember the path to the castle.
+I remember the courage of a brother.
+I remember the green light in the night.
+I remember the laughter past the doors.
+I remember the footsteps on the stone.
+I remember the promise beneath the stars.
+I remember the hidden cannon in the square.
+I remember the open hand of a friend.
+I remember the quiet voice from the well.
+I remember the morning over the kingdom.
+I remember the last coin in the pocket.
+I greet the courtyard fountain.
+I greet the old castle stones.
+I greet the silent green cap.
+I greet the moon above the moat.
+I greet the blue coins below the bridge.
+I greet the star behind the cloud.
+I greet the shadow beside the tower.
+I greet the ripples at the gate.
+I greet the lantern at the wall.
+I greet the wind through the trees.
+I greet the secret under the water.
+I greet the echo in the courtyard.
+I greet the bell beyond the roof.
+I greet the mist around the fountain.
+I greet the path to the castle.
+I greet the courage of a brother.
+I greet the green light in the night.
+I greet the laughter past the doors.
+I greet the footsteps on the stone.
+I greet the promise beneath the stars.
+I greet the hidden cannon in the square.
+I greet the open hand of a friend.
+I greet the quiet voice from the well.
+I greet the morning over the kingdom.
+I greet the last coin in the pocket.
+I honor the courtyard fountain.
+I honor the old castle stones.
+I honor the silent green cap.
+I honor the moon above the moat.
+I honor the blue coins below the bridge.
+I honor the star behind the cloud.
+I honor the shadow beside the tower.
+I honor the ripples at the gate.
+I honor the lantern at the wall.
+I honor the wind through the trees.
+I honor the secret under the water.
+I honor the echo in the courtyard.
+I honor the bell beyond the roof.
+I honor the mist around the fountain.
+I honor the path to the castle.
+I honor the courage of a brother.
+I honor the green light in the night.
+I honor the laughter past the doors.
+I honor the footsteps on the stone.
+I honor the promise beneath the stars.
+I honor the hidden cannon in the square.
+I honor the open hand of a friend.
+I honor the quiet voice from the well.
+I honor the morning over the kingdom.
+I honor the last coin in the pocket.
+I follow the courtyard fountain.
+I follow the old castle stones.
+I follow the silent green cap.
+I follow the moon above the moat.
+I follow the blue coins below the bridge.
+I follow the star behind the cloud.
+I follow the shadow beside the tower.
+I follow the ripples at the gate.
+I follow the lantern at the wall.
+I follow the wind through the trees.
+I follow the secret under the water.
+I follow the echo in the courtyard.
+I follow the bell beyond the roof.
+I follow the mist around the fountain.
+I follow the path to the castle.
+I follow the courage of a brother.
+I follow the green light in the night.
+I follow the laughter past the doors.
+I follow the footsteps on the stone.
+I follow the promise beneath the stars.
+I follow the hidden cannon in the square.
+I follow the open hand of a friend.
+I follow the quiet voice from the well.
+I follow the morning over the kingdom.
+I follow the last coin in the pocket.
+I listen to the courtyard fountain.
+I listen to the old castle stones.
+I listen to the silent green cap.
+I listen to the moon above the moat.
+I listen to the blue coins below the bridge.
+I listen to the star behind the cloud.
+I listen to the shadow beside the tower.
+I listen to the ripples at the gate.
+I listen to the lantern at the wall.
+I listen to the wind through the trees.
+I listen to the secret under the water.
+I listen to the echo in the courtyard.
+I listen to the bell beyond the roof.
+I listen to the mist around the fountain.
+I listen to the path to the castle.
+I listen to the courage of a brother.
+I listen to the green light in the night.
+I listen to the laughter past the doors.
+I listen to the footsteps on the stone.
+I listen to the promise beneath the stars.
+I listen to the hidden cannon in the square.
+I listen to the open hand of a friend.
+I listen to the quiet voice from the well.
+I listen to the morning over the kingdom.
+I listen to the last coin in the pocket.
+I seek the courtyard fountain.
+I seek the old castle stones.
+I seek the silent green cap.
+I seek the moon above the moat.
+I seek the blue coins below the bridge.
+I seek the star behind the cloud.
+I seek the shadow beside the tower.
+I seek the ripples at the gate.
+I seek the lantern at the wall.
+I seek the wind through the trees.
+I seek the secret under the water.
+I seek the echo in the courtyard.
+I seek the bell beyond the roof.
+I seek the mist around the fountain.
+I seek the path to the castle.
+I seek the courage of a brother.
+I seek the green light in the night.
+I seek the laughter past the doors.
+I seek the footsteps on the stone.
+I seek the promise beneath the stars.
+I seek the hidden cannon in the square.
+I seek the open hand of a friend.
+I seek the quiet voice from the well.
+I seek the morning over the kingdom.
+I seek the last coin in the pocket.
+I welcome the courtyard fountain.
+I welcome the old castle stones.
+I welcome the silent green cap.
+I welcome the moon above the moat.
+I welcome the blue coins below the bridge.
+I welcome the star behind the cloud.
+I welcome the shadow beside the tower.
+I welcome the ripples at the gate.
+I welcome the lantern at the wall.
+I welcome the wind through the trees.
+I welcome the secret under the water.
+I welcome the echo in the courtyard.
+I welcome the bell beyond the roof.
+I welcome the mist around the fountain.
+I welcome the path to the castle.
+I welcome the courage of a brother.
+I welcome the green light in the night.
+I welcome the laughter past the doors.
+I welcome the footsteps on the stone.
+I welcome the promise beneath the stars.
+I welcome the hidden cannon in the square.
+I welcome the open hand of a friend.
+I welcome the quiet voice from the well.
+I welcome the morning over the kingdom.
+I welcome the last coin in the pocket.
+I carry the courtyard fountain.
+I carry the old castle stones.
+I carry the silent green cap.
+I carry the moon above the moat.
+I carry the blue coins below the bridge.
+I carry the star behind the cloud.
+I carry the shadow beside the tower.
+I carry the ripples at the gate.
+I carry the lantern at the wall.
+I carry the wind through the trees.
+I carry the secret under the water.
+I carry the echo in the courtyard.
+I carry the bell beyond the roof.
+I carry the mist around the fountain.
+I carry the path to the castle.
+I carry the courage of a brother.
+I carry the green light in the night.
+I carry the laughter past the doors.
+I carry the footsteps on the stone.
+I carry the promise beneath the stars.
+I carry the hidden cannon in the square.
+I carry the open hand of a friend.
+I carry the quiet voice from the well.
+I carry the morning over the kingdom.
+I carry the last coin in the pocket.
+I trust the courtyard fountain.
+I trust the old castle stones.
+I trust the silent green cap.
+I trust the moon above the moat.
+I trust the blue coins below the bridge.
+I trust the star behind the cloud.
+I trust the shadow beside the tower.
+I trust the ripples at the gate.
+I trust the lantern at the wall.
+I trust the wind through the trees.
+I trust the secret under the water.
+I trust the echo in the courtyard.
+I trust the bell beyond the roof.
+I trust the mist around the fountain.
+I trust the path to the castle.
+I trust the courage of a brother.
+I trust the green light in the night.
+I trust the laughter past the doors.
+I trust the footsteps on the stone.
+I trust the promise beneath the stars.
+I trust the hidden cannon in the square.
+I trust the open hand of a friend.
+I trust the quiet voice from the well.
+I trust the morning over the kingdom.
+I trust the last coin in the pocket.
+I watch the courtyard fountain.
+I watch the old castle stones.
+I watch the silent green cap.
+I watch the moon above the moat.
+I watch the blue coins below the bridge.
+I watch the star behind the cloud.
+I watch the shadow beside the tower.
+I watch the ripples at the gate.
+I watch the lantern at the wall.
+I watch the wind through the trees.
+I watch the secret under the water.
+I watch the echo in the courtyard.
+I watch the bell beyond the roof.
+I watch the mist around the fountain.
+I watch the path to the castle.
+I watch the courage of a brother.
+I watch the green light in the night.
+I watch the laughter past the doors.
+I watch the footsteps on the stone.
+I watch the promise beneath the stars.
+I watch the hidden cannon in the square.
+I watch the open hand of a friend.
+I watch the quiet voice from the well.
+I watch the morning over the kingdom.
+I watch the last coin in the pocket.
+I salute the courtyard fountain.
+I salute the old castle stones.
+I salute the silent green cap.
+I salute the moon above the moat.
+I salute the blue coins below the bridge.
+I salute the star behind the cloud.
+I salute the shadow beside the tower.
+I salute the ripples at the gate.
+I salute the lantern at the wall.
+I salute the wind through the trees.
+I salute the secret under the water.
+I salute the echo in the courtyard.
+I salute the bell beyond the roof.
+I salute the mist around the fountain.
+I salute the path to the castle.
+I salute the courage of a brother.
+I salute the green light in the night.
+I salute the laughter past the doors.
+I salute the footsteps on the stone.
+I salute the promise beneath the stars.
+I salute the hidden cannon in the square.
+I salute the open hand of a friend.
+I salute the quiet voice from the well.
+I salute the morning over the kingdom.
+I salute the last coin in the pocket.
+I imagine the courtyard fountain.
+I imagine the old castle stones.
+I imagine the silent green cap.
+I imagine the moon above the moat.
+I imagine the blue coins below the bridge.
+I imagine the star behind the cloud.
+I imagine the shadow beside the tower.
+I imagine the ripples at the gate.
+I imagine the lantern at the wall.
+I imagine the wind through the trees.
+I imagine the secret under the water.
+I imagine the echo in the courtyard.
+I imagine the bell beyond the roof.
+I imagine the mist around the fountain.
+I imagine the path to the castle.
+I imagine the courage of a brother.
+I imagine the green light in the night.
+I imagine the laughter past the doors.
+I imagine the footsteps on the stone.
+I imagine the promise beneath the stars.
+I imagine the hidden cannon in the square.
+I imagine the open hand of a friend.
+I imagine the quiet voice from the well.
+I imagine the morning over the kingdom.
+I imagine the last coin in the pocket.
+I cherish the courtyard fountain.
+I cherish the old castle stones.
+I cherish the silent green cap.
+I cherish the moon above the moat.
+I cherish the blue coins below the bridge.
+I cherish the star behind the cloud.
+I cherish the shadow beside the tower.
+I cherish the ripples at the gate.
+I cherish the lantern at the wall.
+I cherish the wind through the trees.
+I cherish the secret under the water.
+I cherish the echo in the courtyard.
+I cherish the bell beyond the roof.
+I cherish the mist around the fountain.
+I cherish the path to the castle.
+I cherish the courage of a brother.
+I cherish the green light in the night.
+I cherish the laughter past the doors.
+I cherish the footsteps on the stone.
+I cherish the promise beneath the stars.
+I cherish the hidden cannon in the square.
+I cherish the open hand of a friend.
+I cherish the quiet voice from the well.
+I cherish the morning over the kingdom.
+I cherish the last coin in the pocket.
+I search for the courtyard fountain.
+I search for the old castle stones.
+I search for the silent green cap.
+I search for the moon above the moat.
+I search for the blue coins below the bridge.
+I search for the star behind the cloud.
+I search for the shadow beside the tower.
+I search for the ripples at the gate.
+I search for the lantern at the wall.
+I search for the wind through the trees.
+I search for the secret under the water.
+I search for the echo in the courtyard.
+I search for the bell beyond the roof.
+I search for the mist around the fountain.
+I search for the path to the castle.
+I search for the courage of a brother.
+I search for the green light in the night.
+I search for the laughter past the doors.
+I search for the footsteps on the stone.
+I search for the promise beneath the stars.
+I search for the hidden cannon in the square.
+I search for the open hand of a friend.
+I search for the quiet voice from the well.
+I search for the morning over the kingdom.
+I search for the last coin in the pocket.
+I recognize the courtyard fountain.
+I recognize the old castle stones.
+I recognize the silent green cap.
+I recognize the moon above the moat.
+I recognize the blue coins below the bridge.
+I recognize the star behind the cloud.
+I recognize the shadow beside the tower.
+I recognize the ripples at the gate.
+I recognize the lantern at the wall.
+I recognize the wind through the trees.
+I recognize the secret under the water.
+I recognize the echo in the courtyard.
+I recognize the bell beyond the roof.
+I recognize the mist around the fountain.
+I recognize the path to the castle.
+I recognize the courage of a brother.
+I recognize the green light in the night.
+I recognize the laughter past the doors.
+I recognize the footsteps on the stone.
+I recognize the promise beneath the stars.
+I recognize the hidden cannon in the square.
+I recognize the open hand of a friend.
+I recognize the quiet voice from the well.
+I recognize the morning over the kingdom.
+I recognize the last coin in the pocket.
+I call upon the courtyard fountain.
+I call upon the old castle stones.
+I call upon the silent green cap.
+I call upon the moon above the moat.
+I call upon the blue coins below the bridge.
+I call upon the star behind the cloud.
+I call upon the shadow beside the tower.
+I call upon the ripples at the gate.
+I call upon the lantern at the wall.
+I call upon the wind through the trees.
+I call upon the secret under the water.
+I call upon the echo in the courtyard.
+I call upon the bell beyond the roof.
+I call upon the mist around the fountain.
+I call upon the path to the castle.
+I call upon the courage of a brother.
+I call upon the green light in the night.
+I call upon the laughter past the doors.
+I call upon the footsteps on the stone.
+I call upon the promise beneath the stars.
+I call upon the hidden cannon in the square.
+I call upon the open hand of a friend.
+I call upon the quiet voice from the well.
+I call upon the morning over the kingdom.
+I call upon the last coin in the pocket.
+I stand beside the courtyard fountain.
+I stand beside the old castle stones.
+I stand beside the silent green cap.
+I stand beside the moon above the moat.
+I stand beside the blue coins below the bridge.
+I stand beside the star behind the cloud.
+I stand beside the shadow beside the tower.
+I stand beside the ripples at the gate.
+I stand beside the lantern at the wall.
+I stand beside the wind through the trees.
+I stand beside the secret under the water.
+I stand beside the echo in the courtyard.
+I stand beside the bell beyond the roof.
+I stand beside the mist around the fountain.
+I stand beside the path to the castle.
+I stand beside the courage of a brother.
+I stand beside the green light in the night.
+I stand beside the laughter past the doors.
+I stand beside the footsteps on the stone.
+I stand beside the promise beneath the stars.
+I stand beside the hidden cannon in the square.
+I stand beside the open hand of a friend.
+I stand beside the quiet voice from the well.
+I stand beside the morning over the kingdom.
+I stand beside the last coin in the pocket.
+I wait for the courtyard fountain.
+I wait for the old castle stones.
+I wait for the silent green cap.
+I wait for the moon above the moat.
+I wait for the blue coins below the bridge.
+I wait for the star behind the cloud.
+I wait for the shadow beside the tower.
+I wait for the ripples at the gate.
+I wait for the lantern at the wall.
+I wait for the wind through the trees.
+I wait for the secret under the water.
+I wait for the echo in the courtyard.
+I wait for the bell beyond the roof.
+I wait for the mist around the fountain.
+I wait for the path to the castle.
+I wait for the courage of a brother.
+I wait for the green light in the night.
+I wait for the laughter past the doors.
+I wait for the footsteps on the stone.
+I wait for the promise beneath the stars.
+I wait for the hidden cannon in the square.
+I wait for the open hand of a friend.
+I wait for the quiet voice from the well.
+I wait for the morning over the kingdom.
+I wait for the last coin in the pocket.
+I believe in the courtyard fountain.
+I believe in the old castle stones.
+I believe in the silent green cap.
+I believe in the moon above the moat.
+I believe in the blue coins below the bridge.
+I believe in the star behind the cloud.
+I believe in the shadow beside the tower.
+I believe in the ripples at the gate.
+I believe in the lantern at the wall.
+I believe in the wind through the trees.
+I believe in the secret under the water.
+I believe in the echo in the courtyard.
+I believe in the bell beyond the roof.
+I believe in the mist around the fountain.
+I believe in the path to the castle.
+I believe in the courage of a brother.
+I believe in the green light in the night.
+I believe in the laughter past the doors.
+I believe in the footsteps on the stone.
+I believe in the promise beneath the stars.
+I believe in the hidden cannon in the square.
+I believe in the open hand of a friend.
+I believe in the quiet voice from the well.
+I believe in the morning over the kingdom.
+I believe in the last coin in the pocket.
+I return to the courtyard fountain.
+I return to the old castle stones.
+I return to the silent green cap.
+I return to the moon above the moat.
+I return to the blue coins below the bridge.
+I return to the star behind the cloud.
+I return to the shadow beside the tower.
+I return to the ripples at the gate.
+I return to the lantern at the wall.
+I return to the wind through the trees.
+I return to the secret under the water.
+I return to the echo in the courtyard.
+I return to the bell beyond the roof.
+I return to the mist around the fountain.
+I return to the path to the castle.
+I return to the courage of a brother.
+I return to the green light in the night.
+I return to the laughter past the doors.
+I return to the footsteps on the stone.
+I return to the promise beneath the stars.
+I return to the hidden cannon in the square.
+I return to the open hand of a friend.
+I return to the quiet voice from the well.
+I return to the morning over the kingdom.

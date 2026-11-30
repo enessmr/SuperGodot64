@@ -1,201 +1,279 @@
 [gd_scene format=3 uid="uid://bjw13uwutue3a"]
 
-[ext_resource type="Script" uid="uid://wwotl5oqq8ic" path="res://libsm64_godot_demo/main.gd" id="1_w76b2"]
-[ext_resource type="PackedScene" uid="uid://b14covao5gpeh" path="res://libsm64_godot_demo/shared/rom_picker_dialog/rom_picker_dialog.tscn" id="2_kbqeo"]
-[ext_resource type="Texture2D" uid="uid://bhpmusye7byfd" path="res://assets/blackbg.png" id="3_dl5wy"]
-[ext_resource type="Script" uid="uid://l62pn1e6g5ll" path="res://assets/rompart.gd" id="3_ycqbp"]
+[ext_resource type="Script" uid="uid://wwotl5oqq8ic" path="res://libsm64_godot_demo/main.gd" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://b14covao5gpeh" path="res://libsm64_godot_demo/shared/rom_picker_dialog/rom_picker_dialog.tscn" id="2_picker"]
+[ext_resource type="Shader" uid="uid://bx74u42o5lb6h" path="res://libsm64_godot_demo/uv_repeat.gdshader" id="3_ah8dn"]
+[ext_resource type="Texture2D" uid="uid://11gxtlcnx3pp" path="res://assets/rom_select/logo_clean.png" id="3_logo"]
+[ext_resource type="Texture2D" uid="uid://behwjfqb0b3v" path="res://assets/textures/1.rgba16.png" id="3_ycqbp"]
+[ext_resource type="Texture2D" uid="uid://cyx4imb3nx6v7" path="res://assets/textures/0.rgba16.png" id="4_ah8dn"]
 [ext_resource type="FontFile" uid="uid://bbugorqp10c0d" path="res://assets/Mario64.ttf" id="4_u8ped"]
-[ext_resource type="Texture2D" uid="uid://ckcaygb6svs2t" path="res://assets/Logosm64ai.png" id="5_cit8l"]
+[ext_resource type="Shader" uid="uid://cjnsuus7eegpr" path="res://libsm64_godot_demo/uv_scroll_repeat.gdshader" id="5_bgbuo"]
+[ext_resource type="Texture2D" uid="uid://cj3vhcrrgqf3g" path="res://assets/file_select/texures/main_menu_seg7.03C68.rgba16.png" id="5_border"]
+[ext_resource type="Texture2D" uid="uid://bemjj1drw0rum" path="res://assets/textures/2.rgba16.png" id="6_ct5pj"]
+[ext_resource type="Texture2D" uid="uid://cxcvn4qvi476a" path="res://assets/file_select/texures/main_menu_seg7.04468.rgba16.png" id="10_2q6b5"]
+[ext_resource type="Texture2D" uid="uid://nd3wsc452tic" path="res://assets/file_select/texures/main_menu_seg7.04C68.rgba16.png" id="12_blq07"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_pxfdq"]
-font = ExtResource("4_u8ped")
-font_size = 32
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ycqbp"]
+shader = ExtResource("3_ah8dn")
+shader_parameter/uv_loop = 2.37
 
-[node name="Main" type="Control" unique_id=768705656]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bgbuo"]
+shader = ExtResource("5_bgbuo")
+shader_parameter/uv_loop = 20.0
+shader_parameter/albedo_texture = ExtResource("6_ct5pj")
+shader_parameter/scroll_x = true
+shader_parameter/scroll_y = true
+shader_parameter/scroll_speed_x = -1.0
+shader_parameter/scroll_speed_y = -1.0
+shader_parameter/alpha = 0.5
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_0v23j"]
+texture = ExtResource("10_2q6b5")
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+region_rect = Rect2(0.4128418, 744.6907, 1019.14014, 695.3093)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_2q6b5"]
+texture = ExtResource("5_border")
+region_rect = Rect2(0.4128418, 744.6907, 1019.14014, 695.3093)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_blq07"]
+texture = ExtResource("12_blq07")
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+region_rect = Rect2(-5.539673, 861.31323, 815.96716, 578.68677)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0v23j"]
+shader = ExtResource("3_ah8dn")
+shader_parameter/uv_loop = 6.0
+
+[node name="Main" type="Control" unique_id=985060611]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_w76b2")
+script = ExtResource("1_main")
 
-[node name="RomPickerDialog" parent="." unique_id=226692284 instance=ExtResource("2_kbqeo")]
+[node name="RomPickerDialog" parent="." unique_id=846858970 instance=ExtResource("2_picker")]
 unique_name_in_owner = true
 oversampling_override = 1.0
-position = Vector2i(0, 36)
-size = Vector2i(515, 180)
+mode_overrides_title = true
 
-[node name="DemoSelection" type="VBoxContainer" parent="." unique_id=956882450]
-z_index = -3100
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="HSeparator" type="HSeparator" parent="DemoSelection" unique_id=1790292565]
-layout_mode = 2
-
-[node name="DemosLabel" type="Label" parent="DemoSelection" unique_id=1207677195]
-layout_mode = 2
-text = "Select which scenario to play:"
-
-[node name="InitialScenarioButton" type="Button" parent="DemoSelection" unique_id=1778654202]
-z_index = -1
-layout_mode = 2
-disabled = true
-text = "Initial Scenario"
-
-[node name="ManyMariosButton" type="Button" parent="DemoSelection" unique_id=1392678052]
-z_index = -1
-layout_mode = 2
-disabled = true
-text = "Many Marios"
-
-[node name="FlyingRangeButton" type="Button" parent="DemoSelection" unique_id=961881425]
-z_index = -1
-layout_mode = 2
-disabled = true
-text = "Flying Range"
-
-[node name="BobOmbBattlefieldButton" type="Button" parent="DemoSelection" unique_id=1271682030]
-z_index = -1
-layout_mode = 2
-disabled = true
-text = "Bob-Omb Battlefield"
-
-[node name="LevelContainer" type="Node3D" parent="." unique_id=899726461]
+[node name="LevelContainer" type="Node3D" parent="." unique_id=1506580369]
 unique_name_in_owner = true
 
-[node name="Control" type="Control" parent="." unique_id=666758623]
+[node name="Background" type="TextureRect" parent="." unique_id=729106622]
 z_index = -1
+texture_filter = 6
+material = SubResource("ShaderMaterial_ycqbp")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_ah8dn")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Bricks1" type="TextureRect" parent="." unique_id=1421636974]
+texture_filter = 6
+material = SubResource("ShaderMaterial_ycqbp")
+layout_mode = 1
+offset_left = 72.0
+offset_top = 32.0
+offset_right = 92.0
+offset_bottom = 596.33
+texture = ExtResource("3_ycqbp")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Bricks2" type="TextureRect" parent="." unique_id=145247283]
+texture_filter = 6
+material = SubResource("ShaderMaterial_ycqbp")
+layout_mode = 1
+offset_left = 92.0
+offset_top = 32.0
+offset_right = 1080.0
+offset_bottom = 52.0
+texture = ExtResource("3_ycqbp")
+expand_mode = 1
+stretch_mode = 1
+flip_h = true
+
+[node name="Bricks3" type="TextureRect" parent="." unique_id=1939240385]
+texture_filter = 6
+material = SubResource("ShaderMaterial_ycqbp")
+layout_mode = 1
+offset_left = 1059.7
+offset_top = 32.0
+offset_right = 1079.7
+offset_bottom = 596.33
+texture = ExtResource("3_ycqbp")
+expand_mode = 1
+stretch_mode = 1
+flip_h = true
+
+[node name="Bricks4" type="TextureRect" parent="." unique_id=997899508]
+texture_filter = 6
+material = SubResource("ShaderMaterial_ycqbp")
+layout_mode = 1
+offset_left = 72.0
+offset_top = 596.0
+offset_right = 92.0
+offset_bottom = 616.67
+texture = ExtResource("3_ycqbp")
+expand_mode = 1
+stretch_mode = 1
+flip_v = true
+
+[node name="Bricks5" type="TextureRect" parent="." unique_id=341370809]
+texture_filter = 6
+material = SubResource("ShaderMaterial_ycqbp")
+layout_mode = 1
+offset_left = 92.0
+offset_top = 596.33
+offset_right = 1080.0
+offset_bottom = 617.0
+texture = ExtResource("3_ycqbp")
+expand_mode = 1
+stretch_mode = 1
+flip_h = true
+flip_v = true
+
+[node name="Frame" type="TextureRect" parent="." unique_id=833026315]
+z_index = 1
+material = SubResource("ShaderMaterial_bgbuo")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.08
+anchor_top = 0.08
+anchor_right = 0.92
+anchor_bottom = 0.92
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_ct5pj")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="ScreenCenter" type="CenterContainer" parent="Frame" unique_id=694075056]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 10.0
+offset_right = -20.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RomContent" type="VBoxContainer" parent="Frame/ScreenCenter" unique_id=1157724606]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="RomLogo" type="TextureRect" parent="Frame/ScreenCenter/RomContent" unique_id=114974600]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(600, 168)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heading" type="Label" parent="Frame/ScreenCenter/RomContent" unique_id=1634726799]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5372549)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 6
+theme_override_fonts/font = ExtResource("4_u8ped")
+theme_override_font_sizes/font_size = 32
+text = "ROM REQUIRED!"
+horizontal_alignment = 1
+
+[node name="Instructions" type="Label" parent="Frame/ScreenCenter/RomContent" unique_id=2021041902]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.52156866)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 6
+theme_override_fonts/font = ExtResource("4_u8ped")
+theme_override_font_sizes/font_size = 32
+text = "SELECT YOUR SUPER MARIO 64 (USA) ROM
+(.Z64 OR .N64) TO BEGIN."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ChooseRomButton" type="Button" parent="Frame/ScreenCenter/RomContent" unique_id=1313381430]
+unique_name_in_owner = true
+z_index = 2
+texture_filter = 6
+texture_repeat = 2
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("4_u8ped")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxTexture_0v23j")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_2q6b5")
+theme_override_styles/hover = SubResource("StyleBoxTexture_blq07")
+text = "SELECT ROM"
+
+[node name="RomStatus" type="Label" parent="Frame/ScreenCenter/RomContent" unique_id=399933432]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 1, 0.35, 1)
+theme_override_fonts/font = ExtResource("4_u8ped")
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RomInfo" type="Label" parent="Frame/ScreenCenter/RomContent" unique_id=1357513597]
+unique_name_in_owner = true
+z_index = 1
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5372549)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 6
+theme_override_fonts/font = ExtResource("4_u8ped")
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Frame2" type="TextureRect" parent="." unique_id=1303135501]
+material = SubResource("ShaderMaterial_0v23j")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.08
+anchor_top = 0.08
+anchor_right = 0.92
+anchor_bottom = 0.92
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("3_ycqbp")
+texture = ExtResource("3_ycqbp")
+expand_mode = 1
+stretch_mode = 1
 
-[node name="TextureRect" type="TextureRect" parent="Control" unique_id=1519388656]
-visible = false
-z_index = -13
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("3_dl5wy")
-
-[node name="PickRomLabel" type="Label" parent="Control" unique_id=536862858]
-unique_name_in_owner = true
-z_index = -11
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -313.0
-offset_top = 29.5
-offset_right = 323.0
-offset_bottom = 75.5
-grow_horizontal = 2
-grow_vertical = 2
-text = "Pick a GENIUNE SM64 ROM, by pressing the screen."
-label_settings = SubResource("LabelSettings_pxfdq")
-
-[node name="WrongRomLabel" type="Label" parent="Control" unique_id=284314071]
-unique_name_in_owner = true
-visible = false
-z_index = -11
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -313.0
-offset_top = 29.5
-offset_right = 323.0
-offset_bottom = 75.5
-grow_horizontal = 2
-grow_vertical = 2
-text = "INCORRECT ROM! Please pick a REAL Super Mario 64 (USA) ROM."
-label_settings = SubResource("LabelSettings_pxfdq")
-
-[node name="CorrectRomLabel" type="Label" parent="Control" unique_id=861157353]
-unique_name_in_owner = true
-visible = false
-z_index = -11
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -142.0
-offset_top = 29.5
-offset_right = 175.0
-offset_bottom = 75.5
-grow_horizontal = 2
-grow_vertical = 2
-text = "ROM is correct. Loading..."
-label_settings = SubResource("LabelSettings_pxfdq")
-
-[node name="TextureRect2" type="TextureButton" parent="Control" unique_id=1796835792]
-z_index = -12
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -205.0
-offset_top = -133.0
-offset_right = 286.0
-offset_bottom = 112.5
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 1
-texture_normal = ExtResource("5_cit8l")
-texture_pressed = ExtResource("5_cit8l")
-texture_hover = ExtResource("5_cit8l")
-texture_disabled = ExtResource("5_cit8l")
-texture_focused = ExtResource("5_cit8l")
-ignore_texture_size = true
-stretch_mode = 0
-
-[node name="PickRomButton" type="TextureButton" parent="Control" unique_id=2003497536]
-z_index = -13
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-scale = Vector2(1.8921604, 2.7335682)
-mouse_filter = 1
-texture_normal = ExtResource("3_dl5wy")
-texture_pressed = ExtResource("3_dl5wy")
-texture_hover = ExtResource("3_dl5wy")
-texture_disabled = ExtResource("3_dl5wy")
-texture_focused = ExtResource("3_dl5wy")
-stretch_mode = 0
-
-[connection signal="pressed" from="DemoSelection/InitialScenarioButton" to="." method="_on_initial_scenario_button_pressed"]
-[connection signal="pressed" from="DemoSelection/ManyMariosButton" to="." method="_on_many_marios_button_pressed"]
-[connection signal="pressed" from="DemoSelection/FlyingRangeButton" to="." method="_on_flying_range_button_pressed"]
-[connection signal="pressed" from="DemoSelection/BobOmbBattlefieldButton" to="." method="_on_bob_omb_battlefield_button_pressed"]
-[connection signal="pressed" from="Control/TextureRect2" to="." method="_on_pick_rom_button_pressed"]
-[connection signal="pressed" from="Control/PickRomButton" to="." method="_on_pick_rom_button_pressed"]
+[connection signal="rom_loaded" from="RomPickerDialog" to="." method="_on_rom_loaded"]
+[connection signal="pressed" from="Frame/ScreenCenter/RomContent/ChooseRomButton" to="." method="_on_pick_rom_button_pressed"]

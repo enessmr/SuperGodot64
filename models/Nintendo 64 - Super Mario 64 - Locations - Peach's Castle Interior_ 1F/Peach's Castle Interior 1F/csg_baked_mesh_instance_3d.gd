@@ -174,7 +174,7 @@ func _update_painting_state() -> void:
 	)
 
 	var close_to_painting: bool = (
-		mario_local_z >= -EDGE_TOLERANCE and mario_local_z <= trigger_distance
+		absf(mario_local_z) <= trigger_distance
 		and x_inside
 		and y_inside
 	)
@@ -199,7 +199,7 @@ func _update_painting_state() -> void:
 		and not was_in_entry_zone
 	)
 
-	if auto_enter and just_entered_entry_zone and not mario_stopped:
+	if auto_enter and just_entered_entry_zone and not mario_stopped and _can_enter_painting():
 		_start_entry_ripple()
 		_stop_and_hide_mario_on_entry()
 		return
@@ -211,17 +211,26 @@ func _update_painting_state() -> void:
 
 
 func _body_enters_painting(current: Vector3, previous: Vector3, has_previous: bool) -> bool:
-	var contact_z := MARIO_RADIUS / maxf(global_basis.z.length(), 0.0001) + entry_distance
+	var front_contact_z := MARIO_RADIUS / maxf(global_basis.z.length(), 0.0001) + entry_distance
+	# Recover Mario from the space behind the wall even when the painting's
+	# ordinary ripple proximity is narrower than his body.
+	var back_contact_z := maxf(1.0, maxf(trigger_distance, front_contact_z))
 	var contact := current
 	if has_previous:
-		# Only movement toward the front face enters; backside/receding contact does not.
-		if previous.z < 0.0 or current.z >= previous.z - 0.000001 or current.z > contact_z:
-			return false
-		if previous.z > contact_z:
-			var fraction := (previous.z - contact_z) / (previous.z - current.z)
-			contact = previous.lerp(current, fraction)
+		if previous.z >= 0.0:
+			if current.z >= previous.z - 0.000001 or current.z > front_contact_z:
+				return false
+			if previous.z > front_contact_z:
+				var fraction := (previous.z - front_contact_z) / (previous.z - current.z)
+				contact = previous.lerp(current, fraction)
+		else:
+			if current.z <= previous.z + 0.000001 or current.z < -back_contact_z:
+				return false
+			if previous.z < -back_contact_z:
+				var fraction := (-back_contact_z - previous.z) / (current.z - previous.z)
+				contact = previous.lerp(current, fraction)
 	else:
-		if current.z < 0.0 or current.z > contact_z:
+		if current.z < -back_contact_z or current.z > front_contact_z:
 			return false
 	return contact.x >= 0.0 and contact.x <= painting_width and contact.y >= 0.0 and contact.y <= painting_height
 
@@ -249,7 +258,7 @@ func _update_continuous_state() -> void:
 
 func close_enough_for_ripple() -> bool:
 	return (
-		mario_local_z >= -EDGE_TOLERANCE and mario_local_z <= trigger_distance
+		absf(mario_local_z) <= trigger_distance
 		and mario_local_x >= -EDGE_TOLERANCE
 		and mario_local_x <= painting_width + EDGE_TOLERANCE
 		and mario_local_y >= -EDGE_TOLERANCE
@@ -261,7 +270,16 @@ func should_enter_painting() -> bool:
 	if not auto_enter:
 		return false
 
-	return is_in_entry_zone
+	return is_in_entry_zone and _can_enter_painting()
+
+
+func _can_enter_painting() -> bool:
+	if CustomGlobals._exit_in_progress:
+		return false
+	if mario is LibSM64Mario:
+		if mario.is_collecting_star() or (int(mario.action) & LibSM64.ACT_FLAG_INTANGIBLE) != 0:
+			return false
+	return true
 
 
 func _start_passive_ripple() -> void:

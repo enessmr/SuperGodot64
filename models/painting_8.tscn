@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://buccyovlgv65c"]
+
+[ext_resource type="PackedScene" uid="uid://dklalbp6ih8uu" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 2F+/Peach's Castle Interior 2F/Painting8.dae" id="1_n6cwp"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_qrau2"]
+
+[node name="Painting8" unique_id=1446527471 instance=ExtResource("1_n6cwp")]
+
+[node name="Mesh0" parent="Node0_root/Node1_scale" parent_id_path=PackedInt32Array(1829725643) index="0" unique_id=859450517 groups=["libsm64_static_surfaces"]]
+
+[node name="Mesh1" parent="Node0_root/Node1_scale" parent_id_path=PackedInt32Array(1829725643) index="1" unique_id=353867845]
+visible = false
+
+[node name="Mesh2" parent="Node0_root/Node1_scale" parent_id_path=PackedInt32Array(1829725643) index="2" unique_id=671442361]
+visible = false
+
+[node name="Mesh3" parent="Node0_root/Node1_scale" parent_id_path=PackedInt32Array(1829725643) index="3" unique_id=1116933892 groups=["libsm64_static_surfaces"]]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Node0_root/Node1_scale" parent_id_path=PackedInt32Array(1829725643) index="4" unique_id=454729520]
+visible = false
+mesh = SubResource("PlaneMesh_qrau2")

@@ -27,18 +27,24 @@ func _run() -> void:
 	get_tree().current_scene = interior
 	var mario := interior.get_node("LibSM64Mario") as LibSM64Mario
 	check(mario.action == LibSM64.ACT_IDLE and mario._mario_interpolator.mario_state_current.action == LibSM64.ACT_IDLE, "interior creates idle Mario before any deferred entry callback")
+	check((mario.flags & (LibSM64.MARIO_NORMAL_CAP | LibSM64.MARIO_CAP_ON_HEAD)) == (LibSM64.MARIO_NORMAL_CAP | LibSM64.MARIO_CAP_ON_HEAD), "interior starts with Mario's normal cap on his head")
 	check(mario._mario_interpolator.mario_state_current.anim_id != LibSM64.MARIO_ANIM_FORWARD_SPINNING, "interior never displays the airborne spawn animation")
 	await settle()
 	mario.set_process(false)
 	mario.set_physics_process(false)
 	var rig := mario.get_node("CameraRig")
-	check(rig.native_level == 6 and rig.native_mode == 13 and not rig.use_scene_start_view, "interior uses its original castle fixed camera configuration")
+	check(rig.native_level == 6 and rig.native_mode == 4 and not rig.use_scene_start_view, "interior uses SM64 castle close camera mode")
 	for frame in 30:
 		mario._tick()
 		mario._update_non_lerped_members_from_mario_state()
 	check(mario.action == LibSM64.ACT_IDLE, "idle castle startup does not switch Mario into a cutscene action")
 	check(not rig._current_view.is_empty() and rig._current_view.position.is_finite(), "castle camera produces a finite native view")
+	check(int(rig._current_view.mode) == 4, "native castle camera remains in close mode after startup")
 	check(rig._current_view.position.distance_to(mario.global_position) > 2.0, "castle camera stays clear of Mario instead of using the overlapping authored rig offset")
+	mario.flags = 0
+	CustomGlobals.pending_course_exit = {"scene": "res://assets/castle_interior.tscn", "marker": "", "use_entry_pose": false, "pose": mario.global_transform, "lives": mario.lives, "pause_exit": true}
+	CustomGlobals.apply_course_exit(mario)
+	check((mario.flags & (LibSM64.MARIO_NORMAL_CAP | LibSM64.MARIO_CAP_ON_HEAD)) == (LibSM64.MARIO_NORMAL_CAP | LibSM64.MARIO_CAP_ON_HEAD), "course return puts Mario's normal cap back on his head")
 	# The decomp's moat grill blocks the entry until the moat is drained.
 	SaveManager.active_save["moat_drained"] = true
 	get_tree().change_scene_to_file("res://assets/peach_castle.tscn")

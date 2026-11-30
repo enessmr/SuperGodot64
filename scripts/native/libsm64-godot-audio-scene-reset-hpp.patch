@@ -1,0 +1,9 @@
+--- a/extension/src/libsm64.hpp
++++ b/extension/src/libsm64.hpp
+@@ -1411,6 +1411,8 @@ public:
+ 	// extern SM64_LIB_FN void sm64_audio_init( const uint8_t *rom );
+ 	void audio_init(const godot::PackedByteArray &p_rom);
++	// extern SM64_LIB_FN void sm64_audio_scene_reset( void );
++	void audio_scene_reset();
+ 	// extern SM64_LIB_FN uint32_t sm64_audio_tick( uint32_t numQueuedSamples, uint32_t numDesiredSamples, int16_t *audio_buffer );
+ 	godot::PackedVector2Array audio_tick(int p_queued_frames, int p_desired_frames);

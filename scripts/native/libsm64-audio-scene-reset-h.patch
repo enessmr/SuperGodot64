@@ -1,0 +1,8 @@
+--- a/src/libsm64.h
++++ b/src/libsm64.h
+@@ -155,6 +155,8 @@ extern SM64_LIB_FN void sm64_audio_init( const uint8_t *rom );
+ extern SM64_LIB_FN uint32_t sm64_audio_tick( uint32_t numQueuedSamples, uint32_t numDesiredSamples, int16_t *audio_buffer );
++// Stops all SFX banks and resets the sound request queue; call on scene changes.
++extern SM64_LIB_FN void sm64_audio_scene_reset( void );
+ 
+ extern SM64_LIB_FN void sm64_static_surfaces_load( const struct SM64Surface *surfaceArray, uint32_t numSurfaces );

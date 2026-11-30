@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://k6pvkusk0wk0"
+path="res://.godot/imported/ssr.glsl-da0c9b0d4a00a02bbc29aac26237689c.res"
+
+[deps]
+
+source_file="res://assets/mobile_screen_space/ssr.glsl"
+dest_files=["res://.godot/imported/ssr.glsl-da0c9b0d4a00a02bbc29aac26237689c.res"]
+
+[params]
+

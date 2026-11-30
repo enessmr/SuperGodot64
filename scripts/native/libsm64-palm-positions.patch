@@ -1,0 +1,82 @@
+--- a/src/libsm64.c
++++ b/src/libsm64.c
+@@ -1063,3 +1063,8 @@
+     }
+     return -1;
+ }
++
++SM64_LIB_FN int sm64_get_render_hand_positions(float *positions)
++{
++    return gfx_adapter_copy_hand_positions(positions);
++}
+--- a/src/libsm64.h
++++ b/src/libsm64.h
+@@ -160,6 +160,8 @@
+ extern SM64_LIB_FN int32_t sm64_mario_create( float x, float y, float z );
+ extern SM64_LIB_FN void sm64_mario_tick( int32_t marioId, const struct SM64MarioInputs *inputs, struct SM64MarioState *outState, struct SM64MarioGeometryBuffers *outBuffers );
+ extern SM64_LIB_FN void sm64_mario_delete( int32_t marioId );
++/* Palms from the most recent mario_tick render; consumed immediately by host. */
++extern SM64_LIB_FN int sm64_get_render_hand_positions(float *positions);
+ 
+ extern SM64_LIB_FN void sm64_set_mario_action(int32_t marioId, uint32_t action);
+ extern SM64_LIB_FN void sm64_set_mario_action_arg(int32_t marioId, uint32_t action, uint32_t actionArg);
+--- a/src/gfx_adapter.c
++++ b/src/gfx_adapter.c
+@@ -14,6 +14,19 @@
+ extern const Gfx mario_metal_cap_wings_transparent[];
+ extern const Gfx mario_right_hand_cap_wings[];
+ extern const Gfx mario_metal_right_hand_cap_shared_dl_wings[];
++extern const Gfx mario_left_hand_closed_shared_dl[], mario_left_hand_open_shared_dl[];
++extern const Gfx mario_medium_poly_left_hand_closed_shared_dl[], mario_low_poly_left_hand_closed_shared_dl[];
++extern const Gfx mario_right_hand_closed_dl[], mario_right_hand_open_dl[], mario_right_hand_peace_shared_dl[];
++extern const Gfx mario_medium_poly_right_hand_closed_dl[], mario_low_poly_right_hand_closed_dl[];
++extern const Gfx mario_right_hand_cap_hand_position_dl[];
++
++static Vec3f s_renderHandPositions[2];
++static unsigned int s_renderHandsFound;
++
++int gfx_adapter_copy_hand_positions(float *positions) {
++    memcpy(positions, s_renderHandPositions, sizeof(s_renderHandPositions));
++    return s_renderHandsFound == 3;
++}
+ 
+ static Mat4 s_curMatrix;
+ static float s_curColor[3];
+@@ -49,6 +62,19 @@
+ 
+ static void process_display_list( void *dl )
+ {
++    int hand = -1;
++    if (dl == (void *)mario_left_hand_closed_shared_dl || dl == (void *)mario_left_hand_open_shared_dl
++        || dl == (void *)mario_medium_poly_left_hand_closed_shared_dl || dl == (void *)mario_low_poly_left_hand_closed_shared_dl)
++        hand = 0;
++    if (dl == (void *)mario_right_hand_closed_dl || dl == (void *)mario_right_hand_open_dl
++        || dl == (void *)mario_right_hand_peace_shared_dl || dl == (void *)mario_right_hand_cap_hand_position_dl
++        || dl == (void *)mario_medium_poly_right_hand_closed_dl || dl == (void *)mario_low_poly_right_hand_closed_dl)
++        hand = 1;
++    if (hand >= 0) {
++        Vec3f palm = {20.0f, 0.0f, 0.0f};
++        mtxf_mul_vec3f_x(s_curMatrix, palm, 1.0f, s_renderHandPositions[hand]);
++        s_renderHandsFound |= 1u << hand;
++    }
+     // Metal body parts share texture state across display lists. Restore it
+     // after the wings, or the remaining body will inherit their alpha mask.
+     const int is_wings = dl == (void *)mario_cap_wings
+@@ -258,6 +284,7 @@
+ 
+ void gfx_adapter_bind_output_buffers( struct SM64MarioGeometryBuffers *outBuffers )
+ {
++    s_renderHandsFound = 0;
+     // Display-list state belongs to this Mario frame. In particular, metal
+     // vanish shared body lists must not inherit last frame's wing texture.
+     s_textureOn = 0;
+--- a/src/gfx_adapter.h
++++ b/src/gfx_adapter.h
+@@ -12,4 +12,5 @@
+ extern void gSPMatrix( void *pkt, Mtx *m, uint8_t flags );
+ extern void gSPDisplayList( void *pkt, struct DisplayListNode *dl );
+ 
+-extern void gfx_adapter_bind_output_buffers( struct SM64MarioGeometryBuffers *outBuffers );
+\ No newline at end of file
++extern void gfx_adapter_bind_output_buffers( struct SM64MarioGeometryBuffers *outBuffers );
++extern int gfx_adapter_copy_hand_positions(float *positions);

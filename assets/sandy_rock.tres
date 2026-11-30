@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bye73x30pxm73"]
+
+[ext_resource type="Texture2D" uid="uid://diib4vt8vnvos" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Exterior/Peach's Castle Exterior/tex_9002000.png" id="1_q3p44"]
+
+[resource]
+resource_name = "Mat7"
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_q3p44")

@@ -6,15 +6,31 @@ var mario: LibSM64Mario
 var dialog: CanvasLayer
 var _started := false
 var _ready_ticks := 0
+var _holding_player := false
 
 func configure(player: LibSM64Mario) -> void:
 	mario = player
 	mario.simulation_tick_completed.connect(_arrival_tick)
 
 func _arrival_tick() -> void:
-	# Automatic dialogs in the decomp wait eight native frames before opening.
-	# This also lets a direct spawn render Mario and initialize its camera.
-	_ready_ticks = mini(_ready_ticks + 1, 8) if can_trigger() else 0
+	if not can_trigger():
+		if not _holding_player:
+			_ready_ticks = 0
+		return
+	if not _holding_player:
+		_begin_hold()
+		return
+	# Eight locked native frames turn Mario's head up before the box opens.
+	_ready_ticks = mini(_ready_ticks + 1, 8)
+	if _ready_ticks == 8:
+		try_show()
+
+func _begin_hold() -> void:
+	mario.velocity = Vector3.ZERO
+	mario.forward_velocity = 0.0
+	mario.action = LibSM64.ACT_WAITING_FOR_DIALOG
+	mario.dialog_look_up = true
+	_holding_player = true
 
 func can_trigger() -> bool:
 	return (not _started and CustomGlobals.castle_welcome_pending
@@ -28,12 +44,19 @@ func _process(_delta: float) -> void:
 	try_show()
 
 func try_show() -> bool:
-	if not can_trigger() or _ready_ticks < 8:
+	if not can_trigger():
+		return false
+	if not _holding_player:
+		_begin_hold()
+	if _ready_ticks < 8:
 		return false
 	dialog = preload("res://assets/sm64_dialog.gd").new()
 	add_child(dialog)
-	if not dialog.show_dialog(mario, DIALOG_ID):
+	if not dialog.show_dialog(mario, DIALOG_ID, {"preserve_action": true}):
 		dialog.queue_free()
+		mario.action = LibSM64.ACT_IDLE
+		mario.dialog_look_up = false
+		_holding_player = false
 		return false
 	_started = true
 	# Mark only a successfully displayed greeting. No file is created here;
@@ -46,5 +69,8 @@ func try_show() -> bool:
 	return true
 
 func _finish() -> void:
+	mario.action = LibSM64.ACT_IDLE
+	mario.dialog_look_up = false
+	_holding_player = false
 	completed.emit()
 	queue_free()

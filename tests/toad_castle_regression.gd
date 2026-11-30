@@ -36,7 +36,7 @@ func _run() -> void:
 			continue
 		var frozen := mario.global_position
 		await get_tree().create_timer(0.1).timeout
-		check(mario.global_position.is_equal_approx(frozen) and mario.play_mode == LibSM64Mario.PlayMode.PAUSED, "Mario remains frozen while scene and audio run")
+		check(mario.global_position.is_equal_approx(frozen) and mario.play_mode == LibSM64Mario.PlayMode.DIALOG, "Mario remains locked while scene and audio run")
 		check(dialog.lines[0] == dialog.encode_buttons(dialog.DATA.data.dialogs[str(expected[i])].text.split("\n")[0]), "native authored lines retain their exact breaks")
 		dialog.set_process(false)
 		for frame in 1200:

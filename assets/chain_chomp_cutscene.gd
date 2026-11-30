@@ -58,7 +58,8 @@ func begin(target: Node3D, player: LibSM64Mario, npc_dialog := true, focus_heigh
 		mario.velocity = Vector3.ZERO
 		mario.forward_velocity = 0
 		mario.action = LibSM64.ACT_WAITING_FOR_DIALOG
-	mario.pause_game()
+	if _npc_dialog: mario.pause_for_dialog()
+	else: mario.pause_game()
 	active = true
 	add_to_group("sm64_object_cutscene")
 	process_priority = 20
@@ -110,7 +111,7 @@ func _finish() -> void:
 	active = false
 	remove_from_group("sm64_object_cutscene")
 	if is_instance_valid(_camera): _camera.transform = _saved_camera_local
-	if is_instance_valid(mario) and mario.id >= 0 and mario.play_mode == LibSM64Mario.PlayMode.PAUSED and (not _npc_dialog or mario.action == LibSM64.ACT_WAITING_FOR_DIALOG):
+	if is_instance_valid(mario) and mario.id >= 0 and mario.play_mode == (LibSM64Mario.PlayMode.DIALOG if _npc_dialog else LibSM64Mario.PlayMode.PAUSED) and (not _npc_dialog or mario.action == LibSM64.ACT_WAITING_FOR_DIALOG):
 		if _npc_dialog: mario.action = LibSM64.ACT_IDLE
 		mario.resume_game()
 	if is_instance_valid(_rig):

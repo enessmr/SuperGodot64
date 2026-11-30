@@ -308,26 +308,29 @@ func _setup_race() -> void:
 	race = preload("res://assets/koopa.tscn").instantiate() as Koopa3D
 	race.race_mode = true
 	race.race_endpoint = flag
-	race.scale = Vector3.ONE * 0.6
+	# bhv_koopa_init scales Koopa the Quick to three times a normal Koopa.
+	race.scale = Vector3.ONE * 3.0
 	_place(race, "KoopaTheQuick", Vector3(-4004,0,5221))
 	race.race_requested.connect(_race_prompt)
 	race.race_result.connect(_race_result)
 	race.race_star_requested.connect(func(at: Vector3): spawn_star_world(2, at))
-	race.race_started.connect(func(): LibSM64.play_music(LibSM64.SEQ_PLAYER_LEVEL, (4 << 8) | LibSM64.SEQ_EVENT_RACE))
+	race.race_started.connect(func(): level.get_node("Interface/HUD").start_race_timer())
+	race.race_timer_stopped.connect(func(): level.get_node("Interface/HUD").stop_race_timer())
 
 func _race_prompt(id: int) -> void:
 	var box := preload("res://assets/sm64_dialog.gd").new()
 	add_child(box)
-	if box.show_dialog(mario, id, {"response":true}):
+	if box.show_dialog(mario, id, {"response":true, "target":race}):
 		box.response_chosen.connect(func(answer: int): race.start_race() if answer == 1 else race.decline_race())
 	else:
 		race.decline_race()
 
 func _race_result(id: int) -> void:
+	LibSM64.stop_background_music((4 << 8) | LibSM64.SEQ_LEVEL_SLIDE)
 	var box := preload("res://assets/sm64_dialog.gd").new()
 	add_child(box)
-	if box.show_dialog(mario, id):
-		box.closed.connect(func(): race.acknowledge_race_result(); LibSM64.stop_background_music((4 << 8) | LibSM64.SEQ_EVENT_RACE))
+	if box.show_dialog(mario, id, {"target":race}):
+		box.closed.connect(func(): race.acknowledge_race_result())
 
 func _setup_grill() -> void:
 	grill = preload("res://assets/bob_objects/grill.gd").new()

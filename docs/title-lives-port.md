@@ -9,7 +9,7 @@ It preserves original samples, empty sequence slots, and one-based frame
 indices. Regenerate the data with:
 
 ```
-python scripts/assets/export_mario_head.py /home/lfsuser/sm64 assets/title_screen/mario_head.json
+python scripts/assets/export_mario_head.py /path/to/sm64 assets/title_screen/mario_head.json
 ```
 
 The cursor and lettering use a uniform height-based canvas transform,

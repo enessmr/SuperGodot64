@@ -27,7 +27,7 @@ Clone Brawmario/libsm64-godot recursively at
 a C compiler and Clang installed:
 
 ```sh
-python3 scripts/native/build_libsm64_hands.py /path/to/libsm64-godot /home/lfsuser/sm64
+python3 scripts/native/build_libsm64_hands.py /path/to/libsm64-godot /path/to/sm64
 ```
 
 The builder applies the native and binding patches, imports Mario geometry from the local

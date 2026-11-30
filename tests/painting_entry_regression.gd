@@ -47,6 +47,12 @@ func _run() -> void:
 		fixture.add_child(area)
 		var painting = area.get_node("Objects/" + PAINTINGS[i])
 		painting.mario = mario
+		mario.teleport(painting.to_global(Vector3(3, 1, -2)))
+		painting._process(0.0)
+		mario.teleport(painting.to_global(Vector3(3, 1, -0.5)))
+		painting._process(0.0)
+		check(painting.mario_stopped, "Painting %d enters from behind" % i)
+		painting.reset_painting()
 		mario.teleport(painting.to_global(Vector3(3, 1, 1)))
 		painting._process(0.0)
 		check(not painting.mario_stopped, "Painting %d does not enter at approach distance" % i)

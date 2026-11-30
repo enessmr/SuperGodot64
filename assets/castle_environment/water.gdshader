@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_opaque;
+#include "res://assets/tri_point_filter.gdshaderinc"
 uniform sampler2D water_texture : source_color, filter_linear, repeat_enable;
 uniform float native_tick = 0.0;
 uniform int quad_speed = 0;
@@ -21,7 +22,7 @@ void vertex() {
 	}
 }
 void fragment() {
-	vec4 texel = texture(water_texture, UV);
+	vec4 texel = sample_three_point(water_texture, UV, true, true);
 	ALBEDO = texel.rgb;
 	ALPHA = texel.a * opacity;
 }

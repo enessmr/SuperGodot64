@@ -57,11 +57,15 @@ func _run() -> void:
 	mario._tick()
 	mario._update_non_lerped_members_from_mario_state()
 	mario.action = LibSM64.ACT_IDLE
+	mario.grounded_frames = 1
+	check(not DIALOG.mario_ready_to_speak(mario), "one grounded frame still allows a jump before dialog")
+	mario.grounded_frames = 2
+	check(DIALOG.mario_ready_to_speak(mario), "dialog becomes available after two grounded frames")
 	var dialog := DIALOG.new()
 	add_child(dialog)
 	check(dialog.show_dialog(mario, 133), "original castle welcome dialog opens")
 	dialog.set_process(false)
-	check(mario.play_mode == LibSM64Mario.PlayMode.PAUSED and mario.action == LibSM64.ACT_READING_NPC_DIALOG, "conversation freezes simulation in NPC reading pose")
+	check(mario.play_mode == LibSM64Mario.PlayMode.DIALOG and mario.action == LibSM64.ACT_READING_NPC_DIALOG, "conversation locks Mario in NPC reading pose without pausing the world")
 	var duplicate := DIALOG.new()
 	add_child(duplicate)
 	check(not duplicate.show_message(mario, "Overlap"), "only one conversation can own Mario")

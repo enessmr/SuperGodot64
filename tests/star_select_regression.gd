@@ -117,6 +117,12 @@ func _run() -> void:
 	event.pressed = true
 	screen._input(event)
 	check(screen._confirm_queued, "confirm uses configurable Input Map action")
+	screen._confirm_queued = false
+	Input.action_press(custom)
+	screen._process(0.0)
+	check(screen._confirm_queued, "virtual confirm reaches the selector without an input event")
+	Input.action_release(custom)
+	screen._process(0.0)
 	InputMap.erase_action(custom)
 	screen._confirm_queued = false
 	# Existing courses use arbitrary IDs, including 7 as an ordinary mission.
@@ -155,6 +161,11 @@ func _run() -> void:
 	screen._enter_level()
 	check(screen._loading and CustomGlobals.selected_star_id == 2, "native loaded act clamps later collected missions to first missing act")
 	screen._enter_level()
+	for attempt in 120:
+		if ResourceLoader.load_threaded_get_status(screen._load_path) == ResourceLoader.THREAD_LOAD_LOADED:
+			break
+		await get_tree().process_frame
+	check(ResourceLoader.load_threaded_get_status(screen._load_path) == ResourceLoader.THREAD_LOAD_LOADED, "course loads on a background thread")
 	for frame in 15:
 		screen._tick_menu()
 	check(get_tree().current_scene == fixture and screen._exit_frame == 15, "course is held until exit fade completes")

@@ -6,26 +6,21 @@ const SOUND_TICK := 1.0 / 30.0
 const ANGLE_UNIT := TAU / 65536.0
 
 @export var interpolate: bool = true
-@export var spring_strength: float = 20.0
-@export var damping: float = 9.0
-@export var max_tilt: float = 0.6
-@export var max_tilt_speed: float = 0.65
-@export var lever_height: float = 8.0
 
 var rest_rotation: Basis
-var _tilt := 0.0
-var _tilt_velocity := 0.0
+var _face_pitch := 0.0
+var _pitch_vel := 0.0
 var _tilt_axis := Vector3.RIGHT
 var _length_direction := Vector3.BACK
 var _mario: LibSM64Mario
 var _handler: LibSM64SurfaceObjectsHandler
 var _sound_accumulator := 0.0
+var _mario_was_on := false
 @onready var _surface: MeshInstance3D = $meshMesh0_1
 
 
 func _ready() -> void:
 	PhysicsInterpolationSetting.apply_to(self, interpolate)
-	# Move both collision worlds before Mario's next tick.
 	process_physics_priority = -20
 	sync_to_physics = false
 	rest_rotation = global_basis.orthonormalized()
@@ -37,32 +32,75 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	PhysicsInterpolationSetting.apply_to(self, interpolate)
 	_find_dependencies()
-	var target := _target_angle()
-	# Small integration steps keep the spring stable at different tick rates.
-	var remaining := delta
-	while remaining > 0.0:
-		var step := minf(remaining, 1.0 / 120.0)
-		_tilt_velocity += ((target - _tilt) * spring_strength - _tilt_velocity * damping) * step
-		_tilt_velocity = clampf(_tilt_velocity, -max_tilt_speed, max_tilt_speed)
-		_tilt = clampf(_tilt + _tilt_velocity * step, -max_tilt, max_tilt)
-		if absf(_tilt) >= max_tilt and _tilt * _tilt_velocity > 0.0:
-			_tilt_velocity = 0.0
-		remaining -= step
-	global_basis = Basis(_tilt_axis, _tilt) * rest_rotation
 	_sound_accumulator += delta
 	while _sound_accumulator + 0.0000001 >= SOUND_TICK:
 		_sound_accumulator -= SOUND_TICK
-		_play_movement_sound()
+		_tick_seesaw()
+		if absf(_pitch_vel) > 10.0:
+			if LibSM64Global.mario_texture != null:
+				LibSM64.play_sound(LibSM64.SOUND_ENV_BOAT_ROCKING1, global_position, 1.0, get_instance_id())
+			sound_played.emit(LibSM64.SOUND_ENV_BOAT_ROCKING1)
+	global_basis = Basis(_tilt_axis, _face_pitch * ANGLE_UNIT) * rest_rotation
 	if is_instance_valid(_handler):
 		_handler.move_surface_object_now(_surface)
 
 
-func _play_movement_sound() -> void:
-	if absf(_tilt_velocity) <= 10.0 * ANGLE_UNIT / SOUND_TICK:
+func _tick_seesaw() -> void:
+	var mario_on := _platform_has_mario()
+	_mario_was_on = mario_on
+	if mario_on:
+		var state: LibSM64MarioState = _mario._mario_interpolator.mario_state_current
+		if state != null:
+			var feet := state.position + _mario.collision_position_offset
+			var offset := feet - global_position
+			var dist := Vector2(offset.x, offset.z).length()
+			var ang := atan2(offset.x, offset.z) - rotation.y
+			var rotation_input := dist * cos(ang)
+			if _pitch_vel * rotation_input < 0.0:
+				rotation_input *= 0.04
+			else:
+				rotation_input *= 0.02
+			_pitch_vel = clampf(_pitch_vel + rotation_input, -50.0, 50.0)
+	else:
+		_oscillate_toward_zero(6.0, 3.0, 3.0)
+	_face_pitch = wrap_angle_units(_face_pitch + _pitch_vel)
+
+
+func _oscillate_toward_zero(vel_close: float, accel: float, slowdown: float) -> void:
+	var start_value := _face_pitch
+	var next_value := wrap_angle_units(_face_pitch + _pitch_vel)
+	if next_value == 0.0 or ((next_value * start_value < 0.0 and _pitch_vel > -vel_close and _pitch_vel < vel_close)):
+		_face_pitch = 0.0
+		_pitch_vel = 0.0
 		return
-	if LibSM64Global.mario_texture != null:
-		LibSM64.play_sound(LibSM64.SOUND_ENV_BOAT_ROCKING1, global_position, 1.0, get_instance_id())
-	sound_played.emit(LibSM64.SOUND_ENV_BOAT_ROCKING1)
+	if next_value > 0.0:
+		accel = -accel
+	if _pitch_vel * accel < 0.0:
+		accel *= slowdown
+	_pitch_vel += accel
+
+
+func wrap_angle_units(v: float) -> float:
+	return wrapf(v, -32768.0, 32768.0)
+
+
+func _platform_has_mario() -> bool:
+	if not is_instance_valid(_mario) or _mario.id < 0:
+		return false
+	if _mario.global_position.y < global_position.y - 2.0:
+		return false
+	var state: LibSM64MarioState = _mario._mario_interpolator.mario_state_current
+	if state == null:
+		return false
+	var feet := state.position + _mario.collision_position_offset
+	var query := PhysicsRayQueryParameters3D.create(
+		feet + Vector3.UP * 0.1, feet + Vector3.DOWN * 0.25,
+		collision_layer | LibSM64SurfaceHandlerBase.OBJECT_COLLISION_LAYER)
+	var hit: Dictionary = PhysicsSpaceQuery3D.intersect_ray(self, query)
+	if hit.is_empty() or hit.normal.y < 0.5:
+		return false
+	var collider := hit.collider as Node
+	return collider == self or collider.get_parent() == _surface
 
 
 func _find_dependencies() -> void:
@@ -73,26 +111,3 @@ func _find_dependencies() -> void:
 		_mario = scene.find_child("LibSM64Mario", true, false) as LibSM64Mario
 	if not is_instance_valid(_handler):
 		_handler = scene.find_child("LibSM64SurfaceObjectsHandler", true, false) as LibSM64SurfaceObjectsHandler
-
-
-func _target_angle() -> float:
-	if not is_instance_valid(_mario) or _mario.id < 0:
-		return 0.0
-	if (_mario.action & LibSM64.ACT_FLAG_AIR) != 0:
-		return 0.0
-	# Use the simulation position rather than the interpolated rendered position.
-	var state: LibSM64MarioState = _mario._mario_interpolator.mario_state_current
-	if state == null:
-		return 0.0
-	var feet := state.position + _mario.collision_position_offset
-	var query := PhysicsRayQueryParameters3D.create(
-		feet + Vector3.UP * 0.1, feet + Vector3.DOWN * 0.25,
-		collision_layer | LibSM64SurfaceHandlerBase.OBJECT_COLLISION_LAYER)
-	var hit: Dictionary = PhysicsSpaceQuery3D.intersect_ray(self, query)
-	if hit.is_empty() or hit.normal.y < 0.5:
-		return 0.0
-	var collider := hit.collider as Node
-	if collider != self and collider.get_parent() != _surface:
-		return 0.0
-	var distance := (feet - global_position).dot(_length_direction)
-	return clampf(atan2(distance, maxf(lever_height, 0.001)), -max_tilt, max_tilt)

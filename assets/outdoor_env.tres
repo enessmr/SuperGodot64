@@ -1,0 +1,27 @@
+[gd_resource type="Environment" format=3 uid="uid://dxrxuyub6700r"]
+
+[ext_resource type="Texture2D" uid="uid://iciud4yc2j0n" path="res://assets/Backgrounds/selected_sprites_10/sprite-1-1.png" id="1_hsh2w"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_ctl76"]
+panorama = ExtResource("1_hsh2w")
+energy_multiplier = 1.1
+
+[sub_resource type="Sky" id="Sky_fjdmo"]
+sky_material = SubResource("PanoramaSkyMaterial_ctl76")
+process_mode = 3
+
+[resource]
+background_mode = 2
+background_intensity = 1.0
+sky = SubResource("Sky_fjdmo")
+ambient_light_source = 3
+ambient_light_color = Color(1, 1, 1, 1)
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_exposure = 0.78
+glow_enabled = true
+fog_mode = 1
+fog_light_energy = 0.62
+fog_density = 0.7209
+fog_sky_affect = 0.0
+fog_depth_curve = 41.423645

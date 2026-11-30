@@ -5,13 +5,13 @@
 Refresh placement data without rebuilding actor meshes:
 
 ```sh
-python3 scripts/assets/extract_bob_placements.py /home/lfsuser/sm64
+python3 scripts/assets/extract_bob_placements.py /path/to/sm64
 ```
 
 Refresh original actor display lists, animations, textures and collision:
 
 ```sh
-python3 scripts/assets/extract_bob_objects.py /home/lfsuser/sm64
+python3 scripts/assets/extract_bob_objects.py /path/to/sm64
 ```
 
 Native `(x, y, z)` maps to Godot `(-z, y, x) / 100`. Raw display-list geometry uses `native_yaw - PI/2`; coin formation offsets already use converted axes, so their roots use native yaw without a second quarter turn.

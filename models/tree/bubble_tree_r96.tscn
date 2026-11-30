@@ -6,14 +6,16 @@
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_84846"]
 resource_name = "f3dlite_material.011"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
 albedo_texture = ExtResource("2_rs7k2")
 roughness = 0.5
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4lhc1"]
 resource_name = "f3dlite_material.012"
-transparency = 4
+transparency = 2
+alpha_scissor_threshold = 0.5
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("3_wmodx")
 roughness = 0.5

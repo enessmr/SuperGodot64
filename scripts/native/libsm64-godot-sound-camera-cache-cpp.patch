@@ -1,0 +1,34 @@
+--- a/extension/src/libsm64.cpp
++++ b/extension/src/libsm64.cpp
+@@ -562,14 +562,21 @@ void LibSM64::play_sound(godot::BitField<SoundBits> p_sound_bits, const godot::V
+ 	float pos[3];
+ 	auto *tree = godot::Object::cast_to<godot::SceneTree>(godot::Engine::get_singleton()->get_main_loop());
+ 	auto *camera = tree && tree->get_root() ? tree->get_root()->get_camera_3d() : nullptr;
++	godot::Transform3D cam_transform;
+ 	if (camera) {
+ 		// SM64's mixer expects camera-space X/Y/Z, not level coordinates.
+ 		// Godot and SM64 camera spaces both use +X right and -Z forward.
+-		const godot::Vector3 relative = camera->get_global_transform().affine_inverse().xform(p_position) * scale_factor;
+-		pos[0] = relative.x;
+-		pos[1] = relative.y;
+-		pos[2] = relative.z;
+-	} else {
+-		// Standalone audio callers without a 3D viewport retain the legacy origin.
+-		godot_to_sm64(p_position, pos, scale_factor);
++		cam_transform = camera->get_global_transform();
++		last_sound_camera_transform = cam_transform;
++		has_last_sound_camera = true;
++	} else if (has_last_sound_camera) {
++		// Scene change gap: no current camera yet, reuse the last known one so
++		// world coordinates are still converted to camera-relative space.
++		cam_transform = last_sound_camera_transform;
++	} else {
++		// Standalone audio callers without a 3D viewport retain the legacy origin.
++		cam_transform = godot::Transform3D();
+ 	}
++	const godot::Vector3 relative = cam_transform.affine_inverse().xform(p_position) * scale_factor;
++	pos[0] = relative.x;
++	pos[1] = relative.y;
++	pos[2] = relative.z;
+ 	sm64_play_sound_from_source_with_pitch(static_cast<uint32_t>(p_sound_bits), pos, p_pitch, static_cast<uint64_t>(p_source_id));
+ }

@@ -1,0 +1,12 @@
+--- a/src/play_sound.c
++++ b/src/play_sound.c
+@@ -10,6 +10,10 @@ void play_sound_with_pitch(uint32_t soundBits, f32 *pos, f32 pitch) {
+     if (!isfinite(pitch) || pitch <= 0.0f) pitch = 1.0f;
+     if ( g_is_audio_initialized ) {
++        // sSoundRequests is a fixed 0x100 ring; the u8 counter wraps past it.
++        if (sSoundRequestCount >= 0x100) {
++            return;
++        }
+         DEBUG_PRINT("$ play_sound(%d) request %d; pos %f %f %f\n", soundBits,sSoundRequestCount,pos[0],pos[1],pos[2]);
+         sSoundRequests[sSoundRequestCount].soundBits = soundBits;
+         sSoundRequests[sSoundRequestCount].position = pos;

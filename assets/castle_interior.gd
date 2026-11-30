@@ -10,7 +10,8 @@ var _mesh11: MeshInstance3D
 
 
 func _ready() -> void:
-	_mesh11 = find_child("Mesh11", true, false) as MeshInstance3D
+	_mesh11 = $Area1.find_child("Mesh11", true, false) as MeshInstance3D
+	_enable_castle_vertex_colors()
 	if not lib_sm_64_mario.stars_changed.is_connected(_update_mesh11_visibility):
 		lib_sm_64_mario.stars_changed.connect(_update_mesh11_visibility)
 	if not SaveManager.cap_switch_changed.is_connected(_update_mesh11_visibility):
@@ -26,8 +27,58 @@ func _ready() -> void:
 	if LibSM64Global.rom.is_empty() and not SaveManager.has_cached_rom():
 		%RomPickerDialog.pick_rom()
 	else:
-		LibSM64Global.load_rom_file(SaveManager.get_rom_path())
+		if LibSM64Global.rom.is_empty():
+			LibSM64Global.load_rom_file(SaveManager.get_rom_path())
 		_init_libsm64() 
+
+
+func _enable_castle_vertex_colors() -> void:
+	var vertex_materials := {}
+	var texture_alpha_modes := {}
+	for node in $Area1.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		# Fast64 exports both lighting variants at identical coordinates.
+		if mesh_node.name.ends_with("_dark"):
+			mesh_node.hide()
+			continue
+		if mesh_node.mesh == null:
+			continue
+		if mesh_node.name.begins_with("Mesh9_"):
+			# Keep the transparent sun circle clear of the opaque floor.
+			mesh_node.position.y += 0.01
+			mesh_node.sorting_offset = 0.01
+		for surface in range(mesh_node.mesh.get_surface_count()):
+			var material := mesh_node.get_active_material(surface) as BaseMaterial3D
+			if material == null:
+				continue
+			var image_alpha := Image.ALPHA_NONE
+			if material.albedo_texture != null:
+				if texture_alpha_modes.has(material.albedo_texture):
+					image_alpha = texture_alpha_modes[material.albedo_texture]
+				else:
+					var texture_image := material.albedo_texture.get_image()
+					if texture_image != null:
+						image_alpha = texture_image.detect_alpha()
+					texture_alpha_modes[material.albedo_texture] = image_alpha
+			var has_alpha := image_alpha != Image.ALPHA_NONE
+			var is_ceiling := material.albedo_texture != null and material.albedo_texture.resource_path.get_file() == "tex_9008000.png"
+			var is_circle := material.albedo_texture != null and material.albedo_texture.resource_path.get_file() == "tex_7000800.png"
+			if material.vertex_color_use_as_albedo and not has_alpha and not is_ceiling and not is_circle:
+				continue
+			if not vertex_materials.has(material):
+				var vertex_material := material.duplicate() as BaseMaterial3D
+				vertex_material.vertex_color_use_as_albedo = true
+				if image_alpha == Image.ALPHA_BLEND:
+					vertex_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				elif image_alpha == Image.ALPHA_BIT:
+					vertex_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+					vertex_material.alpha_scissor_threshold = 0.5
+				if is_ceiling:
+					vertex_material.texture_repeat = false
+				if is_circle:
+					vertex_material.render_priority = 1
+				vertex_materials[material] = vertex_material
+			mesh_node.set_surface_override_material(surface, vertex_materials[material])
 
 func _update_mesh11_visibility() -> void:
 	if not is_instance_valid(_mesh11):
@@ -75,7 +126,6 @@ func _init_libsm64() -> void:
 	elif lib_sm_64_mario.action == LibSM64.ActionFlags.ACT_UNINITIALIZED:
 		push_warning("LibSM64: Mario action uninitialized after create; waiting for first tick")
 
-	%DebugHUD.mario = lib_sm_64_mario
 	%HUD._mario = lib_sm_64_mario
 
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -90,9 +140,9 @@ func _init_libsm64() -> void:
 		%LevelGlobals.play_musik(start_cap)
 	lib_sm_64_mario.set_starting_cap(start_cap)
 	%LibSM64AudioStreamPlayer.play()
-	$"Area1_bake/Objects/0xDD_Toad/toad".player = lib_sm_64_mario
-	$"Area1_bake/Objects/0xDD_Toad2/toad".player = lib_sm_64_mario
-	$"Area1_bake/Objects/0xDD_Toad3/toad".player = lib_sm_64_mario
+	$"Area1/Objects2/0xDD_Toad/toad".player = lib_sm_64_mario
+	$"Area1/Objects2/0xDD_Toad2/toad".player = lib_sm_64_mario
+	$"Area1/Objects2/0xDD_Toad3/toad".player = lib_sm_64_mario
 
 	CustomGlobals.apply_course_exit(lib_sm_64_mario)
 

@@ -5,6 +5,9 @@ const ACTOR = preload("res://assets/new_game_intro/native_actor.gd")
 const DIALOG = preload("res://assets/sm64_dialog.gd")
 const STEP := 1.0 / 30.0
 const ANGLE := TAU / 65536.0
+const LOOK_UP_TICKS := 8
+const DIALOG_LAKITU_OFFSET := Vector3(-2.8, 2.0, -2.4)
+const SHOULDER_OFFSET := PI / 4.0
 enum State { WAIT, LOOK_UP, APPROACH, DIALOG, LEAVE, DONE }
 var state := State.WAIT
 var mario: LibSM64Mario
@@ -36,6 +39,9 @@ var _return_timer := 0
 var _shoulder_yaw := 0.0
 var _previous_pose: Dictionary = {}
 var _current_pose: Dictionary = {}
+
+func _ready() -> void:
+	PhysicsInterpolationSetting.apply_to(self, false)
 
 func configure(player: LibSM64Mario, course_transform: Transform3D) -> void:
 	mario = player
@@ -83,19 +89,18 @@ func _load_actor() -> void:
 	add_child(actor)
 	actor.call("load_actor", "lakitu_cameraman")
 	actor.visible = false
-	var material := ShaderMaterial.new()
-	material.shader = preload("res://assets/new_game_intro/actor_material.gdshader")
-	material.set_shader_parameter("ambient_color", Color(0.85, 0.85, 0.85))
-	material.set_shader_parameter("diffuse_color", Color(0.15, 0.15, 0.15))
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.albedo_texture = preload("res://assets/new_game_intro/mist.ia16.png")
 	for i in 5:
 		var cloud := MeshInstance3D.new()
-		var lobe := SphereMesh.new()
-		lobe.radius = 1.0 / 3.0
-		lobe.height = 2.0 / 3.0
-		lobe.radial_segments = 16
-		lobe.rings = 8
-		lobe.material = material
-		cloud.mesh = lobe
+		var mist := QuadMesh.new()
+		mist.size = Vector2.ONE * (2.0 / 3.0)
+		mist.material = material
+		cloud.mesh = mist
 		cloud.visible = false
 		cloud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(cloud)
@@ -103,6 +108,7 @@ func _load_actor() -> void:
 
 func _begin() -> void:
 	_load_actor()
+	actor.global_position = geometry_transform * Vector3(18, 24, -24)
 	_previous_mode = mario.play_mode
 	var camera: Camera3D = rig.get("camera")
 	_saved_eye = camera.global_position
@@ -112,11 +118,13 @@ func _begin() -> void:
 	_eye = _saved_eye
 	_focus = _saved_focus
 	rig.call("set_locked", true)
-	mario.pause_game()
+	mario.pause_for_dialog()
 	mario.velocity = Vector3.ZERO
 	mario.forward_velocity = 0.0
-	# This native stationary dialog pose is safe without a hosted NPC object.
+	# Hold the stationary dialog pose while its rendered head looks toward Lakitu.
 	mario.action = LibSM64.ACT_WAITING_FOR_DIALOG
+	mario.dialog_look_up = true
+	_face_mario_toward_lakitu()
 	_owns_player = true
 	state = State.LOOK_UP
 	_timer = 0
@@ -135,8 +143,9 @@ func tick() -> void:
 	_tick_count += 1
 	match state:
 		State.LOOK_UP:
-			if _timer >= 8:
-				actor.global_position = geometry_transform * Vector3(18, 24, -24)
+			var look_fraction := smoothstep(0.0, 1.0, minf(1.0, float(_timer + 1) / LOOK_UP_TICKS))
+			_focus = _saved_focus.lerp(mario.global_position + Vector3.UP * 6.0, look_fraction)
+			if _timer >= LOOK_UP_TICKS - 1:
 				actor.visible = true
 				state = State.APPROACH
 				_timer = 0
@@ -169,12 +178,11 @@ func tick() -> void:
 				state = State.DONE
 				queue_free()
 	if _owns_player:
-		# Mario's regular physics is paused; advance only his stationary dialog pose.
 		mario._tick()
 		mario._update_non_lerped_members_from_mario_state()
 		if actor.visible and state in [State.LOOK_UP, State.APPROACH, State.DIALOG]:
 			var direction := actor.global_position - mario.global_position
-			mario.face_angle = _approach_angle(mario.face_angle, atan2(direction.x, direction.z), 2048 * ANGLE)
+			mario.face_angle = _approach_angle(mario.face_angle, atan2(direction.z, -direction.x), 2048 * ANGLE)
 	_timer += 1
 	actor.call("pose", float(_tick_count))
 	_blink_timer = _blink_timer - 1 if _blink_timer > 0 else SM64RNG.random_linear_offset(20, 40)
@@ -185,12 +193,15 @@ func tick() -> void:
 func _approach_angle(value: float, target: float, step: float) -> float:
 	return value + clampf(wrapf(target - value, -PI, PI), -step, step)
 
+func _face_mario_toward_lakitu() -> void:
+	var direction := actor.global_position - mario.global_position
+	mario.face_angle = atan2(direction.z, -direction.x)
+
 func _move_lakitu(leaving: bool) -> void:
 	var direction := mario.global_position - actor.global_position
 	var distance := direction.length()
 	var yaw := atan2(direction.x, direction.z)
-	var pitch := atan2(actor.global_position.y - mario.global_position.y - 1.2, Vector2(direction.x, direction.z).length())
-	actor.rotation = Vector3(pitch, yaw, 0)
+	var pitch := atan2(actor.global_position.y - mario.global_position.y - 1.25, Vector2(direction.x, direction.z).length())
 	var target_pitch := _move_pitch
 	var target_yaw := yaw
 	if leaving:
@@ -210,35 +221,45 @@ func _move_lakitu(leaving: bool) -> void:
 					LibSM64.play_music(LibSM64.SEQ_PLAYER_LEVEL, (15 << 8) | LibSM64.SEQ_EVENT_CUTSCENE_LAKITU)
 					_music_started = true
 				_speed = move_toward(_speed, 0.2, 0.01)
-				if distance < 5 and absf(wrapf(mario.face_angle - yaw, -PI, PI)) > 0x7000 * ANGLE:
+				var lakitu_face_angle := atan2(direction.z, -direction.x)
+				if distance < 5 and absf(wrapf(mario.face_angle - lakitu_face_angle, -PI, PI)) > 0x7000 * ANGLE:
 					_speed = move_toward(_speed, 0.0, 0.05)
 	_pitch_velocity = move_toward(_pitch_velocity, 2000 * ANGLE, 400 * ANGLE)
 	_yaw_velocity = move_toward(_yaw_velocity, 2000 * ANGLE, 100 * ANGLE)
 	_move_pitch = _approach_angle(_move_pitch, target_pitch, _pitch_velocity)
 	_move_yaw = _approach_angle(_move_yaw, target_yaw, _yaw_velocity)
 	actor.global_position += Vector3(sin(_move_yaw) * cos(_move_pitch), -sin(_move_pitch), cos(_move_yaw) * cos(_move_pitch)) * _speed
+	if not leaving and _speed > 0.0 and distance < 10.0:
+		actor.global_position = actor.global_position.move_toward(mario.global_position + DIALOG_LAKITU_OFFSET, 0.45)
+	var to_face := mario.global_position + Vector3.UP * 1.25 - actor.global_position
+	if to_face.length_squared() > 0.0001:
+		var face_direction := to_face.normalized()
+		# Face from the final position for this tick so the turn does not lag the flight.
+		var face_up := Vector3.UP - face_direction * face_direction.y
+		if face_up.length_squared() < 0.0001:
+			face_up = Vector3.FORWARD
+		face_up = face_up.normalized()
+		actor.quaternion = Basis(face_up.cross(face_direction), face_up, face_direction).get_rotation_quaternion()
 	LibSM64.play_sound_global(LibSM64.SOUND_AIR_LAKITU_FLY)
 
 func _setup_shoulder() -> void:
 	var anchor := mario.global_position + Vector3.UP * 1.25
-	var target := actor.global_position + Vector3.UP * 2.0
-	_shoulder_yaw = atan2(target.x - anchor.x, target.z - anchor.z)
-	var camera_yaw := atan2(_eye.x - mario.global_position.x, _eye.z - mario.global_position.z)
-	_shoulder_yaw += (-0x6000 if wrapf(camera_yaw - _shoulder_yaw, -PI, PI) < 0 else 0x6000) * ANGLE
+	var target := actor.global_position + Vector3.UP * 1.2
+	_shoulder_yaw = atan2(target.x - anchor.x, target.z - anchor.z) + PI - SHOULDER_OFFSET
 
 func _update_shoulder() -> void:
 	var anchor := mario.global_position + Vector3.UP * 1.25
-	var target := actor.global_position + Vector3.UP * 2.0
-	var focus := target.lerp(mario.global_position, 0.7)
-	focus.y = lerpf(focus.y, target.y, 0.1)
+	var target := actor.global_position + Vector3.UP * 1.2
+	_shoulder_yaw = atan2(target.x - anchor.x, target.z - anchor.z) + PI - SHOULDER_OFFSET
+	var focus := anchor.lerp(target, 0.65)
 	_focus = _focus.lerp(focus, 0.2)
 	var offset := _eye - anchor
-	var yaw := lerp_angle(atan2(offset.x, offset.z), _shoulder_yaw, 1.0 / 16.0)
-	var distance := lerpf(Vector2(offset.x, offset.z).length(), 1.8, 0.05)
+	var yaw := lerp_angle(atan2(offset.x, offset.z), _shoulder_yaw, 0.15)
+	var distance := lerpf(Vector2(offset.x, offset.z).length(), 1.8, 0.15)
 	_eye.x = anchor.x + sin(yaw) * distance
 	_eye.z = anchor.z + cos(yaw) * distance
 	var pitch := atan2(anchor.y - target.y, Vector2(anchor.x - target.x, anchor.z - target.z).length())
-	_eye.y = lerpf(_eye.y, anchor.y + sin(pitch), 0.05)
+	_eye.y = lerpf(_eye.y, anchor.y + sin(pitch), 0.15)
 
 func _begin_departure() -> void:
 	state = State.LEAVE
@@ -252,6 +273,7 @@ func _release_player() -> void:
 	_owns_player = false
 	rig.call("finish_lakitu_intro", _eye, _focus)
 	mario.action = LibSM64.ACT_IDLE
+	mario.dialog_look_up = false
 	if _previous_mode == LibSM64Mario.PlayMode.NORMAL:
 		mario.resume_game()
 	else:

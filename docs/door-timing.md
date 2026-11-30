@@ -35,5 +35,5 @@ The Godot facing convention remains local -X, with equivalent signed yaw
 values preserving the incoming rotation sign. The mirrored hinge and push
 pose correction are retained.
 
-Run `godot --headless --path /mnt/nvme/SuperGodot64 res://tests/door_regression.tscn`
+Run `godot --headless --path . res://tests/door_regression.tscn`
 to check timing alongside visibility, collision, hinge, facing, and native poses.

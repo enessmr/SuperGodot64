@@ -1,4 +1,5 @@
 extends "res://assets/sm64_object.gd"
+const NPC_COLLISION = preload("res://assets/npc_collision.gd")
 @export var course := 1
 @export var opens_cannons := true
 @export var dialog_id := 3
@@ -28,12 +29,13 @@ func _physics_process(delta: float) -> void:
 		floor_initialized = true
 		history.reset()
 	super._physics_process(delta)
+	NPC_COLLISION.push_mario(mario, global_position, 0.8, 1.5)
 func _process(delta: float) -> void:
 	super._process(delta)
 	if actor != null:
 		actor.pose_between(_previous_frame, frame, History.fraction(accumulator, interpolate))
 func _input(event: InputEvent) -> void:
-	if not act_enabled or not floor_initialized or not is_instance_valid(mario) or talking or mario.play_mode != LibSM64Mario.PlayMode.NORMAL or event.is_echo():
+	if not act_enabled or not floor_initialized or not is_instance_valid(mario) or talking or not preload("res://assets/sm64_dialog.gd").mario_ready_to_speak(mario) or event.is_echo():
 		return
 	var offset := global_position - mario_position()
 	var forward := Vector3(-cos(mario.face_angle), 0, sin(mario.face_angle))
@@ -47,12 +49,12 @@ func _tick() -> void:
 	var pressed := (down and not was_b) or (a and not was_a)
 	was_b = down
 	was_a = a
-	if talking or mario.play_mode != LibSM64Mario.PlayMode.NORMAL:
+	if talking or not preload("res://assets/sm64_dialog.gd").mario_ready_to_speak(mario):
 		return
 	frame += 1
 	var toward := mario_position() - global_position
 	if toward.length() < 10:
-		heading = rotate_toward(heading, atan2(toward.x, toward.z), TAU * 0x140 / 65536.0)
+		heading = rotate_toward(heading, atan2(toward.x, toward.z), TAU * 0x240 / 65536.0)
 		actor.rotation.y = heading
 	if get_tree().get_first_node_in_group("sm64_dialog") != null or Vector2(toward.x, toward.z).length() > 1.02 or toward.y < -1.6 or toward.y > 1.13:
 		return
@@ -63,10 +65,14 @@ func talk() -> void:
 	talking = true
 	var dialog := preload("res://assets/sm64_dialog.gd").new()
 	add_child(dialog)
-	var id := dialog_id
+	var opens_id := dialog_id
 	if opens_cannons:
-		id = 105 if SaveManager.is_cannon_unlocked(course) else 4
-	if not dialog.show_dialog(mario, id):
+		var course_match := course == CustomGlobals.course_number
+		# BOB uses DIALOG_004/105; non-BOB courses use DIALOG_047/106.
+		opens_id = 105 if course_match else 106
+		if not SaveManager.is_cannon_unlocked(course):
+			opens_id = 4 if course_match else 47
+	if not dialog.show_dialog(mario, opens_id):
 		talking = false
 		return
 	dialog.closed.connect(func():

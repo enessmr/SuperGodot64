@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://assets/castle_environment/yoshi_3d.gd" id="1_yoshi"]
+[ext_resource type="PackedScene" path="res://models/yoshi3d_model.tscn" id="2_model"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_yoshi"]
+radius = 0.65
+height = 2.6
+
+[node name="Yoshi3D" type="Node3D"]
+script = ExtResource("1_yoshi")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="RideCollider" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RideCollider"]
+position = Vector3(0, 1.3, 0)
+shape = SubResource("CapsuleShape3D_yoshi")

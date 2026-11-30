@@ -1,0 +1,61 @@
+[gd_scene format=4]
+
+[ext_resource type="Texture2D" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Jolly Roger Bay/Jolly Roger Bay/tex_9001800.png" id="1_3jnw5"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nxhub"]
+resource_name = "Mat0"
+cull_mode = 2
+albedo_texture = ExtResource("1_3jnw5")
+roughness = 1.0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_yfu4q"]
+_surfaces = [{
+"aabb": AABB(-1.53, 0, -1.53, 3.07, 13.82, 3.07),
+"format": 34896613377,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAQADAAIABAAAAAIAAgADAAQABQABAAAABQADAAEABQAAAAQAAwAFAAQA"),
+"name": "Mat0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AADJqv//AACUfwAAlH8AAAAAyaoAAAAA///JqgAAAACUf///lH8AAP//yar//wAA")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_foq00"]
+resource_name = "Mesh"
+_surfaces = [{
+"aabb": AABB(-1.53, 0, -1.53, 3.07, 13.82, 3.07),
+"attribute_data": PackedByteArray("AABjNv9/GaNZ9mM2/38AAFn2YzYAAGM2WfZjNgAAYzY="),
+"format": 34896613399,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAwAAAAIABAABAAAABAAAAAMABQAGAAEABgAFAAMAAQAGAAcABwAGAAMA"),
+"material": SubResource("StandardMaterial3D_nxhub"),
+"name": "Mat0",
+"primitive": 3,
+"uv_scale": Vector4(0.77734375, 7.0507813, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("AADJqv//W6CUfwAAlH8CwAAAyaoAAHEClH///5R/pCr//8mq//9ZoP//yar//9eg///JqgAA298AAMmqAADeBRybx+wIAAOAUvmSVVbVripDkywb6JruB8eMAwkn/Uan")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_yfu4q")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8ohcu"]
+resource_name = "Mat0"
+cull_mode = 2
+albedo_texture = ExtResource("1_3jnw5")
+roughness = 1.0
+
+[node name="JRBFallingPillar" type="Node3D" unique_id=1983256891]
+
+[node name="Node0_culling" type="Node3D" parent="." unique_id=1417758439]
+
+[node name="Node1_display" type="Node3D" parent="Node0_culling" unique_id=252271638]
+
+[node name="Node2_display" type="Node3D" parent="Node0_culling/Node1_display" unique_id=1233128704]
+
+[node name="Mesh0" type="MeshInstance3D" parent="Node0_culling/Node1_display/Node2_display" unique_id=78279988]
+mesh = SubResource("ArrayMesh_foq00")
+surface_material_override/0 = SubResource("StandardMaterial3D_8ohcu")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=617680751]

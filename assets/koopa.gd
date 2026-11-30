@@ -11,6 +11,7 @@ signal squished
 signal race_finished
 signal race_requested(dialog_id: int)
 signal race_started
+signal race_timer_stopped
 signal race_result(dialog_id: int)
 signal race_star_requested(world_position: Vector3)
 
@@ -574,13 +575,24 @@ func _check_mario_interaction() -> void:
 	if not is_instance_valid(_mario) or _mario.id < 0 or _intangible_frames > 0.0 or race_mode:
 		return
 	var offset := _mario.global_position - global_position
+	if _mario.spin_attack_reaches(global_position + Vector3.UP * koopa_top_height * 0.5, koopa_radius):
+		if _mario.claim_spin_hit(self):
+			if is_shelled and not tiny:
+				_pop_shell(false)
+			else:
+				_move_yaw = _yaw_to_mario() + PI
+				_forward_speed = 20.0
+				_vertical_speed = 20.0
+				_intangible_frames = 1000.0
+				_enter(State.KNOCKBACK)
+		return
 	if Vector2(offset.x, offset.z).length() > koopa_radius + 0.37 or offset.y < -1.6 or offset.y > koopa_top_height + 0.35:
 		return
 	var action := int(_mario.action)
 	var flags := int(_mario.flags)
 	var descending := _mario.velocity.y < 0.0
 	var stomp := (action & LibSM64.ACT_FLAG_AIR) != 0 and descending and offset.y > 0.0
-	var pound := action in [LibSM64.ACT_GROUND_POUND, LibSM64.ACT_TWIRLING] and descending
+	var pound := action == LibSM64.ACT_GROUND_POUND and descending
 	var attack := (flags & LibSM64.MARIO_METAL_CAP) != 0
 	if (action & LibSM64.ACT_FLAG_ATTACKING) != 0:
 		var facing := Vector3(sin(_mario.face_angle), 0.0, cos(_mario.face_angle))
@@ -686,6 +698,7 @@ func start_race() -> void:
 	_race_jump = false
 	_race_landing = false
 	_turning = false
+	# Native obj_begin_race starts the clock and slide music after 50 frames.
 	_enter(State.RACE_COUNTDOWN)
 
 
@@ -699,13 +712,14 @@ func _update_race(frames: float) -> void:
 	_push_mario_from_racer()
 	match state:
 		State.RACE_WAIT:
-			if not _race_prompted and _state_frames >= 0.0 and _distance_to_mario() < 4.0:
+			if not _race_prompted and _state_frames >= 0.0 and _distance_to_mario() < 4.0 and preload("res://assets/sm64_dialog.gd").mario_ready_to_speak(_mario):
 				_race_prompted = true
 				race_requested.emit(5 if race_index == 0 else 9)
 		State.RACE_COUNTDOWN:
 			if _state_frames >= 50.0:
 				_enter(State.RACE)
 				_sound(LibSM64.SOUND_GENERAL_RACE_GUN_SHOT)
+				LibSM64.play_music(LibSM64.SEQ_PLAYER_LEVEL, (4 << 8) | LibSM64.SEQ_LEVEL_SLIDE)
 				race_started.emit()
 		State.RACE:
 			_update_endpoint()
@@ -722,7 +736,7 @@ func _update_race(frames: float) -> void:
 				_enter(State.RACE_DONE)
 				race_finished.emit()
 		State.RACE_DONE:
-			if not _race_reported and _distance_to_mario() < 4.0:
+			if not _race_reported and _distance_to_mario() < 4.0 and preload("res://assets/sm64_dialog.gd").mario_ready_to_speak(_mario):
 				_race_reported = true
 				race_result.emit(6 if _race_status < 0 else ((7 if race_index == 0 else 31) if _race_status > 0 else 41))
 
@@ -745,6 +759,8 @@ func _update_endpoint() -> void:
 	elif is_instance_valid(_mario) and _mario.global_position.distance_to(endpoint) < 4.0:
 		_race_ended = true
 		_race_status = -1 if _race_cheated else 1
+	if _race_ended:
+		race_timer_stopped.emit()
 
 
 func _race_step(frames: float) -> void:
@@ -763,6 +779,8 @@ func _race_step(frames: float) -> void:
 	if _race_status != 0 and _distance_to_mario() > 15.0 and _waypoint < 29:
 		agility = 8.0
 	_move_yaw = rotate_toward(_move_yaw, _target_yaw, TAU * agility * 150.0 / 65536.0 * frames)
+	# Native oPathedTargetPitch is the s16 pitch angle of the next path segment.
+	# downhillSteepness = 1 + sin(pitch), matching bhv koopa the Quick race logic.
 	if not _race_running:
 		_approach_speed(12.0, 1.2, frames)
 		if _state_frames >= _animation_frames:
@@ -780,7 +798,7 @@ func _race_step(frames: float) -> void:
 				_race_landing = false
 				_animate("9 - Walk")
 		return
-	var downhill := 1.0 - target.y / maxf(target.length(), 0.001)
+	var downhill := 1.0 + sin(_pathed_target_pitch())
 	_approach_speed(agility * 6.0 * downhill, agility * 0.1, frames)
 	for player in _players:
 		player.speed_scale = maxf(0.1, _forward_speed * 0.09)
@@ -875,6 +893,19 @@ func _yaw_to(point: Vector3) -> float:
 
 func _yaw_to_mario() -> float:
 	return _yaw_to(_mario.global_position) if is_instance_valid(_mario) else _move_yaw + PI
+
+
+func _pathed_target_pitch() -> float:
+	# Native oPathedTargetPitch: s16 angle of the next waypoint segment.
+	# In Godot we derive it from the current segment direction.
+	if _waypoint <= 0 or _waypoint >= race_path.size():
+		return 0.0
+	var segment := race_path[_waypoint] - race_path[_waypoint - 1]
+	var planar := Vector2(segment.x, segment.z).length()
+	if planar <= 0.0001:
+		return 0.0
+	# Godot's sin() takes radians; the native sins() takes s16 angle units.
+	return atan2(-segment.y, planar)
 
 
 func _distance_to_mario() -> float:

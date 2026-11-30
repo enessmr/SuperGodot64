@@ -20,7 +20,6 @@
 [ext_resource type="PackedScene" uid="uid://ccdoorg6006i5" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/painting_0.tscn" id="10_nacgv"]
 [ext_resource type="PackedScene" uid="uid://bvl3a53rl6mqj" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/painting_1.tscn" id="11_mua2t"]
 [ext_resource type="PackedScene" uid="uid://bxmh0kbfdcbht" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/painting_2.tscn" id="12_lt0wh"]
-[ext_resource type="PackedScene" uid="uid://q5sx8ct0dl77" path="res://assets/wing_cap_course.tscn" id="13_urjdc"]
 [ext_resource type="PackedScene" uid="uid://cabiwcqioc03p" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/painting_3.tscn" id="13_x0q16"]
 [ext_resource type="Texture2D" uid="uid://bsg1cjlx7yp73" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/tex_9007000.png" id="14_xwtd2"]
 [ext_resource type="Texture2D" uid="uid://dmrkctfhqgxeu" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/tex_7003000.png" id="16_hwhg2"]
@@ -31,16 +30,21 @@
 [ext_resource type="Texture2D" uid="uid://4ruqxdyhutxp" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/tex_700C800.png" id="24_vo2ip"]
 [ext_resource type="PackedScene" uid="uid://c3qrkb062knfa" path="res://models/toad.tscn" id="25_vo2ip"]
 [ext_resource type="PackedScene" uid="uid://b0itmstncdh3o" path="res://models/Nintendo 64 - Super Mario 64 - Map Objects - Doors/Doors/door.tscn" id="26_5e6vq"]
+[ext_resource type="Script" uid="uid://bnm7hpomtdwvg" path="res://assets/VCUTMWarper.gd" id="27_78h0b"]
 [ext_resource type="Script" uid="uid://dowbs6023ctjc" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/painting_1.gd" id="28_q2ak0"]
+[ext_resource type="PackedScene" uid="uid://b5dllxpqu37ph" path="res://assets/peachs_secret_slide.tscn" id="28_xfix6"]
 [ext_resource type="Script" uid="uid://dvd3fsm6yu6p5" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/painting_2.gd" id="30_fjatl"]
 [ext_resource type="Script" uid="uid://dblj7hlxdkh1v" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/painting_3.gd" id="32_4yiv4"]
+[ext_resource type="Texture2D" uid="uid://cb6vtbmrrqogt" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/tex_7009000.png" id="bowser_bottom_left"]
+[ext_resource type="Texture2D" uid="uid://diwwey583wgrl" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/tex_7009800.png" id="bowser_bottom_right"]
+[ext_resource type="Texture2D" uid="uid://umuxtyr4w8aa" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/tex_7008000.png" id="bowser_top_left"]
+[ext_resource type="Texture2D" uid="uid://ceorg5ivoyu37" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/tex_7008800.png" id="bowser_top_right"]
 [ext_resource type="Script" uid="uid://dnp8n7swvrwrj" path="res://assets/look_up_warp.gd" id="look_up_warp"]
+[ext_resource type="Shader" uid="uid://dbiih6uxpihw2" path="res://models/Nintendo 64 - Super Mario 64 - Locations - Peach's Castle Interior_ 1F/Peach's Castle Interior 1F/peach_bowser_portrait.gdshader" id="portrait_shader"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e3bcr"]
 resource_name = "Mat0"
-cull_mode = 2
 albedo_texture = ExtResource("17_6mgph")
-roughness = 0.93
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_3upe7"]
 _surfaces = [{
@@ -81,7 +85,6 @@ terrain_type = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x2611"]
 resource_name = "Mat1"
-cull_mode = 2
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("3_hwhg2")
 
@@ -123,9 +126,6 @@ terrain_type = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xwtd2"]
 resource_name = "Mat2"
-transparency = 1
-cull_mode = 2
-depth_draw_mode = 1
 albedo_texture = ExtResource("4_7j4eo")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_1jl5q"]
@@ -202,6 +202,7 @@ shadow_mesh = SubResource("ArrayMesh_vens2")
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qbwmb"]
 resource_name = "vertexColors"
 cull_mode = 2
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("2_y053p")
 roughness = 0.07647059
 
@@ -241,8 +242,6 @@ shadow_mesh = SubResource("ArrayMesh_atc5n")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e48q2"]
 resource_name = "Mat4"
-cull_mode = 2
-depth_draw_mode = 1
 albedo_texture = ExtResource("3_x0q16")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_t1fhy"]
@@ -285,7 +284,8 @@ terrain_type = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7j4eo"]
 resource_name = "Mat5"
-transparency = 1
+transparency = 2
+alpha_scissor_threshold = 0.5
 cull_mode = 2
 albedo_texture = ExtResource("6_6mgph")
 
@@ -327,7 +327,6 @@ terrain_type = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grrk3"]
 resource_name = "Mat6"
-cull_mode = 2
 albedo_texture = ExtResource("4_acjwb")
 uv1_triplanar_sharpness = 1.4717121e-05
 texture_repeat = false
@@ -368,7 +367,6 @@ shadow_mesh = SubResource("ArrayMesh_4mnii")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e4pxc"]
 resource_name = "Mat3"
-cull_mode = 2
 albedo_texture = ExtResource("9_j5l36")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_v7e0k"]
@@ -405,7 +403,6 @@ shadow_mesh = SubResource("ArrayMesh_v7e0k")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vo2ip"]
 resource_name = "Mat4"
-cull_mode = 2
 albedo_texture = ExtResource("3_x0q16")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_g8b7p"]
@@ -525,7 +522,7 @@ shadow_mesh = SubResource("ArrayMesh_2su3y")
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1eiv3"]
 resource_name = "Mat9"
 transparency = 1
-cull_mode = 2
+cull_mode = 1
 albedo_color = Color(1, 1, 1, 0.60784316)
 albedo_texture = ExtResource("5_bupad")
 
@@ -566,7 +563,6 @@ surface_type = 18
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q2ak0"]
 resource_name = "Mat0"
-cull_mode = 2
 albedo_texture = ExtResource("17_6mgph")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_bpgo0"]
@@ -642,7 +638,6 @@ shadow_mesh = SubResource("ArrayMesh_rrmvd")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uvunc"]
 resource_name = "Mat1"
-cull_mode = 2
 albedo_texture = ExtResource("3_hwhg2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_7ic6r"]
@@ -684,9 +679,6 @@ terrain_type = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bgwtr"]
 resource_name = "Mat11"
-transparency = 1
-cull_mode = 2
-depth_draw_mode = 1
 albedo_texture = ExtResource("7_acjwb")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_pagy2"]
@@ -723,7 +715,6 @@ shadow_mesh = SubResource("ArrayMesh_pagy2")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ldy3i"]
 resource_name = "Mat0"
-cull_mode = 2
 albedo_texture = ExtResource("17_6mgph")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_iun5h"]
@@ -763,7 +754,6 @@ terrain_type = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eot0l"]
 resource_name = "Mat1"
-cull_mode = 2
 albedo_texture = ExtResource("3_hwhg2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_cnfek"]
@@ -803,7 +793,6 @@ terrain_type = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hju5p"]
 resource_name = "Mat2"
-cull_mode = 2
 albedo_texture = ExtResource("4_7j4eo")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_84bvy"]
@@ -840,7 +829,6 @@ shadow_mesh = SubResource("ArrayMesh_84bvy")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2v0f5"]
 resource_name = "Mat12"
-cull_mode = 2
 albedo_texture = ExtResource("14_xwtd2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_5fnl5"]
@@ -879,13 +867,10 @@ shadow_mesh = SubResource("ArrayMesh_5fnl5")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nacgv"]
 resource_name = "Mat14"
-transparency = 1
-cull_mode = 2
-depth_draw_mode = 1
 albedo_texture = ExtResource("6_m1wc7")
 uv1_scale = Vector3(0.99, 0.99, 0.99)
-uv1_triplanar_sharpness = 110.05942
 uv1_world_triplanar = true
+texture_filter = 5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_s4g1v"]
 _surfaces = [{
@@ -919,11 +904,15 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_s4g1v")
 
+[sub_resource type="ShaderMaterial" id="Portrait_top_left"]
+render_priority = 0
+shader = ExtResource("portrait_shader")
+shader_parameter/bowser_texture = ExtResource("bowser_top_left")
+shader_parameter/peach_texture = ExtResource("6_m1wc7")
+shader_parameter/reference_height = 240.0
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t1ngl"]
 resource_name = "Mat15"
-transparency = 1
-cull_mode = 2
-depth_draw_mode = 1
 albedo_texture = ExtResource("7_ght2e")
 uv1_scale = Vector3(0.99, 0.99, 0.99)
 
@@ -959,11 +948,15 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_ryio5")
 
+[sub_resource type="ShaderMaterial" id="Portrait_top_right"]
+render_priority = 0
+shader = ExtResource("portrait_shader")
+shader_parameter/bowser_texture = ExtResource("bowser_top_right")
+shader_parameter/peach_texture = ExtResource("7_ght2e")
+shader_parameter/reference_height = 240.0
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rxrug"]
 resource_name = "Mat16"
-transparency = 1
-cull_mode = 2
-depth_draw_mode = 1
 albedo_texture = ExtResource("8_1eiv3")
 uv1_scale = Vector3(0.99, 0.99, 0.99)
 
@@ -999,11 +992,15 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_2dwvq")
 
+[sub_resource type="ShaderMaterial" id="Portrait_bottom_left"]
+render_priority = 0
+shader = ExtResource("portrait_shader")
+shader_parameter/bowser_texture = ExtResource("bowser_bottom_left")
+shader_parameter/peach_texture = ExtResource("8_1eiv3")
+shader_parameter/reference_height = 240.0
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mua2t"]
 resource_name = "Mat17"
-transparency = 1
-cull_mode = 2
-depth_draw_mode = 1
 albedo_texture = ExtResource("9_nacgv")
 uv1_scale = Vector3(0.99, 0.99, 0.99)
 
@@ -1039,9 +1036,15 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_nfh6f")
 
+[sub_resource type="ShaderMaterial" id="Portrait_bottom_right"]
+render_priority = 0
+shader = ExtResource("portrait_shader")
+shader_parameter/bowser_texture = ExtResource("bowser_bottom_right")
+shader_parameter/peach_texture = ExtResource("9_nacgv")
+shader_parameter/reference_height = 240.0
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uvfcj"]
 resource_name = "Mat1"
-cull_mode = 2
 albedo_texture = ExtResource("3_hwhg2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_rm5ek"]
@@ -1081,7 +1084,6 @@ terrain_type = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yljhu"]
 resource_name = "Mat0"
-cull_mode = 2
 albedo_texture = ExtResource("17_6mgph")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_v1afq"]
@@ -1120,7 +1122,6 @@ shadow_mesh = SubResource("ArrayMesh_v1afq")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fjatl"]
 resource_name = "Mat11"
-cull_mode = 2
 albedo_texture = ExtResource("7_acjwb")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_lqykq"]
@@ -1205,10 +1206,15 @@ albedo_color = Color(1, 1, 1, 0)
 material = SubResource("StandardMaterial3D_pxfdq")
 size = Vector3(1, 4, 1.7)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h7vnp"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_dyrwu"]
+material = SubResource("StandardMaterial3D_h7vnp")
+size = Vector2(2, 2)
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6mgph"]
 resource_name = "Mat18"
 transparency = 1
-cull_mode = 2
 albedo_texture = ExtResource("16_hwhg2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_5vv8n"]
@@ -1245,7 +1251,6 @@ shadow_mesh = SubResource("ArrayMesh_5vv8n")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0ebqu"]
 resource_name = "Mat0"
-cull_mode = 2
 albedo_texture = ExtResource("17_6mgph")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_l555v"]
@@ -1287,7 +1292,6 @@ terrain_type = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_81bb1"]
 resource_name = "Mat1"
-cull_mode = 2
 albedo_texture = ExtResource("3_hwhg2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_pa53x"]
@@ -1324,7 +1328,6 @@ shadow_mesh = SubResource("ArrayMesh_pa53x")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_urjdc"]
 resource_name = "Mat2"
-cull_mode = 2
 albedo_texture = ExtResource("4_7j4eo")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_hh1r8"]
@@ -1363,7 +1366,6 @@ shadow_mesh = SubResource("ArrayMesh_hh1r8")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_78h0b"]
 resource_name = "Mat19"
-cull_mode = 2
 albedo_texture = ExtResource("19_xwtd2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_sa7fp"]
@@ -1402,7 +1404,6 @@ shadow_mesh = SubResource("ArrayMesh_sa7fp")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e18br"]
 resource_name = "Mat12"
-cull_mode = 2
 albedo_texture = ExtResource("14_xwtd2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_nfxwk"]
@@ -1440,7 +1441,6 @@ shadow_mesh = SubResource("ArrayMesh_nfxwk")
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hwhg2"]
 resource_name = "Mat18"
 transparency = 1
-cull_mode = 2
 albedo_texture = ExtResource("16_hwhg2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_b3bi4"]
@@ -1477,8 +1477,6 @@ shadow_mesh = SubResource("ArrayMesh_b3bi4")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4h2q8"]
 resource_name = "Mat0"
-cull_mode = 2
-shading_mode = 0
 albedo_texture = ExtResource("17_6mgph")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ga1t1"]
@@ -1557,7 +1555,6 @@ terrain_type = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_od8vf"]
 resource_name = "Mat2"
-cull_mode = 2
 albedo_texture = ExtResource("4_7j4eo")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_d6tkv"]
@@ -1596,7 +1593,6 @@ shadow_mesh = SubResource("ArrayMesh_d6tkv")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_76pxt"]
 resource_name = "Mat11"
-cull_mode = 2
 albedo_texture = ExtResource("7_acjwb")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_8vp5n"]
@@ -1633,7 +1629,6 @@ shadow_mesh = SubResource("ArrayMesh_8vp5n")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yla1h"]
 resource_name = "Mat12"
-cull_mode = 2
 albedo_texture = ExtResource("14_xwtd2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_qayy1"]
@@ -1672,7 +1667,6 @@ shadow_mesh = SubResource("ArrayMesh_qayy1")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_05klb"]
 resource_name = "Mat19"
-cull_mode = 2
 albedo_texture = ExtResource("19_xwtd2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_qxihf"]
@@ -1711,7 +1705,8 @@ shadow_mesh = SubResource("ArrayMesh_qxihf")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1s22e"]
 resource_name = "Mat5"
-transparency = 1
+transparency = 2
+alpha_scissor_threshold = 0.5
 cull_mode = 2
 albedo_texture = ExtResource("6_6mgph")
 
@@ -1754,7 +1749,6 @@ terrain_type = 1
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g0ax4"]
 resource_name = "Mat18"
 transparency = 1
-cull_mode = 2
 albedo_texture = ExtResource("16_hwhg2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_8n5nq"]
@@ -1791,7 +1785,6 @@ shadow_mesh = SubResource("ArrayMesh_8n5nq")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n1asy"]
 resource_name = "Mat0"
-cull_mode = 2
 albedo_texture = ExtResource("17_6mgph")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_bqk61"]
@@ -1828,7 +1821,6 @@ shadow_mesh = SubResource("ArrayMesh_bqk61")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6x7n1"]
 resource_name = "Mat6"
-cull_mode = 2
 albedo_texture = ExtResource("4_acjwb")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_gc2tn"]
@@ -1865,7 +1857,7 @@ shadow_mesh = SubResource("ArrayMesh_gc2tn")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_58omt"]
 resource_name = "Mat1"
-cull_mode = 2
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("3_hwhg2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ty2sa"]
@@ -1902,7 +1894,6 @@ shadow_mesh = SubResource("ArrayMesh_ty2sa")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cumf6"]
 resource_name = "Mat11"
-cull_mode = 2
 albedo_texture = ExtResource("7_acjwb")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_8k567"]
@@ -1939,7 +1930,7 @@ shadow_mesh = SubResource("ArrayMesh_8k567")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4qlyr"]
 resource_name = "Mat3"
-cull_mode = 2
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("9_j5l36")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_cnwww"]
@@ -1976,7 +1967,7 @@ shadow_mesh = SubResource("ArrayMesh_cnwww")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jrm5b"]
 resource_name = "Mat11"
-cull_mode = 2
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("7_acjwb")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_jjw16"]
@@ -2015,7 +2006,6 @@ shadow_mesh = SubResource("ArrayMesh_jjw16")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ebmb3"]
 resource_name = "Mat6"
-cull_mode = 2
 albedo_texture = ExtResource("4_acjwb")
 texture_repeat = false
 
@@ -2095,7 +2085,7 @@ shadow_mesh = SubResource("ArrayMesh_qhecb")
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lt0wh"]
 resource_name = "Mat9"
 transparency = 1
-cull_mode = 2
+cull_mode = 1
 albedo_texture = ExtResource("5_bupad")
 texture_repeat = false
 
@@ -2134,7 +2124,6 @@ shadow_mesh = SubResource("ArrayMesh_2jerm")
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0cbmk"]
 resource_name = "Mat18"
 transparency = 1
-cull_mode = 2
 albedo_texture = ExtResource("16_hwhg2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_fxv7x"]
@@ -2171,7 +2160,6 @@ shadow_mesh = SubResource("ArrayMesh_fxv7x")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dwen5"]
 resource_name = "Mat0"
-cull_mode = 2
 albedo_texture = ExtResource("17_6mgph")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_bo56t"]
@@ -2210,7 +2198,6 @@ shadow_mesh = SubResource("ArrayMesh_bo56t")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dyrwu"]
 resource_name = "Mat1"
-cull_mode = 2
 albedo_texture = ExtResource("3_hwhg2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ktbgg"]
@@ -2247,7 +2234,6 @@ shadow_mesh = SubResource("ArrayMesh_ktbgg")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xfix6"]
 resource_name = "Mat2"
-cull_mode = 2
 albedo_texture = ExtResource("4_7j4eo")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_1853h"]
@@ -2286,7 +2272,6 @@ shadow_mesh = SubResource("ArrayMesh_1853h")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5blb2"]
 resource_name = "Mat19"
-cull_mode = 2
 albedo_texture = ExtResource("19_xwtd2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_p7sh5"]
@@ -2324,7 +2309,6 @@ shadow_mesh = SubResource("ArrayMesh_p7sh5")
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p5lwd"]
 resource_name = "Mat18"
 transparency = 1
-cull_mode = 2
 albedo_texture = ExtResource("16_hwhg2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_uvunc"]
@@ -2509,7 +2493,6 @@ shadow_mesh = SubResource("ArrayMesh_7c6dv")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ta505"]
 resource_name = "Mat10"
-cull_mode = 2
 albedo_texture = ExtResource("18_1s22e")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_vs636"]
@@ -2548,7 +2531,6 @@ shadow_mesh = SubResource("ArrayMesh_vs636")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5e6vq"]
 resource_name = "Mat1"
-cull_mode = 2
 albedo_texture = ExtResource("3_hwhg2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_1hw4q"]
@@ -2585,7 +2567,6 @@ shadow_mesh = SubResource("ArrayMesh_1hw4q")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_odyku"]
 resource_name = "Mat0"
-cull_mode = 2
 albedo_texture = ExtResource("17_6mgph")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_8w0rv"]
@@ -2622,7 +2603,6 @@ shadow_mesh = SubResource("ArrayMesh_8w0rv")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aygwv"]
 resource_name = "Mat11"
-cull_mode = 2
 albedo_texture = ExtResource("7_acjwb")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_76736"]
@@ -2659,7 +2639,6 @@ shadow_mesh = SubResource("ArrayMesh_76736")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8bqa2"]
 resource_name = "Mat12"
-cull_mode = 2
 albedo_texture = ExtResource("14_xwtd2")
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_xg4tt"]
@@ -2706,9 +2685,6 @@ alpha_antialiasing_mode = 0
 albedo_color = Color(1, 1, 1, 0)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i6q5w"]
-transparency = 2
-alpha_scissor_threshold = 1.0
-alpha_antialiasing_mode = 0
 albedo_color = Color(1, 1, 1, 0)
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ta505"]
@@ -2733,9 +2709,6 @@ _surfaces = [{
 }]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_531n3"]
-transparency = 2
-alpha_scissor_threshold = 1.0
-alpha_antialiasing_mode = 0
 albedo_color = Color(1, 1, 1, 0)
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_363lm"]
@@ -2760,9 +2733,6 @@ _surfaces = [{
 }]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0lwup"]
-transparency = 2
-alpha_scissor_threshold = 1.0
-alpha_antialiasing_mode = 0
 albedo_color = Color(1, 1, 1, 0)
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_wab68"]
@@ -2787,9 +2757,6 @@ _surfaces = [{
 }]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mfrj8"]
-transparency = 2
-alpha_scissor_threshold = 1.0
-alpha_antialiasing_mode = 0
 albedo_color = Color(1, 1, 1, 0)
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_6pyt6"]
@@ -2939,6 +2906,22 @@ _data = {
 &"fade_in": SubResource("Animation_q2ak0")
 }
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sbpaf"]
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_pvvv3"]
+_surfaces = [{
+"aabb": AABB(-2.9887695, -0.5, -5.832798, 5.8548584, 5.6326904, 5.5739746),
+"attribute_data": PackedByteArray("AACAPwAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAAAAAAIA/AACAP5I+mDsAAAAAAACAPwAAAAAAAAAAAAAAAAAAgD8AAIA/AACAPwAAAAAAAIA/AACAPwAAAAAAAAAAAACAPwAAAAAAAIA/g89+PwAAAACDz34/AACAPwAAgD8AAIA/AAAAAIVUfz/sTGk/AACAPwAAgD+FVH8/7ExpPwAAAAAAAIA/AACAPwAAAAAAAAAAg89+PwAAAAAAAAAAAACAPwAAgD/M+n8/hVR/PwAAAAAAAIA/AACAPwAAgD/M+n8/pfuPO8z6fz+FVH8/AACAPwAAgD8AAAAAAAAAAAAAAAAAAIA/AACAPwAAAACFVH8/AAAAAIVUfz/sTGk/AAAAAAAAgD/M+n8/hVR/PwAAAACFVH8/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD+SPpg7AACAP5I+mDsAAAAAAAAAAAAAgD+FVH8/7ExpP6X7jzvsTGk/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAAAAkj6YOwAAgD+SPpg7AAAAAAAAgD+l+4877ExpPwAAAAAAAAAAAACAPwAAgD8AAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAMz6fz+l+487AACAPwAAgD8AAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAAAAAACAPwAAAACSPpg7AACAPwAAAAAAAAAApfuPO8z6fz+l+487AAAAAAAAAACl+4877ExpP6X7jzsAAAAAAACAPwAAAAAAAAAAAAAAAAAAAACl+487"),
+"format": 34359738391,
+"material": SubResource("StandardMaterial3D_sbpaf"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 84,
+"vertex_data": PackedByteArray("AEg/wAAAAL9IprrAAEg/wAA/pEBIprrAAEg/wAAAAL+AhIS+AEg/wAAAAL9IprrAAEg/wAAAAL+AhIS+AG43QAAAAL9IprrAAE0+wAAAELqoorrAgMg1QAAAELqoorrAAE0+wAAAELqAhIS+AEg/wAAAAL9IprrAAG43QAAAAL9IprrAAEg/wAA/pEBIprrAAE0+wAAAELqoorrAAE0+wAA/pECoorrAgMg1QAAAELqoorrAAE0+wAAAELqoorrAAE0+wAAAELqAhIS+AE0+wAA/pECAhIS+AEg/wAAAAL+AhIS+AEg/wAA/pECAhIS+AE0+wAAAELqAhIS+AEg/wAAAAL+AhIS+AE0+wAAAELqAhIS+AG43QAAAAL+AhIS+AE0+wAAAELqoorrAAE0+wAA/pECAhIS+AE0+wAA/pECoorrAAEg/wAA/pEBIprrAAE0+wAA/pECoorrAAEg/wAA/pECAhIS+AEg/wAA/pEBIprrAgMg1QAA/pECoorrAAE0+wAA/pECoorrAAEg/wAAAAL+AhIS+AEg/wAA/pEBIprrAAEg/wAA/pECAhIS+AEg/wAA/pECAhIS+AE0+wAA/pECAhIS+AE0+wAAAELqAhIS+AEg/wAA/pECAhIS+AE0+wAA/pECoorrAAE0+wAA/pECAhIS+AEg/wAAAAL+AhIS+AG43QAAAAL+AhIS+AG43QAAAAL9IprrAgMg1QAAAELqoorrAgMg1QAAAELqAhIS+AE0+wAAAELqAhIS+AG43QAAAAL+AhIS+AE0+wAAAELqAhIS+gMg1QAAAELqAhIS+AG43QAAAAL9IprrAAG43QAAAAL+AhIS+AG43QAA/pECAhIS+gMg1QAAAELqoorrAgMg1QAA/pECAhIS+gMg1QAAAELqAhIS+AG43QAAAAL+AhIS+gMg1QAAAELqAhIS+AG43QAA/pECAhIS+AEg/wAA/pEBIprrAAG43QAAAAL9IprrAAG43QAA/pEBIprrAgMg1QAAAELqoorrAAE0+wAA/pECoorrAgMg1QAA/pECoorrAAEg/wAA/pEBIprrAAG43QAA/pEBIprrAgMg1QAA/pECoorrAAG43QAAAAL9IprrAAG43QAA/pECAhIS+AG43QAA/pEBIprrAgMg1QAAAELqoorrAgMg1QAA/pECoorrAgMg1QAA/pECAhIS+AG43QAA/pEBIprrAgMg1QAA/pECAhIS+gMg1QAA/pECoorrAAG43QAA/pECAhIS+gMg1QAAAELqAhIS+gMg1QAA/pECAhIS+AG43QAA/pEBIprrAAG43QAA/pECAhIS+gMg1QAA/pECAhIS+AAD/f/9//n8AAP9//3/+fwAA/3//f/5//38AAP//AAD/fwAA//8AAP9/AAD//wAA/3//////////f/////////9//////////////wAA/z//////AAD/P/////8AAP8//3//fwAA/7//f/9/AAD/v/9//38AAP+/////f/9/AID///9//38AgP///3//fwCA/3//fwAA/z//f/9/AAD/P/9//38AAP8//3//fwAA/z//f/9/AAD/P/9//38AAP8/////f/9/AID///9//38AgP///3//fwCA/3///wAAAAD/f///AAABAP9//////wAA/3///wAAAAD/f/////8AAP9///8AAAEAAAD/f/9//n8AAP9//3/+fwAA/3//f/5//3//fwAA/z//f/9/AAD/P/9//38AAP8//3//////AAD/f///AAABAP9//////wAA/38AAP//AAD/fwAA//8AAP9/AAD//wAA/3//////////f/////////9//////////3//fwAA/z//f/9/AAD/P/9//38AAP8/////f/9//n////9//3/+f////3//f/5/AAD/f/9/AIAAAP9//38AgAAA/3//fwCA/3//fwAA/z//f/9/AAD/P/9//38AAP8//////wAA/z//////AAD/P/////8AAP8//3//fwAA/7//f/9/AAD/v/9//38AAP+//3///wAAAAD/f/////8AAP9//////wAA////f/9//n////9//3/+f////3//f/5/AAD/f/9/AIAAAP9//38AgAAA/3//fwCA/3//////AAD/f/////8AAP9//////wAA/3//fwAA/z//f/9/AAD/P/9//38AAP8//3//////AAD/f/////8AAP9//////wAA")
+}]
+
 [node name="Painting1" unique_id=1905288865 instance=ExtResource("1_2pexy")]
 
 [node name="Mesh0" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node7_start/Node8_display/Node9_display" parent_id_path=PackedInt32Array(1259154286) index="0" unique_id=1442488215 groups=["libsm64_static_surfaces"]]
@@ -2956,6 +2939,7 @@ visible = false
 visible = false
 
 [node name="Mesh1" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node7_start/Node8_display/Node9_display" parent_id_path=PackedInt32Array(1259154286) index="3" unique_id=1223242695 groups=["libsm64_static_surfaces"]]
+cast_shadow = 0
 mesh = SubResource("ArrayMesh_1s22e")
 
 [node name="LibSM64SurfacePropertiesComponent" type="Node" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node7_start/Node8_display/Node9_display/Mesh1" index="0" unique_id=768066977]
@@ -2983,6 +2967,7 @@ visible = false
 mesh = SubResource("ArrayMesh_qcljl")
 
 [node name="Mesh4" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node7_start/Node8_display/Node9_display" parent_id_path=PackedInt32Array(1259154286) index="10" unique_id=2127947356 groups=["libsm64_static_surfaces"]]
+cast_shadow = 0
 mesh = SubResource("ArrayMesh_grrk3")
 
 [node name="LibSM64SurfacePropertiesComponent" type="Node" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node7_start/Node8_display/Node9_display/Mesh4" index="0" unique_id=768806301]
@@ -2999,6 +2984,7 @@ visible = false
 mesh = SubResource("ArrayMesh_qcljl")
 
 [node name="Mesh5" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node7_start/Node8_display/Node10_display" parent_id_path=PackedInt32Array(291424797) index="0" unique_id=87212991 groups=["libsm64_static_surfaces"]]
+cast_shadow = 0
 mesh = SubResource("ArrayMesh_g0ax4")
 
 [node name="LibSM64SurfacePropertiesComponent" type="Node" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node7_start/Node8_display/Node10_display/Mesh5" index="0" unique_id=1611666830]
@@ -3046,7 +3032,6 @@ metadata/_custom_type_script = "uid://bl0pfpmowxtu1"
 
 [node name="WingCapLookUpWarp" type="Node" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node7_start/Node8_display/Node12_display/Mesh9" index="1" unique_id=37649728]
 script = ExtResource("look_up_warp")
-destination_scene = ExtResource("13_urjdc")
 
 [node name="Mesh9_VC_shade" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node7_start/Node8_display/Node12_display" parent_id_path=PackedInt32Array(1591819653) index="1" unique_id=152309278]
 visible = false
@@ -3162,15 +3147,19 @@ mesh = SubResource("ArrayMesh_qcljl")
 
 [node name="Mesh21" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node18_start/Node19_display/Node21_display" parent_id_path=PackedInt32Array(1439558566) index="0" unique_id=166788509 groups=["libsm64_static_surfaces"]]
 mesh = SubResource("ArrayMesh_rxrug")
+surface_material_override/0 = SubResource("Portrait_top_left")
 
 [node name="Mesh22" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node18_start/Node19_display/Node21_display" parent_id_path=PackedInt32Array(1439558566) index="1" unique_id=526111942 groups=["libsm64_static_surfaces"]]
 mesh = SubResource("ArrayMesh_mua2t")
+surface_material_override/0 = SubResource("Portrait_top_right")
 
 [node name="Mesh23" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node18_start/Node19_display/Node21_display" parent_id_path=PackedInt32Array(1439558566) index="2" unique_id=1184369338 groups=["libsm64_static_surfaces"]]
 mesh = SubResource("ArrayMesh_t1ngl")
+surface_material_override/0 = SubResource("Portrait_bottom_left")
 
 [node name="Mesh24" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node18_start/Node19_display/Node21_display" parent_id_path=PackedInt32Array(1439558566) index="3" unique_id=1947603167 groups=["libsm64_static_surfaces"]]
 mesh = SubResource("ArrayMesh_lt0wh")
+surface_material_override/0 = SubResource("Portrait_bottom_right")
 
 [node name="Mesh25" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node22_start/Node23_display/Node24_display" parent_id_path=PackedInt32Array(1309918447) index="0" unique_id=36775696 groups=["libsm64_static_surfaces"]]
 mesh = SubResource("ArrayMesh_6mgph")
@@ -3213,6 +3202,16 @@ mesh = SubResource("BoxMesh_e4pxc")
 [node name="MeshInstance3D2" type="MeshInstance3D" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node22_start/Node23_display/Node25_display" parent_id_path=PackedInt32Array(607366043) index="2" unique_id=1150504612 groups=["libsm64_static_surfaces"]]
 transform = Transform3D(0.7071067, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, 0.7071067, 12.642834, 8.672506, -27.89875)
 mesh = SubResource("BoxMesh_e4pxc")
+
+[node name="VCUTMWarper" type="MeshInstance3D" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node22_start/Node23_display/Node25_display" parent_id_path=PackedInt32Array(607366043) index="3" unique_id=1059919047]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 20.448954, 8.661077, -19.899515)
+visible = false
+mesh = SubResource("QuadMesh_dyrwu")
+script = ExtResource("27_78h0b")
+WARP_NODE_B = ExtResource("28_xfix6")
+scene_warp = true
+scene_warp_radius = 1.5
+metadata/_custom_type_script = "uid://bnm7hpomtdwvg"
 
 [node name="Mesh29" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node22_start/Node23_display/Node26_display" parent_id_path=PackedInt32Array(364765561) index="0" unique_id=460543036]
 mesh = SubResource("ArrayMesh_7j4eo")
@@ -3358,7 +3357,6 @@ mesh = SubResource("ArrayMesh_qcljl")
 mesh = SubResource("ArrayMesh_cx37a")
 
 [node name="Mesh45_VC" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node40_start/Node41_display/Node42_display" parent_id_path=PackedInt32Array(1070521181) index="4" unique_id=729764495]
-visible = false
 mesh = SubResource("ArrayMesh_qcljl")
 
 [node name="Mesh45_VC_shade" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node40_start/Node41_display/Node42_display" parent_id_path=PackedInt32Array(1070521181) index="5" unique_id=192979386]
@@ -3369,7 +3367,6 @@ mesh = SubResource("ArrayMesh_qcljl")
 mesh = SubResource("ArrayMesh_76pxt")
 
 [node name="Mesh46_VC" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node40_start/Node41_display/Node42_display" parent_id_path=PackedInt32Array(1070521181) index="7" unique_id=616048566]
-visible = false
 mesh = SubResource("ArrayMesh_qcljl")
 
 [node name="Mesh46_VC_shade" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node40_start/Node41_display/Node42_display" parent_id_path=PackedInt32Array(1070521181) index="8" unique_id=2017091318]
@@ -3391,7 +3388,6 @@ mesh = SubResource("ArrayMesh_qcljl")
 mesh = SubResource("ArrayMesh_05klb")
 
 [node name="Mesh48_VC" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node40_start/Node41_display/Node42_display" parent_id_path=PackedInt32Array(1070521181) index="13" unique_id=670866395]
-visible = false
 mesh = SubResource("ArrayMesh_qcljl")
 
 [node name="Mesh48_VC_shade" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node40_start/Node41_display/Node42_display" parent_id_path=PackedInt32Array(1070521181) index="14" unique_id=271123397]
@@ -3399,14 +3395,12 @@ visible = false
 mesh = SubResource("ArrayMesh_qcljl")
 
 [node name="Mesh49_VC" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node40_start/Node41_display/Node42_display" parent_id_path=PackedInt32Array(1070521181) index="15" unique_id=120259967]
-visible = false
 mesh = SubResource("ArrayMesh_qcljl")
 
 [node name="Mesh50" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node40_start/Node41_display/Node43_display" parent_id_path=PackedInt32Array(1318005691) index="0" unique_id=280639068 groups=["libsm64_static_surfaces"]]
 mesh = SubResource("ArrayMesh_5blb2")
 
 [node name="Mesh50_VC_shade" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node40_start/Node41_display/Node43_display" parent_id_path=PackedInt32Array(1318005691) index="1" unique_id=27391171]
-visible = false
 mesh = SubResource("ArrayMesh_qcljl")
 
 [node name="Mesh51" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node40_start/Node41_display/Node44_display" parent_id_path=PackedInt32Array(2014618617) index="0" unique_id=161739001 groups=["libsm64_static_surfaces"]]
@@ -3420,7 +3414,6 @@ mesh = SubResource("ArrayMesh_qcljl")
 mesh = SubResource("ArrayMesh_q2ak0")
 
 [node name="Mesh52_VC" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node40_start/Node41_display/Node45_display" parent_id_path=PackedInt32Array(1168000740) index="1" unique_id=1228335276]
-visible = false
 mesh = SubResource("ArrayMesh_qcljl")
 
 [node name="Mesh53" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node40_start/Node41_display/Node46_display" parent_id_path=PackedInt32Array(1376913883) index="0" unique_id=628213735]
@@ -3520,7 +3513,7 @@ mesh = SubResource("ArrayMesh_qcljl")
 visible = false
 mesh = SubResource("ArrayMesh_qcljl")
 
-[node name="Mesh65" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node58_start/Node65_list/Node66_display" parent_id_path=PackedInt32Array(188587969) index="3" unique_id=868833456]
+[node name="Mesh65" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node58_start/Node65_list/Node66_display" parent_id_path=PackedInt32Array(188587969) index="3" unique_id=868833456 groups=["libsm64_static_surfaces"]]
 mesh = SubResource("ArrayMesh_yljhu")
 
 [node name="Mesh65_VC_shade" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node58_start/Node65_list/Node66_display" parent_id_path=PackedInt32Array(188587969) index="4" unique_id=2010449518]
@@ -3534,7 +3527,7 @@ mesh = SubResource("ArrayMesh_ebijw")
 visible = false
 mesh = SubResource("ArrayMesh_qcljl")
 
-[node name="Mesh67" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node58_start/Node65_list/Node66_display" parent_id_path=PackedInt32Array(188587969) index="7" unique_id=1075653064]
+[node name="Mesh67" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node58_start/Node65_list/Node66_display" parent_id_path=PackedInt32Array(188587969) index="7" unique_id=1075653064 groups=["libsm64_static_surfaces"]]
 mesh = SubResource("ArrayMesh_qbf88")
 
 [node name="Mesh67_VC_shade" parent="Node0_root/Node3_master_list/Node4_perspective/Node5_camera/Node6_switch/Node58_start/Node65_list/Node66_display" parent_id_path=PackedInt32Array(188587969) index="8" unique_id=1789704454]
@@ -3552,6 +3545,7 @@ mesh = SubResource("ArrayMesh_qcljl")
 transform = Transform3D(0.8746202, 7.646169e-08, -0.4848098, 8.742282e-08, -1, 0, -0.4848098, -4.2383398e-08, -0.8746202, 0, 0, 0)
 can_patrol = false
 can_run_away = false
+returns_lost_cap = true
 
 [node name="toad" parent="Objects/0xDD_Toad2" parent_id_path=PackedInt32Array(622108341) index="0" unique_id=1828263553 instance=ExtResource("25_vo2ip")]
 transform = Transform3D(0.9812692, 8.5785274e-08, 0.19264458, 8.742281e-08, -1, 4.0989708e-16, 0.19264458, 1.6841526e-08, -0.9812692, 0, 0, 0)
@@ -3566,17 +3560,22 @@ can_run_away = false
 dialog_id = 135
 
 [node name="Node3D" parent="Objects/0xD5_Sliding_Star_Door_(8_Stars)" parent_id_path=PackedInt32Array(1442403056) index="0" unique_id=1414896338 instance=ExtResource("26_5e6vq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792717, 0, -0.18099213)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77201843, 0, -0.1559372)
 castle_door = false
 double_star_door = true
 required_stars = 8
 
-[node name="Node3D" parent="Objects/0x25_Locked_Castle_Door" parent_id_path=PackedInt32Array(1748618078) index="0" unique_id=336005023 instance=ExtResource("26_5e6vq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792717, 0, -0.18099213)
-castle_door = false
-double_locked_door = true
-requires_key = true
+[node name="Node3D" parent="Objects/0x25_Locked_Castle_Door" parent_id_path=PackedInt32Array(1748618078) index="0" unique_id=515269289 instance=ExtResource("26_5e6vq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792717, 0, -0.124744415)
+full_game_required = false
 key_id = 2
+destination_scene = "uid://3ft8rp2uc4xg"
+
+[node name="Node3D2" parent="Objects/0x25_Locked_Castle_Door" parent_id_path=PackedInt32Array(1748618078) index="1" unique_id=1193700253 instance=ExtResource("26_5e6vq")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7708225, 0, -0.12474251)
+full_game_required = false
+key_id = 2
+destination_scene = "uid://3ft8rp2uc4xg"
 
 [node name="Node3D" parent="Objects/0x25_Locked_Castle_Door3" parent_id_path=PackedInt32Array(2062701701) index="0" unique_id=325042070 instance=ExtResource("26_5e6vq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792717, 0, -0.18099213)
@@ -3585,13 +3584,13 @@ double_locked_door = true
 requires_key = true
 
 [node name="Node3D" parent="Objects/0x1D_Wooden_Door" parent_id_path=PackedInt32Array(1754660978) index="0" unique_id=2062090390 instance=ExtResource("26_5e6vq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792717, 0, -0.18099213)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7396624, 0, -0.14597845)
 castle_door = false
 wood_door = true
 full_game_required = false
 
 [node name="Node3D" parent="Objects/0x1D_Wooden_Door2" parent_id_path=PackedInt32Array(1252708030) index="0" unique_id=1300029588 instance=ExtResource("26_5e6vq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792717, 0, -0.18099213)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72844887, 0, -0.1432395)
 castle_door = false
 wood_door = true
 full_game_required = false
@@ -3614,36 +3613,41 @@ full_game_required = false
 destination_scene = "uid://dht8j13tcrngg"
 
 [node name="Node3D" parent="Objects/0x22_Castle_Door_(0_Stars)" parent_id_path=PackedInt32Array(1634751118) index="0" unique_id=282146695 instance=ExtResource("26_5e6vq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792717, 0, -0.18099213)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792717, 0, -0.13744164)
 castle_door = false
 castle_star_door = true
 full_game_required = false
 
 [node name="Node3D" parent="Objects/0x23_Castle_Door_(1_Star)" parent_id_path=PackedInt32Array(614275745) index="0" unique_id=1315208546 instance=ExtResource("26_5e6vq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792717, 0, -0.18099213)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792717, 0, -0.12923527)
 castle_door = false
 castle_star_door = true
 required_stars = 1
 
 [node name="Node3D" parent="Objects/0x23_Castle_Door_(1_Star)2" parent_id_path=PackedInt32Array(1940089475) index="0" unique_id=594128623 instance=ExtResource("26_5e6vq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792717, 0, -0.18099213)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.74099684, 0, -0.13083649)
 castle_door = false
 castle_star_door = true
+full_game_required = false
 required_stars = 1
 
 [node name="Node3D" parent="Objects/0x24_Castle_Door_(3_Stars)" parent_id_path=PackedInt32Array(1541000303) index="0" unique_id=974365530 instance=ExtResource("26_5e6vq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792717, 0, -0.18099213)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792705, 0, -0.13051319)
 castle_door = false
 castle_star_door = true
+full_game_required = false
 required_stars = 3
 
 [node name="Node3D" parent="Objects/0x24_Castle_Door_(3_Stars)2" parent_id_path=PackedInt32Array(1946498980) index="0" unique_id=172194734 instance=ExtResource("26_5e6vq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792717, 0, -0.18099213)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76792717, 0, -0.12600422)
 castle_door = false
 castle_star_door = true
 required_stars = 3
 
 [node name="Painting0" parent="Objects/P0x0_Bob-omb_Battlefield" parent_id_path=PackedInt32Array(1333002096) index="0" unique_id=576175883 instance=ExtResource("10_nacgv")]
+star_amount = 6
+star_ids = Array[int]([0, 1, 2, 3, 4, 5])
+star_names = Array[String](["Big Bob-omb on the Summit", "Footrace with Koopa the Quick", "Shoot to the Island in the Sky", "Find the 8 Red Coins", "Mario Wings to the Sky", "Behind Chain Chomp's Gate"])
 
 [node name="MeshInstance3D" type="CSGBox3D" parent="Objects/P0x0_Bob-omb_Battlefield/Painting0" index="2" unique_id=971098728]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.17, 2.292, -1.187)
@@ -3659,18 +3663,22 @@ material = SubResource("StandardMaterial3D_42flu")
 
 [node name="CSGBakedMeshInstance3D" type="MeshInstance3D" parent="Objects/P0x0_Bob-omb_Battlefield/Painting0" index="3" unique_id=1882199815 groups=["libsm64_static_surfaces"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.17, 2.292, -1.187)
+visible = false
 mesh = SubResource("ArrayMesh_ta505")
 
 [node name="CSGBakedMeshInstance3D4" type="MeshInstance3D" parent="Objects/P0x0_Bob-omb_Battlefield/Painting0" index="4" unique_id=94855979 groups=["libsm64_static_surfaces"]]
 transform = Transform3D(-1, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -1, 0.66353977, 2.2920003, 96.44808)
+visible = false
 mesh = SubResource("ArrayMesh_363lm")
 
 [node name="CSGBakedMeshInstance3D2" type="MeshInstance3D" parent="Objects/P0x0_Bob-omb_Battlefield/Painting0" index="5" unique_id=532259246 groups=["libsm64_static_surfaces"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 43.124523, -4.4115644, 29.398132)
+visible = false
 mesh = SubResource("ArrayMesh_wab68")
 
 [node name="CSGBakedMeshInstance3D3" type="MeshInstance3D" parent="Objects/P0x0_Bob-omb_Battlefield/Painting0" index="6" unique_id=474193461 groups=["libsm64_static_surfaces"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 44.647358, -2.8858767, 54.858963)
+visible = false
 mesh = SubResource("ArrayMesh_6pyt6")
 
 [node name="Painting1" parent="Objects/P0x1_Cool_Cool_Mountain" parent_id_path=PackedInt32Array(2088794155) index="0" unique_id=313512929 instance=ExtResource("11_mua2t")]
@@ -3691,7 +3699,9 @@ star_ids = Array[int]([12, 13, 14, 15, 16, 17])
 script = ExtResource("32_4yiv4")
 course_id = 3
 course_number = 3
+star_amount = 0
 star_ids = Array[int]([22, 23, 24, 25, 26, 27])
+star_names = Array[String](["No star"])
 
 [node name="CSGBox3D" type="CSGBox3D" parent="." index="3" unique_id=1816169692]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 20.262815, 8.923054, 12.191887)
@@ -3760,3 +3770,22 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 1, 1, 0)
+
+[node name="CSGCombiner3D" type="CSGCombiner3D" parent="." index="11" unique_id=1259028244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.211926, -1.0025268, -51.52406)
+visible = false
+
+[node name="CSGBox3D" type="CSGBox3D" parent="CSGCombiner3D" index="0" unique_id=45103603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.061340332, 2.3163452, -3.0458107)
+size = Vector3(5.8548584, 5.6326904, 5.5739746)
+material = SubResource("StandardMaterial3D_sbpaf")
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="CSGCombiner3D/CSGBox3D" index="0" unique_id=211263128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.005203247, 0.24972534, 0.01322937)
+operation = 2
+size = Vector3(5.8138123, 5.1332397, 5.5995483)
+material = SubResource("StandardMaterial3D_sbpaf")
+
+[node name="CSGBakedMeshInstance3D6" type="MeshInstance3D" parent="." index="12" unique_id=638324223 groups=["libsm64_static_surfaces"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.211926, -1.0025268, -51.52406)
+mesh = SubResource("ArrayMesh_pvvv3")

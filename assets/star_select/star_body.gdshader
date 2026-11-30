@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_opaque;
+#include "res://assets/tri_point_filter.gdshaderinc"
 uniform sampler2D star_surface : source_color, filter_linear, repeat_disable;
 uniform bool collected = false;
 varying vec2 environment_uv;
@@ -13,7 +14,7 @@ void vertex() {
 }
 void fragment() {
 	if (collected) {
-		ALBEDO = texture(star_surface, environment_uv).rgb;
+		ALBEDO = sample_three_point(star_surface, environment_uv, false, false).rgb;
 	} else {
 		// N64 blends the blue model at alpha 120 against this menu's white
 		// background in display color space. Precompose before Godot's linear

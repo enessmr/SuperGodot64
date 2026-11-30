@@ -11,7 +11,11 @@
 [ext_resource type="Texture2D" uid="uid://cg5j77gg35ch8" path="res://assets/power_meter/power_meter_three_segments.rgba16.png" id="9_bk0pk"]
 [ext_resource type="Texture2D" uid="uid://cxdh5emnxmy31" path="res://assets/power_meter/power_meter_two_segments.rgba16.png" id="10_vqxpt"]
 [ext_resource type="Texture2D" uid="uid://dvquyq11nadrp" path="res://assets/power_meter/power_meter_one_segment.rgba16.png" id="11_txep6"]
-[ext_resource type="SpriteFrames" uid="uid://ddvtx2x06ts54" path="res://assets/spriteframes/spriteframes_HUD.tres" id="12_4io5l"]
+[ext_resource type="Texture2D" uid="uid://c3urvriw4wpl" path="res://assets/textures/omm_texture_hud_coin.rgba32.png" id="hud_coin"]
+[ext_resource type="Texture2D" uid="uid://cqgp1v8f46xq0" path="res://assets/textures/segment2/mario_normal.rgba32.png" id="hud_mario"]
+[ext_resource type="Texture2D" uid="uid://dvobdvyq56c7i" path="res://assets/textures/segment2/segment2.05C00.rgba16.png" id="hud_star"]
+[ext_resource type="Texture2D" uid="uid://d3i3vudvuu7b5" path="res://assets/textures/segment2/segment2.05600.rgba16.png" id="hud_x"]
+[ext_resource type="Texture2D" uid="uid://bojhrxh1qrn2x" path="res://assets/textures/segment2/segment2.00000.rgba16.png" id="hud_zero"]
 
 [sub_resource type="Animation" id="Animation_wo2et"]
 length = 0.001
@@ -157,6 +161,7 @@ grow_horizontal = 2
 mouse_filter = 2
 
 [node name="TextureRect" type="TextureRect" parent="Control" unique_id=559381722]
+texture_filter = 6
 layout_mode = 0
 offset_left = 517.0
 offset_top = -284.5
@@ -166,6 +171,7 @@ texture = ExtResource("2_d0tvq")
 expand_mode = 1
 
 [node name="TextureRect2" type="TextureRect" parent="Control" unique_id=1403375504]
+texture_filter = 6
 layout_mode = 0
 offset_left = 557.0
 offset_top = -284.5
@@ -184,6 +190,7 @@ mouse_filter = 2
 
 [node name="bar_full" type="TextureRect" parent="Control/Control" unique_id=1346254669]
 unique_name_in_owner = true
+texture_filter = 6
 layout_mode = 0
 offset_left = -16.0
 offset_top = -16.0
@@ -195,6 +202,7 @@ expand_mode = 1
 [node name="bar_7" type="TextureRect" parent="Control/Control" unique_id=826509262]
 unique_name_in_owner = true
 visible = false
+texture_filter = 6
 layout_mode = 0
 offset_left = -16.0
 offset_top = -16.0
@@ -206,6 +214,7 @@ expand_mode = 1
 [node name="bar_6" type="TextureRect" parent="Control/Control" unique_id=339221727]
 unique_name_in_owner = true
 visible = false
+texture_filter = 6
 layout_mode = 0
 offset_left = -16.0
 offset_top = -16.0
@@ -217,6 +226,7 @@ expand_mode = 1
 [node name="bar_5" type="TextureRect" parent="Control/Control" unique_id=1430512561]
 unique_name_in_owner = true
 visible = false
+texture_filter = 6
 layout_mode = 0
 offset_left = -16.0
 offset_top = -16.0
@@ -228,6 +238,7 @@ expand_mode = 1
 [node name="bar_4" type="TextureRect" parent="Control/Control" unique_id=581591111]
 unique_name_in_owner = true
 visible = false
+texture_filter = 6
 layout_mode = 0
 offset_left = -16.0
 offset_top = -16.0
@@ -239,6 +250,7 @@ expand_mode = 1
 [node name="bar_3" type="TextureRect" parent="Control/Control" unique_id=1246209196]
 unique_name_in_owner = true
 visible = false
+texture_filter = 6
 layout_mode = 0
 offset_left = -16.0
 offset_top = -16.0
@@ -250,6 +262,7 @@ expand_mode = 1
 [node name="bar_2" type="TextureRect" parent="Control/Control" unique_id=695775778]
 unique_name_in_owner = true
 visible = false
+texture_filter = 6
 layout_mode = 0
 offset_left = -16.0
 offset_top = -16.0
@@ -261,6 +274,7 @@ expand_mode = 1
 [node name="bar_1" type="TextureRect" parent="Control/Control" unique_id=30242812]
 unique_name_in_owner = true
 visible = false
+texture_filter = 6
 layout_mode = 0
 offset_left = -16.0
 offset_top = -16.0
@@ -283,141 +297,213 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Mario" type="AnimatedSprite2D" parent="HUD_general/Lives" unique_id=1017285316]
+[node name="Mario" type="TextureRect" parent="HUD_general/Lives" unique_id=1017285316]
 unique_name_in_owner = true
-position = Vector2(60, 37)
-scale = Vector2(0.16, 0.16)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"mario_normal.rgba32"
+texture_filter = 6
+layout_mode = 0
+offset_left = 59.4
+offset_top = 40.5
+offset_right = 102.4
+offset_bottom = 83.5
+mouse_filter = 2
+texture = ExtResource("hud_mario")
+expand_mode = 1
 
-[node name="XM" type="AnimatedSprite2D" parent="HUD_general/Lives" unique_id=112123955]
+[node name="XM" type="TextureRect" parent="HUD_general/Lives" unique_id=112123955]
 unique_name_in_owner = true
-position = Vector2(100, 37)
-scale = Vector2(0.06, 0.06)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"segment2.05600.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 111.0
+offset_top = 48.0
+offset_right = 137.0
+offset_bottom = 74.0
+mouse_filter = 2
+texture = ExtResource("hud_x")
+expand_mode = 1
 
-[node name="Counter1" type="AnimatedSprite2D" parent="HUD_general/Lives" unique_id=1652085513]
+[node name="Counter1" type="TextureRect" parent="HUD_general/Lives" unique_id=1652085513]
 unique_name_in_owner = true
-position = Vector2(136, 37)
-scale = Vector2(0.07, 0.07)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"segment2.00800.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 145.8
+offset_top = 40.5
+offset_right = 189.0
+offset_bottom = 83.7
+mouse_filter = 2
+texture = ExtResource("hud_zero")
+expand_mode = 1
 
-[node name="Counter2" type="AnimatedSprite2D" parent="HUD_general/Lives" unique_id=591458906]
+[node name="Counter2" type="TextureRect" parent="HUD_general/Lives" unique_id=591458906]
 unique_name_in_owner = true
 visible = false
-position = Vector2(163, 37)
-scale = Vector2(0.07, 0.07)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"segment2.00000.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 178.2
+offset_top = 40.5
+offset_right = 221.4
+offset_bottom = 83.7
+mouse_filter = 2
+texture = ExtResource("hud_zero")
+expand_mode = 1
 
-[node name="Counter3" type="AnimatedSprite2D" parent="HUD_general/Lives" unique_id=1333414407]
+[node name="Counter3" type="TextureRect" parent="HUD_general/Lives" unique_id=1333414407]
 unique_name_in_owner = true
 visible = false
-position = Vector2(193, 37)
-scale = Vector2(0.07, 0.07)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"00000.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 210.6
+offset_top = 40.5
+offset_right = 253.8
+offset_bottom = 83.7
+mouse_filter = 2
+texture = ExtResource("hud_zero")
+expand_mode = 1
 
-[node name="Counter4" type="AnimatedSprite2D" parent="HUD_general/Lives" unique_id=1676900694]
+[node name="Counter4" type="TextureRect" parent="HUD_general/Lives" unique_id=1676900694]
 unique_name_in_owner = true
 visible = false
-position = Vector2(224, 37)
-scale = Vector2(0.07, 0.07)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"segment2.00000.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 243.0
+offset_top = 40.5
+offset_right = 286.2
+offset_bottom = 83.7
+mouse_filter = 2
+texture = ExtResource("hud_zero")
+expand_mode = 1
 
 [node name="Coins" type="Control" parent="HUD_general" unique_id=1216862482]
 layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -346.0
-offset_right = -306.0
+anchors_preset = 0
+offset_right = 40.0
 offset_bottom = 40.0
-grow_horizontal = 0
 
-[node name="Coin" type="AnimatedSprite2D" parent="HUD_general/Coins" unique_id=1900430700]
+[node name="Coin" type="TextureRect" parent="HUD_general/Coins" unique_id=1900430700]
 unique_name_in_owner = true
-position = Vector2(-81.96004, 36.04)
-scale = Vector2(0.082, 0.082)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"coin_hud.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 453.6
+offset_top = 40.5
+offset_right = 496.6
+offset_bottom = 83.5
+mouse_filter = 2
+texture = ExtResource("hud_coin")
+expand_mode = 1
 
-[node name="XC" type="AnimatedSprite2D" parent="HUD_general/Coins" unique_id=567955612]
+[node name="XC" type="TextureRect" parent="HUD_general/Coins" unique_id=567955612]
 unique_name_in_owner = true
-position = Vector2(-41.960007, 36.04)
-scale = Vector2(0.06, 0.06)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"segment2.05600.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 503.0
+offset_top = 48.0
+offset_right = 529.0
+offset_bottom = 74.0
+mouse_filter = 2
+texture = ExtResource("hud_x")
+expand_mode = 1
 
-[node name="Counter1C" type="AnimatedSprite2D" parent="HUD_general/Coins" unique_id=673975475]
+[node name="Counter1C" type="TextureRect" parent="HUD_general/Coins" unique_id=673975475]
 unique_name_in_owner = true
-position = Vector2(-5.960022, 36.04)
-scale = Vector2(0.07, 0.07)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"00000.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 534.6
+offset_top = 40.5
+offset_right = 577.8
+offset_bottom = 83.7
+mouse_filter = 2
+texture = ExtResource("hud_zero")
+expand_mode = 1
 
-[node name="Counter2C" type="AnimatedSprite2D" parent="HUD_general/Coins" unique_id=686257938]
+[node name="Counter2C" type="TextureRect" parent="HUD_general/Coins" unique_id=686257938]
 unique_name_in_owner = true
 visible = false
-position = Vector2(24, 37)
-scale = Vector2(0.07, 0.07)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"00000.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 567.0
+offset_top = 40.5
+offset_right = 610.2
+offset_bottom = 83.7
+mouse_filter = 2
+texture = ExtResource("hud_zero")
+expand_mode = 1
 
-[node name="Counter3C" type="AnimatedSprite2D" parent="HUD_general/Coins" unique_id=101068135]
+[node name="Counter3C" type="TextureRect" parent="HUD_general/Coins" unique_id=101068135]
 unique_name_in_owner = true
 visible = false
-position = Vector2(54, 37)
-scale = Vector2(0.07, 0.07)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"00000.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 599.4
+offset_top = 40.5
+offset_right = 642.6
+offset_bottom = 83.7
+mouse_filter = 2
+texture = ExtResource("hud_zero")
+expand_mode = 1
 
 [node name="Stars" type="Control" parent="HUD_general" unique_id=1667713600]
 layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -89.0
-offset_right = -49.0
+anchors_preset = 0
+offset_right = 40.0
 offset_bottom = 40.0
-grow_horizontal = 0
 
-[node name="Star" type="AnimatedSprite2D" parent="HUD_general/Stars" unique_id=1886739675]
+[node name="Star" type="TextureRect" parent="HUD_general/Stars" unique_id=1886739675]
 unique_name_in_owner = true
-position = Vector2(-98.95998, 36.04)
-scale = Vector2(0.082, 0.082)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"segment2.05C00.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 948.0
+offset_top = 40.5
+offset_right = 991.0
+offset_bottom = 83.5
+mouse_filter = 2
+texture = ExtResource("hud_star")
+expand_mode = 1
 
-[node name="XS" type="AnimatedSprite2D" parent="HUD_general/Stars" unique_id=1539426986]
+[node name="XS" type="TextureRect" parent="HUD_general/Stars" unique_id=1539426986]
 unique_name_in_owner = true
-position = Vector2(-58.959946, 36.04)
-scale = Vector2(0.06, 0.06)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"segment2.05600.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 994.0
+offset_top = 48.0
+offset_right = 1020.0
+offset_bottom = 74.0
+mouse_filter = 2
+texture = ExtResource("hud_x")
+expand_mode = 1
 
-[node name="Counter1S" type="AnimatedSprite2D" parent="HUD_general/Stars" unique_id=267866785]
+[node name="Counter1S" type="TextureRect" parent="HUD_general/Stars" unique_id=267866785]
 unique_name_in_owner = true
-position = Vector2(-22.95996, 36.04)
-scale = Vector2(0.07, 0.07)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"00000.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 1022.4
+offset_top = 40.5
+offset_right = 1065.6
+offset_bottom = 83.7
+mouse_filter = 2
+texture = ExtResource("hud_zero")
+expand_mode = 1
 
-[node name="Counter2S" type="AnimatedSprite2D" parent="HUD_general/Stars" unique_id=547143100]
+[node name="Counter2S" type="TextureRect" parent="HUD_general/Stars" unique_id=547143100]
 unique_name_in_owner = true
 visible = false
-position = Vector2(6.9999847, 36)
-scale = Vector2(0.07, 0.07)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"segment2.00000.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 1054.8
+offset_top = 40.5
+offset_right = 1098.0
+offset_bottom = 83.7
+mouse_filter = 2
+texture = ExtResource("hud_zero")
+expand_mode = 1
 
-[node name="Counter3S" type="AnimatedSprite2D" parent="HUD_general/Stars" unique_id=770410191]
+[node name="Counter3S" type="TextureRect" parent="HUD_general/Stars" unique_id=770410191]
 unique_name_in_owner = true
 visible = false
-position = Vector2(37, 36)
-scale = Vector2(0.07, 0.07)
-sprite_frames = ExtResource("12_4io5l")
-animation = &"00000.rgba16"
+texture_filter = 6
+layout_mode = 0
+offset_left = 1087.2
+offset_top = 40.5
+offset_right = 1130.4
+offset_bottom = 83.7
+mouse_filter = 2
+texture = ExtResource("hud_zero")
+expand_mode = 1

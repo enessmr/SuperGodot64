@@ -228,6 +228,9 @@ func finish_menu_selection(restore := true) -> void:
 func _enter_castle() -> void:
 	CustomGlobals.change_scene_with_transition(castle_scene, "color", 16, Color.WHITE, "star", 16, Color.WHITE)
 
+func on_scene_warp_failed() -> void:
+	finish_menu_selection()
+
 func _exit_tree() -> void:
 	if _libsm64_was_init:
 		%LibSM64AudioStreamPlayer.stop()

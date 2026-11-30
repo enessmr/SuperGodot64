@@ -35,7 +35,11 @@ func _ready() -> void:
 	flag.mario = mario
 	mario.play_mode = LibSM64Mario.PlayMode.PAUSED
 	flag._tick()
-	check(flag.frame == 0 and flag.previous_frame == 0, "time stop freezes the flag without stale interpolation")
+	check(flag.frame == 0 and flag.previous_frame == 0, "flag stops during a real game pause")
+	mario.play_mode = LibSM64Mario.PlayMode.DIALOG
+	flag._tick()
+	check(flag.frame == 1 and flag.previous_frame == 0, "flag keeps waving while Mario is locked in dialog")
+	check(flag.process_mode == Node.PROCESS_MODE_ALWAYS, "flag keeps processing while the scene tree is paused")
 	var course := preload("res://assets/castle_course.tscn").instantiate()
 	add_child(course)
 	var flags := course.find_children("0x37_Castle_Flag*", "Node3D", true, false)

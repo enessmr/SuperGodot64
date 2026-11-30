@@ -33,6 +33,8 @@ enum ToadAction {
 # Verify in your decomp copy:  grep -rn "ACT_READING_NPC_DIALOG" include src
 const ACT_READING_NPC_DIALOG := 0x38000382
 const ACT_READING_AUTOMATIC_DIALOG := 0x0C4003D7
+const NPC_COLLISION = preload("res://assets/npc_collision.gd")
+const CAP_RETURN_DIALOG := "Mario, I found this cap in front of the castle a little while ago. You look really good in it, so here you go!"
 
 @export var interpolate: bool = true
 @export var player: Node3D               ## mario.gd / SM64Mario node
@@ -50,6 +52,7 @@ const ACT_READING_AUTOMATIC_DIALOG := 0x0C4003D7
 
 @export_group("Conversation")
 @export var interaction_enabled := true
+@export var returns_lost_cap := false
 @export_range(0, 169) var dialog_id := 133
 @export_multiline var custom_message := ""
 @export_range(0.5, 10.0) var talk_distance := 2.5
@@ -59,6 +62,7 @@ signal conversation_started
 signal conversation_finished
 var _dialog: CanvasLayer
 var _talk_cooldown := 0.0
+var _returns_cap_after_dialog := false
 
 var _action: ToadAction = ToadAction.STANDING
 var _facing_west := true
@@ -71,6 +75,7 @@ var _warned := {}
 
 @onready var _anim: AnimationPlayer = _find_anim_player()
 @onready var _visual: Node3D = _find_visual()
+@onready var _cap_visual: Node3D = get_node_or_null("ArmatureObj/Skeleton3D/CapHeadAnchor/DebugCap") as Node3D
 
 
 func _apply_interpolation_setting() -> void:
@@ -81,6 +86,9 @@ func _ready() -> void:
 	_apply_interpolation_setting()
 	reset_physics_interpolation()
 	add_to_group("toads")
+	if returns_lost_cap:
+		SaveManager.no_hat_changed.connect(_update_cap_visual)
+	_update_cap_visual(returns_lost_cap and SaveManager.no_hat())
 	_facing_west = start_facing_west
 	if _anim == null:
 		push_error("Toad: no AnimationPlayer found."); return
@@ -116,6 +124,7 @@ func _physics_process(delta: float) -> void:
 	if mario:
 		to_mario = _flat(mario.global_position - global_position)
 		dist = to_mario.length()
+		NPC_COLLISION.push_mario(mario as LibSM64Mario, global_position, 0.75, 2.0)
 
 	# Mario is reading our dialog -> freeze, like the decomp does.
 	if is_instance_valid(_dialog):
@@ -318,12 +327,20 @@ func begin_dialog() -> void:
 		return
 	var dialog := preload("res://assets/sm64_dialog.gd").new()
 	add_child(dialog)
-	var shown := dialog.show_dialog(mario, dialog_id) if custom_message.is_empty() else dialog.show_message(mario, custom_message)
+	var returning_cap := returns_lost_cap and SaveManager.no_hat()
+	var shown := false
+	if returning_cap:
+		shown = dialog.show_message(mario, CAP_RETURN_DIALOG)
+	elif custom_message.is_empty():
+		shown = dialog.show_dialog(mario, dialog_id)
+	else:
+		shown = dialog.show_message(mario, custom_message)
 	if not shown:
 		if is_instance_valid(dialog):
 			dialog.queue_free()
 		return
 	_dialog = dialog
+	_returns_cap_after_dialog = returning_cap
 	mario.forward_velocity = 0.0
 	mario.face_toward_global_position(global_position)
 	if _anim != null:
@@ -335,6 +352,12 @@ func begin_dialog() -> void:
 
 func _on_dialog_closed() -> void:
 	_dialog = null
+	if _returns_cap_after_dialog:
+		_returns_cap_after_dialog = false
+		if SaveManager.set_no_hat(false):
+			var mario := _get_mario() as LibSM64Mario
+			if is_instance_valid(mario) and mario.id >= 0:
+				mario.flags = LibSM64.MARIO_NORMAL_CAP | LibSM64.MARIO_CAP_ON_HEAD
 	_talk_cooldown = 0.4
 	end_dialog()
 	conversation_finished.emit()
@@ -346,7 +369,7 @@ func can_talk(mario: LibSM64Mario) -> bool:
 		return false
 	if get_tree().get_first_node_in_group("sm64_dialog") != null:
 		return false
-	if mario.action not in [LibSM64.ACT_IDLE, LibSM64.ACT_WALKING, LibSM64.ACT_DECELERATING, LibSM64.ACT_BRAKING, LibSM64.ACT_BRAKING_STOP, LibSM64.ACT_PANTING, LibSM64.ACT_CROUCHING]:
+	if not preload("res://assets/sm64_dialog.gd").mario_ready_to_speak(mario):
 		return false
 	var delta := global_position - mario.global_position
 	if absf(delta.y) > 2.0 or Vector2(delta.x, delta.z).length() > talk_distance:
@@ -372,3 +395,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func end_dialog() -> void:
 	if _action == ToadAction.TALKING and _anim != null:
 		_enter_standing()
+
+func _update_cap_visual(lost: bool) -> void:
+	if is_instance_valid(_cap_visual):
+		_cap_visual.visible = lost

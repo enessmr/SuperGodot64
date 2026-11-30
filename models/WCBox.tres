@@ -5,13 +5,17 @@
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jupr8"]
 resource_name = "Material"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 albedo_texture = ExtResource("1_805i4")
-metallic = 0.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4tv6h"]
 resource_name = "Material.001"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 albedo_texture = ExtResource("2_5jl8n")
-metallic = 0.5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_sxtjq"]
 _surfaces = [{

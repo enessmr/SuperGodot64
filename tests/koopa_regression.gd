@@ -280,7 +280,12 @@ func _run() -> void:
 	mario_shell._mario = mario
 	check(not mario_shell.try_reclaim(), "Mario has priority over shell reclaim within 200 units")
 	check(not mario_shell._can_start_shell_ride(), "shell spawning cannot cancel Mario's upward stomp bounce")
+	mario.teleport(mario_shell.global_position + Vector3.UP * 1.0)
+	mario.action = LibSM64.ACT_FREEFALL
+	mario.velocity = Vector3(0, -10, 0)
+	check(not mario_shell._can_start_shell_ride(), "falling toward the shell keeps Mario's air pose")
 	mario.teleport(mario_shell.global_position + Vector3.UP * 0.44)
+	check(not mario_shell._can_start_shell_ride(), "Mario keeps his air pose until native landing")
 	mario.action = LibSM64.ACT_IDLE
 	mario.velocity = Vector3.ZERO
 	mario_shell._update_riding_state()

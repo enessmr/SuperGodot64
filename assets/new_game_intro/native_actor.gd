@@ -23,6 +23,7 @@ func _color(values: Array) -> Color:
 
 func load_actor(actor: String) -> void:
 	actor_name = actor
+	var default_tint := Color(0.0, 1.0, 0.0, 1.0) if actor == "warp_pipe" else Color.WHITE
 	data = JSON.parse_string(FileAccess.get_file_as_string(asset_folder + actor + ".json"))
 	for node: Dictionary in data.nodes:
 		var joint := Node3D.new()
@@ -50,6 +51,7 @@ func load_actor(actor: String) -> void:
 				mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 				var material := ShaderMaterial.new()
 				material.shader = MATERIAL
+				material.set_shader_parameter("tint_color", default_tint)
 				material.set_shader_parameter("ambient_color", _color(surface.ambient))
 				material.set_shader_parameter("diffuse_color", _color(surface.color))
 				var direction: Array = surface.light_direction
@@ -71,6 +73,10 @@ func load_actor(actor: String) -> void:
 	scale = Vector3.ONE * float(data.scale)
 	pose(0)
 	tick_blink(0)
+
+func set_tint_color(color: Color) -> void:
+	for material in materials:
+		material.set_shader_parameter("tint_color", color)
 
 func _sample_channel(index: int, frame: float) -> float:
 	var count: int = data.indices[index * 2]

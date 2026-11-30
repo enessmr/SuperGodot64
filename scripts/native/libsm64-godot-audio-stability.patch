@@ -1,0 +1,22 @@
+--- a/extension/src/libsm64_audio_stream_player.cpp
++++ b/extension/src/libsm64_audio_stream_player.cpp
+@@ -9,8 +9,8 @@
+ namespace {
+ constexpr int MAX_TICK_FRAMES = 544 * 2;
+ constexpr int TARGET_QUEUED_FRAMES = 2200;
+-constexpr int STARTUP_TICKS = 3;
+-constexpr int MAX_CATCHUP_TICKS = 4;
++constexpr int STARTUP_TICKS = 8;
++constexpr int MAX_CATCHUP_TICKS = 6;
+ }
+ 
+ void LibSM64AudioStreamPlayer::audio_tick() {
+@@ -37,7 +37,7 @@
+ 	godot::Ref<godot::AudioStreamGenerator> stream;
+ 	stream.instantiate();
+ 	stream->set_mix_rate(32000.0);
+-	stream->set_buffer_length(0.25);
++	stream->set_buffer_length(0.5);
+ 	set_stream(stream);
+ }
+ 

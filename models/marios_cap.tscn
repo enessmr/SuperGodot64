@@ -16,14 +16,6 @@ cull_mode = 2
 vertex_color_use_as_albedo = true
 albedo_color = Color(0.46834934, 0.0895354, 0.03443735, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_udl18"]
-resource_name = "Material.003"
-cull_mode = 2
-vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("2_yp14m")
-texture_repeat = false
-metadata/_gltf_primary_texture_coord = 0
-
 [sub_resource type="ArrayMesh" id="ArrayMesh_ncs31"]
 resource_name = "marios_cap_skinnned-mesh"
 _surfaces = [{
@@ -62,7 +54,6 @@ _surfaces = [{
 "format": 34359745567,
 "index_count": 15,
 "index_data": PackedByteArray("AAABAAIAAQAAAAMAAwAAAAQAAwAEAAUABQAEAAYA"),
-"material": SubResource("StandardMaterial3D_udl18"),
 "name": "Material.003",
 "primitive": 3,
 "skin_data": PackedByteArray("BAAAAAAAAAD//wAAAAAAAAQAAAAAAAAA//8AAAAAAAAEAAAAAAAAAP//AAAAAAAABAAAAAAAAAD//wAAAAAAAAQAAAAAAAAA//8AAAAAAAAEAAAAAAAAAP//AAAAAAAABAAAAAAAAAD//wAAAAAAAA=="),
@@ -78,6 +69,10 @@ render_priority = 0
 shader = ExtResource("3_jw4w2")
 shader_parameter/logo_texture = ExtResource("2_yp14m")
 shader_parameter/cap_color = Color(0.8862745, 0.039215688, 0.039215688, 1)
+shader_parameter/alpha_mode = 0
+shader_parameter/opacity = 0.782000037145
+shader_parameter/alpha_cut_threshold = 0.5
+shader_parameter/use_texture_alpha = false
 
 [node name="marios_cap" unique_id=1904844186 instance=ExtResource("1_ky3r5")]
 

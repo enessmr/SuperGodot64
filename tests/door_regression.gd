@@ -279,9 +279,41 @@ func _run() -> void:
 	timed._physics_process(1.0 / 30.0)
 	check(timed._frame == -1 and handler.get_surface_object_id(timed._collision) >= 0, "star collision returns after its reset state")
 	check(timed.destination_requests == 2, "star destination switches after closure without holding Mario")
+	timed.double_star_door = false
+	timed.castle_door = true
+	await get_tree().process_frame
+	for side in [1.0, -1.0]:
+		box.size = Vector3(80, 1, 2)
+		floor_mesh.position.z = side * 1.01
+		static_handler.load_static_surfaces()
+		timed._cooldown = 0
+		mario.teleport(Vector3(timed._bounds.get_center().x, 0, side * 0.8))
+		mario.action = LibSM64.ACT_IDLE
+		check(timed.try_open(mario), "warp starts beside the source floor boundary")
+		var requests_before: int = timed.destination_requests
+		var death_requests := 0
+		var follows_path := true
+		for frame in 37:
+			var expected: Vector3 = timed._door_mario_position(frame)
+			var output: Array = timed.tick_mario(LibSM64MarioInputs.new())
+			follows_path = follows_path and output[0].position.distance_to(expected) < 0.001
+			if LibSM64.mario_take_warp_request(mario.id) == 0x12:
+				death_requests += 1
+		check(death_requests == 0, "door cutscene crossing missing floor must not request death, side %s: %d requests" % [side, death_requests])
+		check(follows_path, "warp animation follows its path beyond source floor coverage")
+		check(timed.destination_requests == requests_before + 1, "floor boundary does not interrupt the scheduled door warp")
+		timed._finish()
+	for side in [1, -1]:
+		timed.arrival_side = side
+		mario.teleport(Vector3(timed._bounds.get_center().x, 0, -side * 10.0))
+		timed.arrive_from_warp(mario)
+		check(timed._side == float(side) and signf(timed.to_local(timed._start).z - timed._bounds.get_center().z) == float(side), "arrival places Mario on the configured door side")
+		timed._finish()
 	timed.queue_free()
 	await get_tree().process_frame
 	mario.delete()
 	mario.queue_free()
+	for path in CustomGlobals.scene_loader._requests.keys():
+		await CustomGlobals.scene_loader.fetch(path)
 	print("Doors: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)

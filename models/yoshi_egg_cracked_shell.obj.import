@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://b77hr7hsv6110"
+path="res://.godot/imported/yoshi_egg_cracked_shell.obj-c8b3a59ab7555e6765ac5d16a6e3cfcc.mesh"
+
+[deps]
+
+files=["res://.godot/imported/yoshi_egg_cracked_shell.obj-c8b3a59ab7555e6765ac5d16a6e3cfcc.mesh"]
+
+source_file="res://models/yoshi_egg_cracked_shell.obj"
+dest_files=["res://.godot/imported/yoshi_egg_cracked_shell.obj-c8b3a59ab7555e6765ac5d16a6e3cfcc.mesh", "res://.godot/imported/yoshi_egg_cracked_shell.obj-c8b3a59ab7555e6765ac5d16a6e3cfcc.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

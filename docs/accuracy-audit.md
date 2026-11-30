@@ -1,6 +1,6 @@
 # Accuracy audit — 2026-10-23
 
-Interpolation reference: `/home/lfsuser/Render96ex`, specifically
+Interpolation reference: a local Render96ex checkout, specifically
 `src/game/rendering_graph_node.c` and `src/engine/math_util.c`.
 
 Verified corrections:

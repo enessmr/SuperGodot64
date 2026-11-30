@@ -17,7 +17,6 @@ var active := false
 var opening := false
 var kind := "color"
 var _accumulator := 0.0
-var _mario: LibSM64Mario
 var _rendered_progress := -1.0
 
 func _ready() -> void:
@@ -32,11 +31,24 @@ func _ready() -> void:
 	rect.material = material
 	rect.hide()
 
-func bind_mario(mario: LibSM64Mario) -> void:
-	if is_instance_valid(_mario) and _mario.simulation_tick_completed.is_connected(step):
-		_mario.simulation_tick_completed.disconnect(step)
-	_mario = mario
-	_mario.simulation_tick_completed.connect(step)
+func bind_mario(_mario: LibSM64Mario) -> void:
+	# Keep the public entry point for scene setup. The overlay uses its own
+	# clock so it can finish after Mario stops simulating during a scene swap.
+	pass
+
+func cover_immediately(color: Color) -> void:
+	# Hold a scene black without playing a closing transition. The next
+	# start(..., true) can reveal it once the scene is ready.
+	active = false
+	opening = false
+	kind = "color"
+	rect.show()
+	var material := rect.material as ShaderMaterial
+	material.set_shader_parameter("fade_color", color)
+	material.set_shader_parameter("color_fade", true)
+	material.set_shader_parameter("opening", false)
+	_rendered_progress = -1.0
+	_set_progress(1.0)
 
 func start(shape: String, ticks: int, color: Color, reveal := false) -> void:
 	kind = shape
@@ -83,21 +95,14 @@ func _set_progress(progress: float) -> void:
 	_rendered_progress = progress
 	rect.material.set_shader_parameter("progress", progress)
 
-func _uses_mario_clock() -> bool:
-	return is_instance_valid(_mario) and _mario.is_physics_processing() and _mario.can_process()
-
 func _process(_delta: float) -> void:
 	if not active or frame == 0:
 		return
-	if _uses_mario_clock() and _mario.play_mode == LibSM64Mario.PlayMode.PAUSED:
-		_render_progress(1.0)
-		return
-	var remainder := _mario._physics_time_since_last_tick if _uses_mario_clock() else _accumulator
-	var fraction := (remainder + Engine.get_physics_interpolation_fraction() / Engine.physics_ticks_per_second) / LibSM64.tick_delta_time
+	var fraction := (_accumulator + Engine.get_physics_interpolation_fraction() / Engine.physics_ticks_per_second) / LibSM64.tick_delta_time
 	_render_progress(fraction)
 
 func _physics_process(delta: float) -> void:
-	if _uses_mario_clock():
+	if not active:
 		return
 	_accumulator += delta
 	while _accumulator >= LibSM64.tick_delta_time:

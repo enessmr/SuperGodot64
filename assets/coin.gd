@@ -2,11 +2,15 @@
 class_name Coin3D
 extends MeshInstance3D
 
+signal purple_collected(coin: Coin3D)
+
 const MAX_STEP := 0.5  # max raycast distance per substep, in meters
 const SKIN := 0.01     # lift off surfaces so rays never start inside geometry
 
 const History = preload("res://assets/sm64_visual_interpolator.gd")
+const PURPLE_COIN_MODEL = preload("res://models/purple_coin_bake.tscn")
 const STEP := 1.0 / 30.0
+const PURPLE_SPIN_SPEED := TAU / 2.0
 const BLINK_START_SEC := 400.0 * STEP
 const BLINK_TOGGLE_SEC := STEP
 const DESPAWN_SEC := 443.0 * STEP
@@ -20,6 +24,7 @@ const RED_COIN_SEMITONES := [0, 2, 4, 5, 7, 9, 11, 12]
 @export var red_coin : bool = false
 @export var blue_coin : bool = false
 @export var yellow_coin : bool = true
+@export var purple_coin := false
 
 @export_group("Moving Coin Mode")
 @export var moving_coin := false
@@ -75,7 +80,10 @@ var _floor_normal := Vector3.UP
 var _visual_previous := Transform3D.IDENTITY
 var _visual_current := Transform3D.IDENTITY
 var _sprite_rest := Transform3D.IDENTITY
+var _model_rest := Transform3D.IDENTITY
+var _spin_angle := 0.0
 var sprite: AnimatedSprite3D
+var purple_model: Node3D
 
 var _mario: LibSM64Mario = null
 
@@ -85,14 +93,39 @@ func _apply_interpolation_setting() -> void:
 	PhysicsInterpolationSetting.apply_to(self, false)
 	if is_instance_valid(sprite):
 		PhysicsInterpolationSetting.apply_to(sprite, false)
+	if is_instance_valid(purple_model):
+		PhysicsInterpolationSetting.apply_to(purple_model, false)
 
 
 func _ready() -> void:
 	_apply_interpolation_setting()
 	_try_find_mario()
 
-	sprite = AnimatedSprite3D.new()
-	add_child(sprite)
+	if purple_coin:
+		purple_model = PURPLE_COIN_MODEL.instantiate() as Node3D
+		add_child(purple_model)
+		PhysicsInterpolationSetting.apply_to(purple_model, false)
+		_model_rest = purple_model.transform
+		# The imported mesh already has its own height and floor clearance.
+		coin_half_height = 0.5
+		sprite_offset_y = 0.7
+		hitbox_size.y = 1.2
+	else:
+		sprite = AnimatedSprite3D.new()
+		add_child(sprite)
+		_setup_sprite()
+	if purple_coin:
+		add_to_group("purple_coins")
+		var save_manager := get_node_or_null("/root/SaveManager")
+		if save_manager == null or not save_manager.purple_switch_enabled():
+			_set_all_visible(false)
+			set_physics_process(false)
+	reset_visual_interpolation()
+	if moving_coin:
+		_init_moving_coin()
+
+
+func _setup_sprite() -> void:
 	if yellow_coin:
 		sprite.modulate = sprite_color
 	elif red_coin:
@@ -116,15 +149,12 @@ func _ready() -> void:
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	sprite.animation = animationname
 	sprite.position.y = sprite_offset_y
-	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	# coin/geo.inc.c repeats each image for two native ticks.
 	sprite.stop()
 
 	_sprite_rest = sprite.transform
 	PhysicsInterpolationSetting.apply_to(sprite, false)
-	reset_visual_interpolation()
-	if moving_coin:
-		_init_moving_coin()
 
 
 func reset_visual_interpolation() -> void:
@@ -132,24 +162,33 @@ func reset_visual_interpolation() -> void:
 	_visual_current = global_transform
 	if is_instance_valid(sprite):
 		sprite.transform = _sprite_rest
+	if is_instance_valid(purple_model):
+		purple_model.transform = _model_rest * Transform3D(Basis(Vector3.UP, _spin_angle), Vector3.ZERO)
 
 
-func _process(_delta: float) -> void:
-	if _used or not is_instance_valid(sprite):
+func _process(delta: float) -> void:
+	if _used:
 		return
+	var paused := is_instance_valid(_mario) and _mario.play_mode != LibSM64Mario.PlayMode.NORMAL
+	if is_instance_valid(purple_model) and not paused:
+		_spin_angle = fposmod(_spin_angle + delta * PURPLE_SPIN_SPEED, TAU)
 	if not moving_coin:
-		sprite.transform = _sprite_rest
+		if is_instance_valid(sprite):
+			sprite.transform = _sprite_rest
+		if is_instance_valid(purple_model):
+			purple_model.transform = _model_rest * Transform3D(Basis(Vector3.UP, _spin_angle), Vector3.ZERO)
 		return
 	if not global_transform.is_equal_approx(_visual_current):
 		# Level/spawner repositioning is a teleport, not a motion sample.
 		reset_visual_interpolation()
-	var paused := is_instance_valid(_mario) and _mario.play_mode != LibSM64Mario.PlayMode.NORMAL
 	_render_visual(1.0 if paused else History.fraction(_motion_accumulator, interpolate))
 
 
 func _render_visual(alpha: float) -> void:
 	if is_instance_valid(sprite):
 		sprite.global_transform = History.interpolate_pose(_visual_previous, _visual_current, alpha) * _sprite_rest
+	if is_instance_valid(purple_model):
+		purple_model.global_transform = History.interpolate_pose(_visual_previous, _visual_current, alpha) * _model_rest * Transform3D(Basis(Vector3.UP, _spin_angle), Vector3.ZERO)
 
 
 func _try_find_mario() -> void:
@@ -186,7 +225,8 @@ func _physics_process(delta: float) -> void:
 	while _animation_accumulator + 0.0000001 >= STEP:
 		_animation_accumulator -= STEP
 		_animation_state = (_animation_state + 1) % 8
-		sprite.frame = (_animation_state / 2) % sprite.sprite_frames.get_frame_count(animationname)
+		if is_instance_valid(sprite):
+			sprite.frame = (_animation_state / 2) % sprite.sprite_frames.get_frame_count(animationname)
 
 	if moving_coin:
 		_process_moving_coin(delta)
@@ -340,6 +380,8 @@ func _set_all_visible(value: bool) -> void:
 
 	if sprite:
 		sprite.visible = value
+	if purple_model:
+		purple_model.visible = value
 
 	if meshwc:
 		meshwc.visible = value
@@ -351,18 +393,24 @@ func _use_coin() -> void:
 
 	_used = true
 	_set_all_visible(false)
-	sprite.stop()
+	if is_instance_valid(sprite):
+		sprite.stop()
 	_play_collection_sparkle()
 
 	if _mario:
-		_mario.add_coins(coin_amount)
+		if not purple_coin:
+			_mario.add_coins(coin_amount)
 
 		# interact_coin adds four healing frames per coin value. Each native
 		# frame restores 0x40 health, so four frames restore one 0x100 wedge.
-		LibSM64.mario_heal(_mario._id, coin_amount * 4)
+		if not purple_coin:
+			LibSM64.mario_heal(_mario._id, coin_amount * 4)
 		
 
-		if yellow_coin:
+		if purple_coin:
+			LibSM64.play_sound_global(LibSM64.SOUND_GENERAL_COIN)
+			purple_collected.emit(self)
+		elif yellow_coin:
 			LibSM64.play_sound_global(
 				LibSM64.SOUND_GENERAL_COIN)
 		elif red_coin:

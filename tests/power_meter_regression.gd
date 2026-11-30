@@ -74,6 +74,89 @@ func _run() -> void:
 	hud.set_process(false)
 	check(hud.visible and hud.get_node("HUD_general").visible, "lives, coins and stars stay visible independently of the health meter")
 	check(hud.get_node("HUD_general/Lives/Mario").visible and hud.get_node("HUD_general/Coins/Coin").visible and hud.get_node("HUD_general/Stars/Star").visible, "all three status counters render at zero progress")
+	var general := hud.get_node("HUD_general") as Control
+	check(general.find_children("*", "AnimatedSprite2D", true, false).is_empty(), "status HUD uses Control glyphs without AnimatedSprite2D")
+	var life_icon := hud.get_node("HUD_general/Lives/Mario") as TextureRect
+	var camera_status := general.get_node("CameraStatus") as Control
+	var original_sprite_width: float = life_icon.get_global_rect().size.x
+	var original_camera_width: float = (camera_status.get_node("Camera") as TextureRect).get_global_rect().size.x
+	hud.hud_scale = 2.0
+	hud._configure_hud_scale()
+	check(is_equal_approx(life_icon.get_global_rect().size.x, original_sprite_width * 2.0), "Control HUD glyphs inherit the HUD scale")
+	check(is_equal_approx((camera_status.get_node("Camera") as TextureRect).get_global_rect().size.x, original_camera_width * 2.0), "camera glyphs inherit the HUD scale")
+	check(is_equal_approx(general.size.x * general.scale.x, hud.get_viewport().get_visible_rect().size.x), "right anchored HUD layout spans the viewport at any scale")
+	check(is_equal_approx(hud._viewport_hud_scale(Vector2(576, 648)), 2.0), "counter layout can stack instead of shrinking to fit one row")
+	check(is_equal_approx(hud._viewport_hud_scale(Vector2(1152, 324)), 1.0), "short viewport limits HUD scale by height")
+	check(hud._viewport_hud_scale(Vector2(270, 621)) > 0.9, "portrait HUD glyphs remain legible")
+	hud._layout_counter_groups(280.0)
+	var life_group := general.get_node("Lives") as Control
+	var coin_group := general.get_node("Coins") as Control
+	var star_group := general.get_node("Stars") as Control
+	check(life_group.position.y < coin_group.position.y and coin_group.position.y < star_group.position.y, "portrait HUD counters occupy separate rows")
+	check(star_group.position.x + hud._glyph_bounds(star_group).end.x <= 280.0, "portrait star counter fits inside the screen")
+	hud._update_power_meter_animation(0.0)
+	var star_bottom: float = (star_group.position.y + hud._glyph_bounds(star_group).end.y) * general.scale.y
+	check(hud.power_meter.position.y - 32.0 * hud.power_meter.scale.y > star_bottom, "portrait health meter clears the stacked counters")
+	hud._layout_counter_groups(general.size.x)
+	var camera_rect := (camera_status.get_node("Camera") as TextureRect).get_global_rect()
+	var viewport_rect := hud.get_viewport().get_visible_rect()
+	check(viewport_rect.encloses(camera_rect) and camera_rect.position.x > viewport_rect.size.x * 0.5 and camera_rect.position.y > viewport_rect.size.y * 0.5, "camera glyph remains in the bottom right of the viewport")
+	hud.hud_scale = 1.0
+	hud._configure_hud_scale()
+	var portrait := SubViewport.new()
+	portrait.size = Vector2i(270, 621)
+	add_child(portrait)
+	var portrait_hud = HUD.instantiate()
+	portrait_hud._mario = mario
+	portrait.add_child(portrait_hud)
+	check(portrait_hud._stacked_counters and (portrait_hud.get_node("HUD_general/Lives/Mario") as TextureRect).get_global_rect().size.x >= 30.0, "actual portrait viewport uses readable stacked counters")
+	portrait.free()
+	var native_view := SubViewport.new()
+	native_view.size = Vector2i(1152, 648)
+	add_child(native_view)
+	var native_hud = HUD.instantiate()
+	native_hud._mario = mario
+	native_view.add_child(native_hud)
+	var unit: float = native_hud.HUD_UNIT
+	check(is_equal_approx(native_hud._glyph_visible_rect(native_hud.get_node("HUD_general/Lives/Mario")).position.x, 22.0 * unit)
+		and is_equal_approx(native_hud._glyph_visible_rect(native_hud.get_node("HUD_general/Coins/Coin")).position.x, 168.0 * unit)
+		and is_equal_approx(native_hud._glyph_visible_rect(native_hud.get_node("HUD_general/Stars/Star")).position.x, 1152.0 - 78.0 * unit), "visible HUD art uses Render96ex glyph coordinates")
+	var x_glyph := native_hud.get_node("HUD_general/Lives/XM") as TextureRect
+	check(x_glyph.position.x < 38.0 * unit and is_equal_approx(native_hud._glyph_visible_rect(x_glyph).position.x, 38.0 * unit), "X alpha padding does not displace its visible artwork")
+	var one_glyph := native_hud.get_node("HUD_general/Lives/Counter1") as TextureRect
+	one_glyph.texture = native_hud.DIGIT_TEXTURES[1]
+	native_hud._layout_counter_groups(native_hud.get_node("HUD_general").size.x)
+	check(one_glyph.position.x < 54.0 * unit and is_equal_approx(native_hud._glyph_visible_rect(one_glyph).position.x, 54.0 * unit), "digit alpha padding does not displace its visible artwork")
+	check(not native_hud._stacked_counters, "normal Render96ex layout stays on one row without a collision")
+	native_view.free()
+	var medium_view := SubViewport.new()
+	medium_view.size = Vector2i(658, 679)
+	add_child(medium_view)
+	var medium_hud = HUD.instantiate()
+	medium_hud._mario = mario
+	medium_view.add_child(medium_hud)
+	var medium_lives := medium_hud.get_node("HUD_general/Lives") as Control
+	var medium_coins := medium_hud.get_node("HUD_general/Coins") as Control
+	var medium_stars := medium_hud.get_node("HUD_general/Stars") as Control
+	check(medium_lives.position.y == 0.0 and medium_coins.position.y == 0.0 and medium_stars.position.y > 0.0, "only the colliding Render96ex star group moves down")
+	check(not medium_hud._groups_touch(medium_lives, medium_stars) and not medium_hud._groups_touch(medium_coins, medium_stars), "moved star glyphs no longer touch other HUD textures")
+	medium_view.free()
+	var rig := preload("res://libsm64_godot_demo/shared/camera_rig/camera_rig.gd").new()
+	mario.camera = rig
+	rig._current_view = {"movement_flags": 0}
+	hud._update_camera_status()
+	check(camera_status.visible and hud._camera_mode_icon.texture == hud.LAKITU_TEXTURE, "camera HUD displays Lakitu mode")
+	check(is_equal_approx(hud._glyph_visible_rect(hud._camera_mode_icon).position.x, hud.CAMERA_GLYPH_SIZE), "camera mode artwork aligns despite texture padding")
+	rig.camera_mode = rig.CameraMode.MARIO
+	rig._current_view = {"movement_flags": 0x0002}
+	hud._update_camera_status()
+	check(hud._camera_mode_icon.texture == hud.MARIO_TEXTURE and hud._camera_arrow.texture == hud.DOWN_TEXTURE, "Mario camera and zoom out arrow follow native status")
+	check(is_equal_approx(hud._glyph_visible_rect(hud._camera_arrow).position.y, 16.0 * hud.HUD_UNIT), "camera arrow artwork aligns after the texture changes")
+	rig._current_view = {"movement_flags": 0x2000}
+	hud._update_camera_status()
+	check(hud._camera_arrow.texture == hud.UP_TEXTURE, "look up mode displays the up arrow")
+	mario.camera = null
+	rig.free()
 	mario._health = 0x700
 	hud._update_power_meter_animation(46.0 / 30.0)
 	check(hud._state == hud.DEEMPHASIZING and hud._power_meter_y == 166, "emphasis ends at the decomp's exact tick")

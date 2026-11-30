@@ -1,0 +1,22 @@
+lambert3_v
+==========
+  Textures:
+    - Env5
+        Offset: -0.9521484375, -0.0390625
+        Center: 0.5, 0.4150390625
+        Scale: 2.0263671875, 2.0263671875
+        Rotation: 0.020477919858394117
+
+  Ambient Colors:
+    - 212, 166, 93, 255
+
+  Color Registers:
+    - 24, 8, 4, 255
+    - -33, -33, -33, 255
+    - 105, 93, 178, 255
+
+  Steps:
+    1: RGB = (lerp from (vertex RGB) to (tex #1 RGB) using (tex #1 RGB)), then add (vertex RGB), subtract 127, divide by 2
+         A = (vertex A)
+    2: RGB = ((vertex RGB) * (prev. RGB)), then add (24, 8, 4), multiply by 2
+         A = 0, then add (prev. A)

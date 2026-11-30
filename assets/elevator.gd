@@ -9,7 +9,7 @@ extends AnimatableBody3D
 ## This script controls one platform.
 ## Create two instances with opposite starting states.
 
-const SM64_TICK_RATE: float = 60.0
+const SM64_TICK_RATE: float = 30.0
 const SM64_MOVE_SPEED: float = 10.0
 const SM64_ROTATION_SPEED: float = 512.0
 const SM64_HALF_TURN: float = 32768.0

@@ -1,6 +1,6 @@
 # Bob-omb port
 
-Reference: `/home/lfsuser/sm64`, commit `9921382`:
+Reference: a local SM64 decomp checkout, commit `9921382`:
 
 - `src/game/behaviors/bobomb.inc.c`: actions, held states, fuse, blink, loot.
 - `src/game/obj_behaviors.c`: home gate and `object_step` physics.

@@ -2,9 +2,8 @@ extends CanvasLayer
 ## SM64 course pause options and castle score browser, drawn at window resolution.
 const DIALOG = preload("res://assets/sm64_dialog.gd")
 const DATA = preload("res://assets/star_select/native_data.json")
-const PAUSE_TEXTURE = preload("res://assets/pause_menu/pause.png")
-const STAR_TEXTURE = preload("res://assets/pause_menu/star.png")
-const HUD_FONT = preload("res://assets/star_select/hud.fnt")
+const RENDER96_HUD = preload("res://assets/render96_hud_text.gd")
+const STAR_TEXTURE = preload("res://assets/textures/segment2/segment2.05C00.rgba16.png")
 const COINS = preload("res://assets/coin_rotation_frames.tres")
 const STEP := 1.0 / 30.0
 @export var current: CanvasLayer
@@ -25,6 +24,8 @@ var _hold_timer := 0
 var _old_mouse_mode := Input.MOUSE_MODE_CAPTURED
 var _audio_modes: Dictionary = {}
 var _view: Control
+var _gameplay_hud: CanvasLayer
+var _gameplay_hud_was_visible := false
 static var last_browser_course := 1
 
 class PauseView extends Control:
@@ -42,10 +43,11 @@ func _ready() -> void:
 	_view = PauseView.new()
 	_view.menu = self
 	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_view)
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_view.hide()
+	TouchControls.set_pause_menu(self)
 
 func _resolve_mario() -> void:
 	if is_instance_valid(_mario):
@@ -90,6 +92,11 @@ func open_menu() -> bool:
 		audio.process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_menu_open = true
 	get_tree().paused = true
+	_gameplay_hud = get_parent().get_node_or_null("HUD") as CanvasLayer
+	if is_instance_valid(_gameplay_hud):
+		_gameplay_hud_was_visible = _gameplay_hud.visible
+		_gameplay_hud.hide()
+	TouchControls.release_inputs()
 	_view.show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	LibSM64.play_sound_global(LibSM64.SOUND_MENU_PAUSE)
@@ -106,6 +113,10 @@ func _restore() -> void:
 	if not pause_menu_open:
 		return
 	pause_menu_open = false
+	if is_instance_valid(_gameplay_hud):
+		_gameplay_hud.visible = _gameplay_hud_was_visible
+	_gameplay_hud = null
+	TouchControls.close_settings()
 	get_tree().paused = false
 	if is_instance_valid(_mario) and _mario.id >= 0:
 		_mario.resume_game()
@@ -125,6 +136,12 @@ func _input(event: InputEvent) -> void:
 	if viewport == null or event.is_echo():
 		return
 	_resolve_mario()
+	if pause_menu_open and TouchControls.is_configuring():
+		return
+	if pause_menu_open and (event is InputEventKey and event.pressed and event.keycode == KEY_R or event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_RIGHT_SHOULDER or event.is_action_pressed(&"libsm64_camera_actions_r")):
+		viewport.set_input_as_handled()
+		TouchControls.open_settings(self)
+		return
 	for action in pause_actions:
 		if InputMap.has_action(action) and event.is_action_pressed(action):
 			if pause_menu_open:
@@ -152,13 +169,21 @@ func _input(event: InputEvent) -> void:
 		close_menu()
 
 func _process(delta: float) -> void:
-	if not pause_menu_open:
+	if not pause_menu_open or TouchControls.is_configuring():
 		return
 	_accumulator += delta
 	while _accumulator + 0.0000001 >= STEP:
 		_accumulator -= STEP
 		_tick()
 	_view.queue_redraw()
+
+func set_controls_open(open: bool) -> void:
+	if not pause_menu_open:
+		return
+	_view.visible = not open
+	_hold_direction = 0
+	_hold_timer = 0
+	_accumulator = 0.0
 
 func _tick() -> void:
 	ticks += 1
@@ -201,12 +226,12 @@ func _exit_course() -> void:
 		target = "res://assets/castle_interior.tscn"
 	if not ResourceLoader.exists(target):
 		return
-	CustomGlobals.pending_course_exit = {"scene": target, "pause_exit": true, "secret": true, "lives": _mario.lives, "marker": "", "use_entry_pose": not CustomGlobals.course_return_scene.is_empty(), "pose": CustomGlobals.course_return_pose}
+	var castle_drop := CustomGlobals.canonical_scene_path(target) == "res://assets/castle_interior.tscn"
+	CustomGlobals.pending_course_exit = {"scene": target, "pause_exit": true, "secret": true, "lives": _mario.lives, "marker": "TOTWCReturn" if castle_drop else "", "use_entry_pose": not castle_drop and not CustomGlobals.course_return_scene.is_empty(), "pose": CustomGlobals.course_return_pose}
+	if castle_drop:
+		CustomGlobals.pending_course_exit["native_action"] = LibSM64.ACT_SPAWN_NO_SPIN_AIRBORNE
 	_restore()
-	var error := get_tree().change_scene_to_file(target)
-	if error != OK:
-		CustomGlobals.pending_course_exit.clear()
-		push_error("Pause menu could not exit course: " + error_string(error))
+	CustomGlobals.change_scene_with_transition(target, "star", 16, Color.BLACK)
 
 func _star_count(course: int) -> int:
 	var count := 0
@@ -227,7 +252,8 @@ func _text(view: Control, at: Vector2, message: String, alpha: float) -> void:
 		var glyph: Dictionary = DIALOG.DATA.data.glyphs.get(character, DIALOG.DATA.data.glyphs["?"])
 		if glyph.has("rect"):
 			var r: Array = glyph.rect
-			view.draw_texture_rect_region(DIALOG.FONT, Rect2(x, at.y, r[2], r[3]), Rect2(r[0],r[1],r[2],r[3]), Color(1,1,1,alpha))
+			view.draw_texture_rect_region(DIALOG.FONT, Rect2(x, at.y, r[2], r[3]),
+				DIALOG.font_region(Rect2(r[0], r[1], r[2], r[3])), Color(1, 1, 1, alpha))
 		x += float(glyph.advance)
 
 func _triangle(view: Control, at: Vector2, direction := Vector2.RIGHT, alpha := 1.0) -> void:
@@ -242,8 +268,9 @@ func draw_menu(view: Control) -> void:
 	var factor := minf(screen.x/320.0, screen.y/240.0)
 	view.draw_set_transform((screen-Vector2(320,240)*factor)*0.5,0,Vector2.ONE*factor)
 	var alpha := minf(1, ticks * 25.0 / 255.0)
+	_text(view, Vector2(250, 14), "R: CONTROLS", alpha)
 	if castle_mode:
-		view.draw_texture_rect(PAUSE_TEXTURE,Rect2(123,81,80,16),false,Color(1,1,1,alpha))
+		RENDER96_HUD.draw_hud_line(view, Vector2(123, 81), "PAUSE", 16.0, Color(1, 1, 1, alpha), 80.0)
 		view.draw_rect(Rect2(82,129,156,64),Color(0,0,0,105.0/255.0))
 		_triangle(view,Vector2(160,122),Vector2.UP,alpha)
 		_triangle(view,Vector2(160,201),Vector2.DOWN,alpha)
@@ -267,7 +294,7 @@ func draw_menu(view: Control) -> void:
 			_text(view,Vector2(118,151),stars,alpha)
 			if SaveManager.is_star_collected(SaveManager.active_slot,course,7):
 				_text(view,Vector2(193,169),"★",alpha)
-			_text(view,Vector2(138,171),"COIN x " + str(SaveManager.get_course_coin_score(SaveManager.active_slot,course)),alpha)
+			RENDER96_HUD.draw_hud_line(view, Vector2(138, 171), "$X" + str(SaveManager.get_course_coin_score(SaveManager.active_slot, course)), 16.0, Color(1, 1, 1, alpha))
 	else:
 		var course := int(CustomGlobals.course_number)
 		if course >= 1 and course <= 15:
@@ -280,13 +307,15 @@ func draw_menu(view: Control) -> void:
 			if CustomGlobals.star_names is Array and index < CustomGlobals.star_names.size():
 				title = String(CustomGlobals.star_names[index])
 			var star_id := int(CustomGlobals.selected_star_id) if CustomGlobals.selected_star_id != null else 1
+			if course == 1 and star_id == 8:
+				title = "PURPLE COINS ON THE BATTLEFIELD"
 			_text(view,Vector2(98,84),"★" if SaveManager.is_star_collected(SaveManager.active_slot,course,star_id) else "☆",alpha)
 			_text(view,Vector2(116,84),title,alpha)
 			if _star_count(course) > 0:
 				_text(view,Vector2(62,103),"MY SCORE",alpha)
 			view.draw_texture_rect(STAR_TEXTURE,Rect2(118,103,16,16),false,Color(1,1,1,alpha))
-			view.draw_string(HUD_FONT,Vector2(134,119),"x" + str(_star_count(course)),HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color(1,1,1,alpha))
-			view.draw_string(HUD_FONT,Vector2(178,119),"$x" + str(SaveManager.get_course_coin_score(SaveManager.active_slot,course)),HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color(1,1,1,alpha))
+			RENDER96_HUD.draw_hud_line(view, Vector2(134, 103), "X" + str(_star_count(course)), 16.0, Color(1, 1, 1, alpha))
+			RENDER96_HUD.draw_hud_line(view, Vector2(178, 103), "$X" + str(SaveManager.get_course_coin_score(SaveManager.active_slot,course)), 16.0, Color(1, 1, 1, alpha))
 		else:
 			_text(view,Vector2(94,67),String(CustomGlobals.course_name),alpha)
 		if _can_exit():

@@ -1,6 +1,6 @@
 # File-select Copy, Score and Erase
 
-Reference: `/home/lfsuser/sm64/src/menu/file_select.c` (US behavior),
+Reference: `<sm64-checkout>/src/menu/file_select.c` (US behavior),
 `src/game/save_file.c` (`save_file_copy`, `save_file_erase`, coin-score ages).
 
 `assets/file_select/file_select_menus.gd` adds the three colored menu buttons,

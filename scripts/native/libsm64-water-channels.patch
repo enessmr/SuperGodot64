@@ -1,0 +1,48 @@
+--- a/src/decomp/audio/external.h
++++ b/src/decomp/audio/external.h
+@@ -44,6 +44,7 @@
+ void fade_volume_scale(u8 player, u8 targetScale, u16 fadeDuration);
+ void seq_player_lower_volume(u8 player, u16 fadeDuration, u8 percentage);
+ void seq_player_unlower_volume(u8 player, u16 fadeDuration);
++void set_music_channel_volume_scale(u8 player, u8 channel, u8 targetScale, u16 fadeDuration);
+ void set_audio_muted(u8 muted);
+ void sound_init(void);
+ void get_currently_playing_sound(u8 bank, u8 *numPlayingSounds, u8 *numSoundsInBank, u8 *soundId);
+--- a/src/decomp/audio/external.c
++++ b/src/decomp/audio/external.c
+@@ -1808,6 +1808,11 @@
+     }
+ }
+ 
++void set_music_channel_volume_scale(u8 player, u8 channel, u8 targetScale, u16 fadeDuration) {
++    if (player >= 3 || channel >= CHANNELS_MAX) return;
++    fade_channel_volume_scale(player, channel, targetScale, fadeDuration ? fadeDuration : 1);
++}
++
+ /**
+  * Called from threads: thread4_sound, thread5_game_loop (EU only)
+  */
+--- a/src/libsm64.h
++++ b/src/libsm64.h
+@@ -205,6 +205,7 @@
+ 
+ extern SM64_LIB_FN void sm64_seq_player_play_sequence(uint8_t player, uint8_t seqId, uint16_t arg2);
+ extern SM64_LIB_FN void sm64_play_music(uint8_t player, uint16_t seqArgs, uint16_t fadeTimer);
++extern SM64_LIB_FN void sm64_set_music_channel_volume(uint8_t player, uint8_t channel, uint8_t volume, uint16_t fadeTimer);
+ extern SM64_LIB_FN void sm64_stop_all_music(void);
+ extern SM64_LIB_FN void sm64_stop_background_music(uint16_t seqId);
+ extern SM64_LIB_FN void sm64_fadeout_background_music(uint16_t arg0, uint16_t fadeOut);
+--- a/src/libsm64.c
++++ b/src/libsm64.c
+@@ -842,6 +842,11 @@
+     play_music(player,seqArgs,fadeTimer);
+ }
+ 
++SM64_LIB_FN void sm64_set_music_channel_volume(uint8_t player, uint8_t channel, uint8_t volume, uint16_t fadeTimer)
++{
++    set_music_channel_volume_scale(player, channel, volume, fadeTimer);
++}
++
+ SM64_LIB_FN void sm64_stop_all_music(void)
+ {
+     stop_all_music();

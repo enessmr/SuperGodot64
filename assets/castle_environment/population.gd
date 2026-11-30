@@ -32,6 +32,9 @@ func populate(scene: Node3D, player: LibSM64Mario, water_node: Node3D) -> void:
 	level = scene
 	mario = player
 	water = water_node
+	var yoshi_preview := preload("res://models/yoshi3d.tscn").instantiate() as Yoshi3D
+	var debug_yoshi_ride := yoshi_preview.debug_ride_without_unlock
+	yoshi_preview.free()
 	for entry: Dictionary in DATA.data.macros:
 		var point := _point(entry.position)
 		var node: Node3D
@@ -77,7 +80,7 @@ func populate(scene: Node3D, player: LibSM64Mario, water_node: Node3D) -> void:
 				fish_source = place(Node3D.new(),"FishSpawner",point)
 			"bhvBirdsSoundLoop": sounds.append(point)
 			"bhvYoshi":
-				if int(SaveManager.active_save.get("stars",0)) >= 120 and not CustomGlobals.get_meta("yoshi_departed",false):
+				if debug_yoshi_ride or SaveManager.yoshi_ride_unlocked() or (int(SaveManager.active_save.get("stars",0)) >= 120 and not CustomGlobals.get_meta("yoshi_departed",false)):
 					var node := preload("res://assets/castle_environment/yoshi.gd").new()
 					node.population = self
 					place(node,"Yoshi",point)

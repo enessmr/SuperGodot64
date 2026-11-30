@@ -36,8 +36,47 @@ static func init() -> bool:
 		return false
 
 	var mario_image := LibSM64.global_init(rom)
+	var luigi_textures := [
+		"custom_luigi_logo.rgba16.png",
+		"custom_luigi_logo_blend.rgba16.png",
+		"custom_luigi_cap.rgba16.png",
+		"custom_luigi_sideburn.rgba16.png",
+		"custom_luigi_sideburn_add.rgba16.png",
+		"custom_luigi_skin.rgba16.png",
+		"custom_luigi_mustache.rgba16.png",
+	]
+	for index in luigi_textures.size():
+		var image : Image = load("res://assets/characters/coopdx_luigi/fast3d/" + luigi_textures[index]).get_image()
+		# Coop Deluxe combines these white masks with the current player-part
+		# light color. Our single-texture atlas cannot reproduce that two-texture
+		# combiner, so bake the matching cap/skin colors into those atlas cells.
+		match index:
+			1: # L blend: dark pixels form the letter; white is its patch.
+				var cap_green := Color8(0, 255, 0)
+				for y in image.get_height():
+					for x in image.get_width():
+						var pixel := image.get_pixel(x, y)
+						var white_amount := pixel.r
+						image.set_pixel(x, y, Color(
+							lerpf(cap_green.r, 1.0, white_amount),
+							lerpf(cap_green.g, 1.0, white_amount),
+							lerpf(cap_green.b, 1.0, white_amount), pixel.a))
+			2: # Cap underneath the white emblem.
+				_colorize_white_mask(image, Color8(0, 255, 0))
+			5: # Skin underneath the dark sideburn.
+				_colorize_white_mask(image, Color8(254, 193, 121))
+		image.convert(mario_image.get_format())
+		# The source UVs extend outside 0..31. Center the image in its slot,
+		# then fill every surrounding pixel from its nearest edge or corner.
+		# This preserves those UVs while giving them texture-extend sampling.
+		var slot_x := (index + 11) * 64
+		for y in 64:
+			for x in 64:
+				mario_image.set_pixel(slot_x + x, y, image.get_pixel(
+					clampi(x - 16, 0, image.get_width() - 1),
+					clampi(y - 16, 0, image.get_height() - 1)))
 	mario_texture = ImageTexture.create_from_image(mario_image)
-	# libsm64's eleven-slot atlas uses 64-pixel cells; the two wing images
+	# The atlas uses 64-pixel cells; the two wing images
 	# occupy 32x64 pixels in slots 9 and 10. Keep all body textures intact.
 	var metal_wing_image := mario_image.duplicate() as Image
 	var wing := preload("res://addons/libsm64_godot/libsm64_mario/textures/mario_metal_wing_unused.rgba16.png").get_image()
@@ -56,8 +95,22 @@ static func init() -> bool:
 	return true
 
 
+static func _colorize_white_mask(image: Image, color: Color) -> void:
+	for y in image.get_height():
+		for x in image.get_width():
+			var alpha := image.get_pixel(x, y).a
+			image.set_pixel(x, y, Color(color.r, color.g, color.b, alpha))
+
+
 ## Terminates the global state of the library.
 static func terminate() -> void:
+	# Audio survives global_terminate so it can be reused without reallocating.
+	# Discard the previous scene's music queue and SFX banks before its
+	# gameplay state (and any cameraToObject pointers they reference) goes.
+	if _audio_init_once:
+		LibSM64.stop_all_music()
+		if LibSM64.has_method("audio_scene_reset"):
+			LibSM64.audio_scene_reset()
 	LibSM64.global_terminate()
 	mario_texture = null
 	mario_metal_wing_texture = null

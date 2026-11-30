@@ -1,0 +1,79 @@
+{
+  "name": "Plans",
+  "next_id": 8,
+  "tags": [],
+  "epics": [
+    {
+      "id": "epic_5",
+      "title": "SM64-unrelated (aka custom)",
+      "color": "569eff"
+    },
+    {
+      "id": "epic_6",
+      "title": "SM64-related",
+      "color": "d91616"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_1",
+      "title": "Make a custom Purple Coin stage when the game is 100% equal (except lightning) and ported.",
+      "description": "Uses a custom song, that is a remix of the Purple Coins song from Mario Galaxy 1, in the SM64 soundfont. It is sampled, of course. 100 of them equals a purple coin star. It does affect your coin count by 10; however there is no 100 coin star here.",
+      "status": "in_progress",
+      "priority": "low",
+      "epic_id": "epic_5",
+      "due_date": null,
+      "tags": [],
+      "created_at": 1792871631,
+      "updated_at": 1794512491
+    },
+    {
+      "id": "task_3",
+      "title": "Fix ALL inaccuracies (Build 19)",
+      "description": "",
+      "status": "todo",
+      "priority": "critical",
+      "epic_id": "epic_6",
+      "due_date": null,
+      "tags": [],
+      "created_at": 1794512413,
+      "updated_at": 1794512519
+    },
+    {
+      "id": "task_4",
+      "title": "Yoshi (Ridable)",
+      "description": "",
+      "status": "review",
+      "priority": "low",
+      "epic_id": "epic_5",
+      "due_date": null,
+      "tags": [],
+      "created_at": 1794512439,
+      "updated_at": 1794512495
+    },
+    {
+      "id": "task_2",
+      "title": "Use libsm64",
+      "description": "This is the fundemental of this project!",
+      "status": "done",
+      "priority": "critical",
+      "epic_id": "epic_6",
+      "due_date": null,
+      "tags": [],
+      "created_at": 1792871670,
+      "updated_at": 1794512522
+    },
+    {
+      "id": "task_7",
+      "title": "Jolly Roger Bay",
+      "description": "",
+      "status": "todo",
+      "priority": "medium",
+      "epic_id": "epic_6",
+      "due_date": null,
+      "tags": [],
+      "created_at": 1795178387,
+      "updated_at": 1795178387
+    }
+  ]
+}
