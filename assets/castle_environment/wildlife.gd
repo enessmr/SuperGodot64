@@ -69,7 +69,7 @@ func _tick() -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	if is_instance_valid(actor):
+	if is_instance_valid(actor) and actor.visible:
 		actor.pose_animation_between(previous_clip,previous_frame,clip,frame,History.fraction(accumulator,interpolate))
 
 func _butterfly() -> void:

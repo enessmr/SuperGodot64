@@ -22,9 +22,15 @@ var _time := 0.0
 var _accumulator := 0.0
 var _history := INTERPOLATOR.new()
 var _rng := RandomNumberGenerator.new()
+var _visible_to_camera := false
 
 func _ready() -> void:
 	_rng.randomize()
+	var visibility_notifier := VisibleOnScreenNotifier3D.new()
+	visibility_notifier.aabb = AABB(Vector3(-5.0, -4.0, -5.0), Vector3(10.0, 8.0, 10.0))
+	visibility_notifier.screen_entered.connect(_on_screen_entered)
+	visibility_notifier.screen_exited.connect(_on_screen_exited)
+	add_child(visibility_notifier)
 	for index in FISH_COUNT:
 		var fish := ACTOR.new()
 		fish.name = "Fish%02d" % index
@@ -55,8 +61,16 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	var alpha := INTERPOLATOR.fraction(_accumulator, true)
 	_history.render(alpha)
+	if not _visible_to_camera and get_viewport().get_camera_3d() != null:
+		return
 	for index in _fish.size():
 		_fish[index].pose(_time * 30.0 - 1.0 + alpha + _animation_phases[index])
+
+func _on_screen_entered() -> void:
+	_visible_to_camera = true
+
+func _on_screen_exited() -> void:
+	_visible_to_camera = false
 
 func _simulate_school_tick() -> void:
 	var delta := SIMULATION_STEP

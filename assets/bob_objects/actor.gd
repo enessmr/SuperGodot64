@@ -5,7 +5,7 @@ func load_bob_actor(actor: String) -> void:
 	# The intro loader disables casting for its fixed-light cutscene actors.
 	# Gameplay instances participate in the level DirectionalLight3D instead.
 	for instance in meshes:
-		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	var material_index := 0
 	for node: Dictionary in data.nodes:
 		for display: String in node.meshes:

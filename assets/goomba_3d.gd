@@ -60,6 +60,7 @@ var _face_materials: Array[StandardMaterial3D] = []
 var _open_faces: Array[Texture2D] = []
 var _mario_bodies: Array[CollisionObject3D] = []
 var _collision_mario: LibSM64Mario
+var _visible_to_camera := false
 @onready var model: Node3D = $Model
 var animation_player: AnimationPlayer
 
@@ -106,6 +107,12 @@ func _ready() -> void:
 	var library := model.find_child("fast64_f3d_material_library*", true, false) as Node3D
 	if library:
 		library.hide()
+	var visibility_notifier := VisibleOnScreenNotifier3D.new()
+	var bounds := 0.6 * size_scale
+	visibility_notifier.aabb = AABB(Vector3(-bounds, 0.0, -bounds), Vector3(bounds * 2.0, bounds * 2.5, bounds * 2.0))
+	visibility_notifier.screen_entered.connect(_on_screen_entered)
+	visibility_notifier.screen_exited.connect(_on_screen_exited)
+	add_child(visibility_notifier)
 	_model_pose = model.transform
 	_find_mario()
 	reset_visual_interpolation()
@@ -129,8 +136,16 @@ func reset_visual_interpolation() -> void:
 	_render_visual(1.0)
 
 func _process(_delta: float) -> void:
+	if not _visible_to_camera and get_viewport().get_camera_3d() != null:
+		return
 	var fraction := Engine.get_physics_interpolation_fraction() / Engine.physics_ticks_per_second
 	_render_visual(clampf((_accumulator + fraction) / STEP, 0.0, 1.0) if interpolate else 1.0)
+
+func _on_screen_entered() -> void:
+	_visible_to_camera = true
+
+func _on_screen_exited() -> void:
+	_visible_to_camera = false
 
 func _render_visual(alpha: float) -> void:
 	model.global_transform = History.interpolate_pose(_previous_pose, _current_pose, alpha) * History.interpolate_pose(_previous_model_pose, _model_pose, alpha)

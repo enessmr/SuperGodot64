@@ -4,7 +4,7 @@ func load_courtyard_actor(actor: String) -> void:
 	asset_folder = "res://assets/courtyard_objects/"
 	load_actor(actor)
 	for instance in meshes:
-		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	var material_index := 0
 	for node: Dictionary in data.nodes:
 		for display: String in node.meshes:
